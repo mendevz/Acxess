@@ -50,6 +50,9 @@ try
         options.Conventions.AuthorizeFolder("/");
         options.Conventions.AllowAnonymousToPage("/Identity/Login");
         options.Conventions.AllowAnonymousToPage("/Identity/RegisterTenant");
+        options.Conventions.AllowAnonymousToPage("/Index");
+        options.Conventions.AllowAnonymousToPage("/Inicio");
+        options.Conventions.AllowAnonymousToPage("/Privacidad");
     })
     .AddMvcOptions(options =>
     {

@@ -1,0 +1,53 @@
+@* Layout de las páginas públicas (sin sesión): presentación y aviso de privacidad *@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Acxess</title>
+    <meta name="description" content="Acxess: sistema para que el dueño administre los socios y membresías de su gimnasio, box o academia de artes marciales." />
+
+    <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png">
+    <link rel="shortcut icon" href="~/favicon.ico">
+    <meta name="theme-color" content="#0b0f19">
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Mismo criterio de tema que el resto de la app, antes de pintar para evitar parpadeo
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        }
+    </script>
+</head>
+<body class="min-h-full flex flex-col bg-white text-slate-700 dark:bg-[#0b0f19] dark:text-gray-300">
+
+    <header class="border-b border-gray-200 dark:border-slate-800">
+        <div class="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
+            <a href="/inicio" class="text-xl font-bold tracking-tighter text-slate-900 dark:text-white">
+                Acx<span class="text-blue-600">ess</span>
+            </a>
+            <a href="/Identity/Login" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">
+                Entrar
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        @RenderBody()
+    </main>
+
+    <footer class="border-t border-gray-200 dark:border-slate-800">
+        <div class="mx-auto max-w-5xl px-4 py-6 text-sm text-gray-500 dark:text-gray-400 flex flex-col gap-2 sm:flex-row sm:justify-between">
+            <p>Acxess es un producto de <strong>mendevz</strong> · Mauro Mendez Merino · Puebla, Pue., México</p>
+            <p class="flex gap-4">
+                <a href="mailto:contacto@acxess-app.com" class="hover:text-blue-600">contacto@acxess-app.com</a>
+                <a href="/privacidad" class="hover:text-blue-600">Aviso de privacidad</a>
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>

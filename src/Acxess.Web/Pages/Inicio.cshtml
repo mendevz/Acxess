@@ -1,0 +1,82 @@
+@page "/inicio"
+@{
+    ViewData["Title"] = "Administra los socios de tu gimnasio";
+    Layout = "_PublicLayout";
+}
+
+<section class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white max-w-3xl">
+        Administra tus socios y sus membresías <span class="text-blue-600">desde donde estés</span>.
+    </h1>
+    <p class="mt-6 text-lg max-w-2xl">
+        Registra socios en un minuto, renueva sus membresías y consulta su historial.
+        En la nube, desde tu computadora, tableta o celular.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+        <a href="mailto:contacto@acxess-app.com?subject=Quiero%20una%20demo%20de%20Acxess"
+           class="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-500">
+            Solicitar una demo
+        </a>
+        <a href="/Identity/Login"
+           class="rounded-lg border border-gray-300 dark:border-slate-600 px-5 py-3 font-semibold text-slate-900 dark:text-white hover:bg-gray-50 dark:hover:bg-slate-800">
+            Ya soy cliente
+        </a>
+    </div>
+    <img src="~/img/expediente-socio.webp" asp-append-version="true"
+         width="1640" height="986" fetchpriority="high"
+         alt="Expediente de un socio en Acxess: su membresía, estadísticas y el historial de pagos y renovaciones"
+         class="mt-12 w-full h-auto" />
+</section>
+
+<section class="bg-gray-50 dark:bg-slate-900/50">
+    <div class="mx-auto max-w-5xl px-4 py-16 grid gap-8 sm:grid-cols-3">
+        <div class="reveal">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Registro rápido de socios</h2>
+            <p class="mt-2">Da de alta al socio en el momento en que llega, con su foto y el plan que contrata.</p>
+        </div>
+        <div class="reveal">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Membresías y renovaciones</h2>
+            <p class="mt-2">Sabe quién está al corriente, renueva con tus planes y precios, y aplica promociones si las usas.</p>
+        </div>
+        <div class="reveal">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Historial de cada socio</h2>
+            <p class="mt-2">Expediente con sus datos, membresías anteriores y pagos, siempre a la mano.</p>
+        </div>
+    </div>
+</section>
+
+@* overflow-x-clip recorta la captura que se sale al borde derecho sin crear scroll horizontal *@
+<section class="overflow-x-clip py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-4 grid items-center gap-10 lg:grid-cols-5">
+        <div class="reveal lg:col-span-2">
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Tu gimnasio de un vistazo</h2>
+            <p class="mt-4">
+                Al entrar ves cuántos socios tienes, quién ya venció, quién está por vencer y lo último que pasó.
+            </p>
+            <p class="mt-4">Desde ahí registras a un socio nuevo o renuevas una membresía en un clic.</p>
+        </div>
+        @* Se extiende hasta el borde de la pantalla: en celular quita el px-4; en escritorio suma el espacio fuera del contenedor de 64rem *@
+        <div class="reveal lg:col-span-3 -mr-4 lg:-mr-[calc((100vw_-_64rem)/2_+_1rem)]">
+            <img src="~/img/dashboard.webp" asp-append-version="true"
+                 width="1623" height="942" loading="lazy" decoding="async"
+                 alt="Pantalla de inicio de Acxess: total de socios, vencidos, por vencer y actividad reciente"
+                 class="w-full h-auto" />
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-5xl px-4 py-16">
+    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Además: aviso diario de vencimientos</h2>
+    <p class="mt-4 max-w-2xl">
+        Cada mañana recibes en tu celular cuántas membresías vencen ese día, para que ninguna renovación se te pase.
+    </p>
+
+    <h2 class="mt-12 text-2xl font-bold text-slate-900 dark:text-white">¿Para quién es?</h2>
+    <p class="mt-4 max-w-2xl">
+        Para dueños de gimnasios, boxes y academias de artes marciales que hoy llevan a sus socios en una libreta,
+        en Excel o en WhatsApp, y quieren un sistema sencillo para administrarlos, sin pagar por funciones que no van a usar.
+    </p>
+    <p class="mt-4">
+        Escríbenos a <a href="mailto:contacto@acxess-app.com" class="font-semibold text-blue-600 hover:underline">contacto@acxess-app.com</a>.
+    </p>
+</section>
