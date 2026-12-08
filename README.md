@@ -69,25 +69,23 @@ You need Docker and the [.NET 9 SDK](https://dotnet.microsoft.com/download).
 ```bash
 git clone https://github.com/mendevz/Acxess.git
 cd Acxess/src
-cp .env.template .env      # then set your local passwords
+cp .env.template .env      # works as is for local development
 ```
 
-Create `Acxess.Web/appsettings.Localhost.json`:
+Everything in Docker (app on http://localhost:5000, logs in Seq on http://localhost:8081):
 
-```json
-{
-  "ConnectionStrings": {
-    "Default": "Data Source=localhost;Database=AcxessDB;User ID=sa;Password={your_password_from_env};Trust Server Certificate=True;"
-  }
-}
+```bash
+docker compose up --build
 ```
 
-Start the database, Redis and the migrations, then the app:
+Or only the dependencies in Docker and the app with `dotnet run`. `Acxess.Web/appsettings.Localhost.json` already matches the values in `.env.template`:
 
 ```bash
 docker compose up -d acxess-db acxess-redis seq
 docker compose up --build acxess-migrator
 ASPNETCORE_ENVIRONMENT=Localhost dotnet run --project ./Acxess.Web/
 ```
+
+Log in as `system` with `SYSTEM_USER_PASSWORD` from `.env`. In VS Code, `Ctrl+Shift+B` runs `docker compose up --build`.
 
 More commands (migrations, tests, Tailwind): [docs/development.md](docs/development.md). All documentation: [docs/](docs/README.md).

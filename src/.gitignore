@@ -486,5 +486,4 @@ $RECYCLE.BIN/
 *.swp
 
 
-appsettings.Localhost.json
 appsettings.Testing.json
