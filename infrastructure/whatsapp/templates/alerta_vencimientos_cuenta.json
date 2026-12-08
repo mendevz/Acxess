@@ -1,0 +1,18 @@
+{
+  "name": "alerta_vencimientos_cuenta",
+  "language": "es_MX",
+  "category": "UTILITY",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Hola {{1}}, aviso de tu cuenta de Acxess para {{2}}: hoy vencen {{3}} membresías. Socios: {{4}}. Puedes ver el detalle en tu cuenta.",
+      "example": {
+        "body_text": [["Mauro", "Box Demo", "3", "Juan Pérez, Ana López, Luis Gómez"]]
+      }
+    },
+    {
+      "type": "FOOTER",
+      "text": "Aviso automático de tu cuenta Acxess"
+    }
+  ]
+}

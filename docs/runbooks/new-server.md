@@ -26,7 +26,7 @@ The steps are the same everywhere. These parts change:
 | TLS certificate | Caddy internal CA (browser warning) | Let's Encrypt (Cloudflare mode Full (strict)) | Let's Encrypt (same) |
 | Extra password before the app | No | Yes (`basic_auth` in Caddy) | No |
 | Logs to BetterStack | Blocked (Compose override) | Blocked | **Yes** |
-| SMS (Twilio) | Off | Off | **On** |
+| WhatsApp report | Off | Off | **On** |
 | Tested | Yes | Yes (2026-11-24 and 2026-11-27) | Yes (2026-11-27, rebuild of the same server) |
 
 ## Before you start
@@ -174,7 +174,7 @@ The server works, but it must also be **protected** again.
 
 | Step | Why | Tested |
 |---|---|---|
-| **Stop the old server for good** (power off in the panel, or remove its network access) | If the old server comes back, two servers run the nightly jobs: double backups and **double SMS to the members**. | No |
+| **Stop the old server for good** (power off in the panel, or remove its network access) | If the old server comes back, two servers run the nightly jobs: double backups and **double WhatsApp reports to the gym owners**. | No |
 | Update the server address in GitHub Secrets (used by `deploy.yml`) | If not, the next release goes to the old server. Not needed after a rebuild of the same server (same IP). | No |
 | Change the origin IP of the proxied records in Cloudflare | Users keep the Cloudflare IPs, so the change works in seconds. No TTL wait. | Yes, with a new record (drill) |
 | First access as `root` | The playbook creates the admin user **before** it turns off `root` login. | Yes (drill and production) |

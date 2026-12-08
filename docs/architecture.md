@@ -55,7 +55,7 @@ The same Docker image runs in two containers ([`docker-compose.prod.yml`](../src
 | `acxess-migrator` | Starts with `--migrate-only`: applies the migrations of every module and runs the seeders, then stops. |
 | `acxess-web` | Starts only after the migrator ends with success (`RUN_MIGRATIONS=false`). Serves the app. |
 
-**Background job.** `DailyExpirationReportWorker` (Membership) runs inside `acxess-web`. Every day at 08:30, in the time zone of each gym, it sends the expiration reminders by SMS. Only **one** `acxess-web` may run: two servers with the app up would send every SMS twice.
+**Background job.** `DailyExpirationReportWorker` (Membership) runs inside `acxess-web`. Every day at 08:30, in the time zone of each gym, it sends the expiration report to the gym owners by WhatsApp. Only **one** `acxess-web` may run: two servers with the app up would send every message twice.
 
 **Configuration.** `appsettings.json`, then environment variables on top. In production the variables come from `/opt/acxess/.env`, written by Ansible from the Vault ([ADR 0006](adrs/0006-ansible-vault-is-the-only-source-of-secrets.md)), and `docker-compose.prod.yml` maps them to .NET names (for example `ConnectionStrings__Default`). Known gap: the BetterStack token is still in `appsettings.json`.
 
@@ -67,7 +67,7 @@ The same Docker image runs in two containers ([`docker-compose.prod.yml`](../src
 | Data | SQL Server 2022, Entity Framework Core |
 | Cache | Redis (idempotency keys and ASP.NET Data Protection keys) |
 | Files | Cloudflare R2 (S3 API) for member photos |
-| Messages | Twilio SMS ([ADR 0004](adrs/0004-replace-unofficial-whatsapp-with-twilio-sms.md)) |
+| Messages | WhatsApp Cloud API ([ADR 0007](adrs/0007-official-whatsapp-cloud-api-replaces-twilio-sms.md)) |
 | Logs and traces | Serilog + BetterStack, OpenTelemetry ([ADR 0003](adrs/0003-use-cloud-based-telemetry-for-production.md)) |
 | Tests | xUnit: [`src/tests/Acxess.UnitTests`](../src/tests/Acxess.UnitTests) and [`Acxess.IntegrationTests`](../src/tests/Acxess.IntegrationTests) with Testcontainers (real SQL Server in Docker) |
 

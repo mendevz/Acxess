@@ -23,7 +23,7 @@ flowchart LR
     web -->|photos| r2photos[("Cloudflare R2<br/>photos")]
     photos -->|read only| r2photos
     photos --> r2pcopy[("R2<br/>photos copy")]
-    web -->|SMS| twilio["Twilio"]
+    web -->|daily report| whatsapp["WhatsApp<br/>Cloud API"]
     web -->|logs and traces| obs["BetterStack /<br/>OpenTelemetry"]
     backup -->|encrypted with age| r2backups[("Cloudflare R2<br/>backups")]
     backup -.->|ping| hc["healthchecks.io"]
@@ -83,7 +83,7 @@ Step by step from the terminal: [pull-request.md](runbooks/pull-request.md), [re
 
 | Where | What | Who uses it |
 |---|---|---|
-| `infrastructure/ansible/group_vars/production/vault.yml` | All production secrets: database, Redis, R2 tokens, Twilio, telemetry, GHCR token, healthchecks URLs, admin password hash | Ansible writes them to the server |
+| `infrastructure/ansible/group_vars/production/vault.yml` | All production secrets: database, Redis, R2 tokens, WhatsApp token, telemetry, GHCR token, healthchecks URLs, admin password hash | Ansible writes them to the server |
 | `infrastructure/ansible/group_vars/nonprod/vault.yml` | The same names, with lab values | Lab VM and drills |
 | GitHub Secrets | The SSH key of `acxess-deploy` and the server address | `deploy.yml` |
 | The project owner, off-line | The Vault passwords and the age private keys | Restore and Ansible runs |

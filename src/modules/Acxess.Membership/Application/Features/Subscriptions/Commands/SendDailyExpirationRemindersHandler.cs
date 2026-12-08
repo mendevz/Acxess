@@ -16,7 +16,7 @@ public record SendDailyExpirationRemindersCommand() : IRequest<Result>, ITenantR
 
 public class SendDailyExpirationRemindersHandler(
     IMediator mediator,
-    ISendRemindersService whatsAppService,
+    ISendRemindersService remindersService,
     IIdentityIntegrationService identityIntegrationService,
     ILogger<SendDailyExpirationRemindersHandler> logger) : IRequestHandler<SendDailyExpirationRemindersCommand, Result>
 {
@@ -52,30 +52,22 @@ public class SendDailyExpirationRemindersHandler(
         int totalDispatched = 0;
         int totalFailed = 0;
 
-        var saludos = new[] { "Hola", "Buen dia", "Que tal", "Saludos" };
-        var despedidas = new[] { "Acxess App." };
-
         foreach (var tenantContact in adminsContacts)
         {
             if (!expirationMap.TryGetValue(tenantContact.TenantId, out var membershipData))
                 continue;
 
+            var memberNames = membershipData.ExpiringMembers.Select(m => m.FullName).ToList();
+
             foreach (var admin in tenantContact.Admins)
             {
                 if (string.IsNullOrWhiteSpace(admin.PhoneNumber)) continue;
 
-                string saludoAleatorio = saludos[Random.Shared.Next(saludos.Length)];
-                string despedidaAleatoria = despedidas[Random.Shared.Next(despedidas.Length)];
+                logger.LogInformation("Dispatching expiration report | TenantName: {TenantName}, AdminName: {AdminName}, Phone: {Phone}, Members: {MembersCount}",
+                    tenantContact.TenantName, admin.FullName, admin.PhoneNumber, memberNames.Count);
 
-                var count = membershipData.ExpiringMembers.Count;
-                var s = count == 1 ? "suscripcion" : "suscripciones";
-
-                string completeMessage = $"{saludoAleatorio} {admin.FullName}, hoy vencen {count} {s} en {tenantContact.TenantName}. Por favor ingresa al sistema para revisarlas. {despedidaAleatoria}";
-
-                logger.LogInformation("Dispatching SMS message | TenantName: {TenantName}, AdminName: {AdminName}, Phone: {Phone}",
-                    tenantContact.TenantName, admin.FullName, admin.PhoneNumber);
-
-                bool sentSuccessfully = await whatsAppService.SendTextMessageAsync(admin.PhoneNumber, completeMessage, cancellationToken);
+                var report = new ExpirationReport(admin.PhoneNumber, admin.FullName, tenantContact.TenantName, memberNames);
+                bool sentSuccessfully = await remindersService.SendExpirationReportAsync(report, cancellationToken);
 
                 if (sentSuccessfully)
                 {
@@ -84,7 +76,7 @@ public class SendDailyExpirationRemindersHandler(
                 else
                 {
                     totalFailed++;
-                    logger.LogError("SMS message dispatch failed | TenantName: {TenantName}, AdminName: {AdminName}, Phone: {Phone}",
+                    logger.LogError("Expiration report dispatch failed | TenantName: {TenantName}, AdminName: {AdminName}, Phone: {Phone}",
                         tenantContact.TenantName, admin.FullName, admin.PhoneNumber);
                 }
             }

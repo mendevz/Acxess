@@ -1,5 +1,5 @@
 ## Status
-Accepted
+Superseded by [ADR 0007](0007-official-whatsapp-cloud-api-replaces-twilio-sms.md) (2026-12-08)
 
 ## Context
 Acxess previously relied on an unofficial WhatsApp API service (Evolution API) hosted via Docker (PostgreSQL, Redis, and Evolution API containers) to send subscription expiration reminders to gym administrators. 
