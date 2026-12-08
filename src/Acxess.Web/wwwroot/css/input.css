@@ -108,3 +108,19 @@ body { font-family: 'Inter', sans-serif; }
 .dark .custom-scrollbar {
     scrollbar-color: #475569 transparent;
 }
+
+/* Aparición suave al hacer scroll (landing pública). Sin soporte del navegador
+   o con "reducir movimiento" activado, el contenido se muestra normal. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .reveal {
+            animation: reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 70%;
+        }
+    }
+}
+
+@keyframes reveal {
+    from { opacity: 0; transform: translateY(2rem); }
+}
