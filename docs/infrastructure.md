@@ -75,6 +75,8 @@ The deploy never writes secrets. If `.env` does not exist, it stops and asks for
 
 **Rollback:** run `deploy.yml` by hand (workflow dispatch) with an older version tag.
 
+Step by step from the terminal: [pull-request.md](runbooks/pull-request.md), [release.md](runbooks/release.md) and, if the deploy cannot log in to the server, [rotate-deploy-key.md](runbooks/rotate-deploy-key.md).
+
 **Server changes** (users, packages, secrets, backup settings) do not go through a release. You change the code in `infrastructure/ansible/` and run the playbook from `main`.
 
 ## Secrets
