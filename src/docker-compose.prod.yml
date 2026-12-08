@@ -110,6 +110,9 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT} 
       - ASPNETCORE_URLS=http://+:8080
+      # Caddy termina HTTPS y llama a la app por http: con esto la app lee X-Forwarded-Proto y sabe que el visitante usó https.
+      # Seguro porque acxess-web no publica puertos: solo Caddy llega a ella por la red de Docker.
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
       - ConnectionStrings__Default=Server=acxess-db;Database=AcxessDB;User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;
       - ConnectionStrings__Redis=acxess-redis:6379,password=${REDIS_PASSWORD},abortConnect=False,connectTimeout=10000,syncTimeout=10000
       - SystemUser__Password=${SYSTEM_USER_PASSWORD}
