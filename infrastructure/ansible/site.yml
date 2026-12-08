@@ -55,6 +55,7 @@
         user: "{{ deploy_user }}"
         key: "{{ deploy_public_key }}"
         state: present
+        exclusive: true # solo la llave del repo: al rotarla, la anterior deja de servir
     
     - name: Create admin user
       ansible.builtin.user:
