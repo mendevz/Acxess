@@ -69,9 +69,6 @@ services:
       - CloudflareR2__SecretKey=${S3_SECRET_KEY}
       - CloudflareR2__ServiceURL=${S3_SERVICE_URL}
       - CloudflareR2__PublicDomain=${S3_PUBLIC_DOMAIN}
-      - Twilio__AccountSid=${TWILIO_ACCOUNT_SID}
-      - Twilio__AuthToken=${TWILIO_AUTH_TOKEN}
-      - Twilio__FromPhoneNumber=${TWILIO_FROM_PHONE_NUMBER}
     networks:
       - acxess-network
     
@@ -127,9 +124,8 @@ services:
       - CloudflareR2__SecretKey=${S3_SECRET_KEY}
       - CloudflareR2__ServiceURL=${S3_SERVICE_URL}
       - CloudflareR2__PublicDomain=${S3_PUBLIC_DOMAIN}
-      - Twilio__AccountSid=${TWILIO_ACCOUNT_SID}
-      - Twilio__AuthToken=${TWILIO_AUTH_TOKEN}
-      - Twilio__FromPhoneNumber=${TWILIO_FROM_PHONE_NUMBER}
+      - WhatsApp__AccessToken=${WHATSAPP_ACCESS_TOKEN}
+      - WhatsApp__PhoneNumberId=${WHATSAPP_PHONE_NUMBER_ID}
     ports:
       - "5000:8080" 
     networks:

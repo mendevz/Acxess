@@ -57,9 +57,9 @@ public static class AcxessInfrastructureExtensions
         return services;
     }
 
-    public static IServiceCollection AddSmsInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddWhatsAppInfrastructure(this IServiceCollection services)
     {
-        services.AddScoped<ISendRemindersService, SmsService>();
+        services.AddHttpClient<ISendRemindersService, WhatsAppService>();
         return services;
     }
 }
