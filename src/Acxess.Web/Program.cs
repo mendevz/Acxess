@@ -1,3 +1,4 @@
+using Acxess.Analytics;
 using Acxess.Billing;
 using Acxess.Billing.Infrastructure.Services;
 using Acxess.Catalog;
@@ -75,6 +76,7 @@ try
     builder.Services.AddMembershipModule(builder.Configuration);
     builder.Services.AddBillingModule(builder.Configuration);
     builder.Services.AddMarketingModule(builder.Configuration);
+    builder.Services.AddAnalyticsModule(builder.Configuration); 
 
     // integrations services
     builder.Services.AddScoped<ICatalogIntegrationService, CatalogIntegrationService>();

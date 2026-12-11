@@ -31,6 +31,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Acxess.UnitTests", "tests\A
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{81DDED9D-158B-E303-5F62-77A2896D2A5A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Acxess.Analytics", "modules\Acxess.Analytics\Acxess.Analytics.csproj", "{556566D8-11A6-4932-98F2-BDA782015D4C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -173,6 +175,18 @@ Global
 		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|x64.Build.0 = Release|Any CPU
 		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|x86.ActiveCfg = Release|Any CPU
 		{81DDED9D-158B-E303-5F62-77A2896D2A5A}.Release|x86.Build.0 = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|x64.Build.0 = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Debug|x86.Build.0 = Debug|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|x64.ActiveCfg = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|x64.Build.0 = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|x86.ActiveCfg = Release|Any CPU
+		{556566D8-11A6-4932-98F2-BDA782015D4C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -187,6 +201,7 @@ Global
 		{C41360E1-7A79-4BD8-A79A-FB1D723D3F07} = {CA253913-39DE-BFD0-C9A3-4B7EC6FBDF17}
 		{7E677475-790D-4363-AA45-9EFE6276C063} = {03101E9E-5624-4E11-BA26-A6C2AD269D92}
 		{6DF277CD-234F-42AA-BE36-EBFF425D5E8A} = {03101E9E-5624-4E11-BA26-A6C2AD269D92}
+		{556566D8-11A6-4932-98F2-BDA782015D4C} = {CA253913-39DE-BFD0-C9A3-4B7EC6FBDF17}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E2D547C8-A365-44C4-BA1D-C92010CF55D1}
