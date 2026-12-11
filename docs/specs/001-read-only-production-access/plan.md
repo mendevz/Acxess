@@ -42,7 +42,7 @@ Mauro / Claude ──ssh -N -L 14330:127.0.0.1:1433──▶ acxess-analytics@se
 ### SSH user (R1, AC2)
 
 - User `acxess-analytics`, shell `/usr/sbin/nologin`, no password, no groups.
-- `authorized_key` with `exclusive: true` (one key; rotating it removes the old one). The public key file path is a variable per environment (`analytics_public_key_file`), like `admin_public_key_file`.
+- `authorized_key` with `exclusive: true` (one key; rotating it removes the old one). The public key file path is `analytics_public_key_file` in `group_vars/all`: one personal key for every server.
 - `/etc/ssh/sshd_config.d/10-analytics.conf`, checked with `validate: /usr/sbin/sshd -t -f %s`:
 
   ```text
@@ -134,7 +134,7 @@ New item in section 4 of [`Privacidad.cshtml`](../../../src/Acxess.Web/Pages/Pri
 | `src/tests/Acxess.IntegrationTests/Analytics/AnalyticsViewsTests.cs` | new |
 | `src/Acxess.Web/Pages/Privacidad.cshtml` | R11 line |
 | `infrastructure/ansible/analytics-access.yml` | new playbook |
-| `infrastructure/ansible/group_vars/{nonprod,production}/vars.yml` | `analytics_public_key_file` |
+| `infrastructure/ansible/group_vars/all/vars.yml` | `analytics_public_key_file` (one personal key for every server) |
 | `infrastructure/ansible/group_vars/{nonprod,production}/vault.yml` | **the user** adds two passwords |
 | `infrastructure/analytics/r6-questions.sql` | new |
 | `infrastructure/scripts/analytics-sql.sh` | new |

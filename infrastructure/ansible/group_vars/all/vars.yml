@@ -4,3 +4,4 @@ backup_age_recipients:
 backup_dir: /var/backups/acxess
 ghcr_user: "mendevz"
 server_timezone: "America/Mexico_City"
+analytics_public_key_file: "~/.ssh/acxess_analytics.pub"  # spec 001: one personal key for every server
