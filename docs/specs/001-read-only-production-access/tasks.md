@@ -12,7 +12,7 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 - [x] **T2. Migration with role and views.** Agent: one migration that creates the schema, the role `analytics_reader` with `GRANT SELECT ON SCHEMA::analytics`, and the 8 views of the plan. `Down` drops them. User runs `dotnet ef migrations add` (command in [development.md](../../development.md)).
   Check: `dotnet ef migrations script` for the module shows `CREATE ROLE`, `GRANT` and 8 `CREATE VIEW`.
 
-- [ ] **T3. Integration tests.** Agent: `AnalyticsViewsTests` and `__AnalyticsMigrationsHistory` in Respawn's ignore list. Tests:
+- [x] **T3. Integration tests.** Agent: `AnalyticsViewsTests` and `__AnalyticsMigrationsHistory` in Respawn's ignore list. Tests:
   1. every view in `analytics` answers `SELECT TOP 0 *`;
   2. no column in `INFORMATION_SCHEMA.COLUMNS` of `analytics` matches `name|phone|email|photo|note|reason|description`, except `has_*` (AC6 in CI);
   3. a `USER ... WITHOUT LOGIN` in `analytics_reader` can read a view, and gets a permission error on `Membership.Members`, `[Identity].AspNetUsers` and on an `INSERT` (AC5 in CI);
