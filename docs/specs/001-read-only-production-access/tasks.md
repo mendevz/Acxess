@@ -40,10 +40,10 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 - [x] **T8. Playbook `analytics-access.yml`.** Agent: SSH user, key (`exclusive: true`), `10-analytics.conf` with `validate`, handler to reload `ssh`, SQL task (stdin script, `PWDCOMPARE`, `CHANGED` marker, never `ENABLE`). `analytics_public_key_file` in `group_vars/all/vars.yml`.
   Check: `ansible-playbook --syntax-check analytics-access.yml`; `ansible-lint` if installed.
 
-- [ ] **T9. Local client and script.** User installs `sqlcmd` (go-sqlcmd) locally. Agent writes `infrastructure/scripts/analytics-sql.sh` and `infrastructure/analytics/r6-questions.sql`.
+- [x] **T9. Local client and script.** User installs `sqlcmd` (go-sqlcmd) locally. Agent writes `infrastructure/scripts/analytics-sql.sh` and `infrastructure/analytics/r6-questions.sql`.
   Check: `shellcheck infrastructure/scripts/analytics-sql.sh` clean; `sqlcmd --version` works.
 
-- [ ] **T10. Claude Code settings (R9).** Agent writes `.claude/settings.json` with the deny rules of the plan.
+- [x] **T10. Claude Code settings (R9).** Agent writes `.claude/settings.json` with the deny rules of the plan.
   Check: in a new Claude session, ask Claude to run `sqlcmd -S 127.0.0.1,14330 -U sa -Q "SELECT 1"` and `ssh -i ~/.ssh/acxess_lab_deploy ...`: both are blocked before running.
 
 - [ ] **T11. Runbook (R10).** Agent writes `docs/runbooks/read-only-production-access.md`: open the tunnel, connect with each login, run the R6 questions, cut access (empty `~acxess-analytics/.ssh/authorized_keys` on the server; `ALTER LOGIN ... DISABLE`), restore access, rotate a password. Ends with "Done when". Steps are marked tested only after T12. Update the `CLAUDE.md` safety rule to link it.
