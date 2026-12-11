@@ -30,7 +30,7 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 
 ## PR 2: access (infrastructure)
 
-- [ ] **T7. Secrets and key (user only).**
+- [x] **T7. Secrets and key (user only).**
   - `ssh-keygen -t ed25519 -f ~/.ssh/acxess_analytics` (with passphrase).
   - `ansible-vault edit` nonprod and production: add `vault_db_readonly_password` and `vault_db_analytics_password`.
   - Store the analytics password in the keyring: `secret-tool store --label='Acxess analytics' service acxess login acxess_analytics`.
@@ -63,7 +63,7 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
   | AC4 | user | as `acxess_readonly`: `SELECT TOP 1` ok; `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE` → error 229/262 |
   | AC5 | agent (script) | views ok; `Membership.Members`, `[Identity].AspNetUsers`, writes → error 229 |
   | AC6 | user | as `acxess_readonly`: column list of `analytics` |
-  | AC7 | agent (script) | `r6-questions.sql` returns rows for each question |
+  | AC7 | agent (script) | `r6-questions.sql` runs and returns rows for each question. Only that: reading the numbers is done with the user when designing features |
   | AC8 | user | T12 second run |
   | AC9 | user + agent | `git grep -n -i password` shows no value; agent confirms no password in its context |
   | AC10 | user | timed: disable login + remove key → new tunnel and new login fail; under 5 min; then restore |
