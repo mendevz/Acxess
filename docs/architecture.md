@@ -15,6 +15,7 @@ Acxess is a **modular monolith**: one .NET 9 web app, split into modules with cl
 | `Membership` | Members, subscriptions, dashboard, daily expiration reminders |
 | `Billing` | Payments and transactions |
 | `Marketing` | Promotions and coupons |
+| `Analytics` | Read-only SQL views over the other schemas, for usage analysis. No entities, no pages ([spec 001](specs/001-read-only-production-access/spec.md)) |
 
 Code: [`src/modules/`](../src/modules). The web host is [`src/Acxess.Web`](../src/Acxess.Web).
 
@@ -22,6 +23,7 @@ Code: [`src/modules/`](../src/modules). The web host is [`src/Acxess.Web`](../sr
 
 - A module **never references another module**. They only share contracts in [`src/shared/Acxess.Shared`](../src/shared/Acxess.Shared).
 - Each module has its **own `DbContext` and its own SQL schema**. One database, separate schemas.
+- One exception at database level, not in code: the `Analytics` views read other modules' tables ([ADR 0008](adrs/0008-analytics-views-read-other-schemas.md)).
 - Modules talk in two ways:
   - **Direct call** through an integration service interface (`ICatalogIntegrationService`, `IBillingIntegrationService`, `IIdentityIntegrationService`).
   - **Event** in the same process (MediatR notification):

@@ -40,6 +40,7 @@
     <ProjectReference Include="..\modules\Acxess.Membership\Acxess.Membership.csproj" />
     <ProjectReference Include="..\modules\Acxess.Billing\Acxess.Billing.csproj" />
     <ProjectReference Include="..\modules\Acxess.Marketing\Acxess.Marketing.csproj" />
+    <ProjectReference Include="..\modules\Acxess.Analytics\Acxess.Analytics.csproj" />
     
     
   </ItemGroup>

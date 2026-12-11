@@ -64,13 +64,14 @@ ASPNETCORE_ENVIRONMENT=Localhost dotnet ef database update \
 | Membership | `MembershipModuleContext` |
 | Billing | `BillingModuleContext` |
 | Marketing | `MarketingModuleContext` |
+| Analytics | `AnalyticsModuleContext` |
 
 In production you do not run these. The `acxess-migrator` container applies all migrations on every deploy.
 
-If `dotnet ef` is not found:
+If `dotnet ef` is not found, or fails with `Could not load file or assembly 'System.Runtime, Version=10.0.0.0'` (the tool is newer than the project), install the matching version (if you already have a newer one: `dotnet tool update --global dotnet-ef --version "9.0.*" --allow-downgrade`):
 
 ```bash
-dotnet tool install --global dotnet-ef
+dotnet tool install --global dotnet-ef --version "9.0.*"  # same major as EF Core in Directory.Packages.props
 export PATH="$PATH:$HOME/.dotnet/tools"
 ```
 

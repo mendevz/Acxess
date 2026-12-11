@@ -20,6 +20,7 @@ COPY ["src/modules/Acxess.Catalog/Acxess.Catalog.csproj", "src/modules/Acxess.Ca
 COPY ["src/modules/Acxess.Membership/Acxess.Membership.csproj", "src/modules/Acxess.Membership/"]
 COPY ["src/modules/Acxess.Billing/Acxess.Billing.csproj", "src/modules/Acxess.Billing/"]
 COPY ["src/modules/Acxess.Marketing/Acxess.Marketing.csproj", "src/modules/Acxess.Marketing/"]
+COPY ["src/modules/Acxess.Analytics/Acxess.Analytics.csproj", "src/modules/Acxess.Analytics/"]
 
 # 3. Copiar App Web
 COPY ["src/Acxess.Web/Acxess.Web.csproj", "src/Acxess.Web/"]

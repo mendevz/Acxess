@@ -89,7 +89,8 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
                 "__IdentityMigrationsHistory",
                 "__CatalogMigrationsHistory",
                 "__BillingMigrationsHistory",
-                "__MarketingMigrationsHistory"
+                "__MarketingMigrationsHistory",
+                "__AnalyticsMigrationsHistory"
             ],
             DbAdapter = DbAdapter.SqlServer
         });
