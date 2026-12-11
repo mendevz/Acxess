@@ -9,7 +9,7 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 - [x] **T1. Empty module.** Agent: `Acxess.Analytics` project (copy of the Marketing shape: `.csproj`, `AddAnalyticsModule`, `AnalyticsModuleContext` with `HasDefaultSchema("analytics")` and history table `__AnalyticsMigrationsHistory`, seeder that calls `MigrateAsync`). Add to the solution, `Acxess.Web.csproj`, `Program.cs` (registered **last**) and `DOCKERFILE`.
   Check: `dotnet build src/Acxess.sln` passes; `grep Analytics src/Acxess.Web/DOCKERFILE` shows the `COPY`.
 
-- [ ] **T2. Migration with role and views.** Agent: one migration that creates the schema, the role `analytics_reader` with `GRANT SELECT ON SCHEMA::analytics`, and the 8 views of the plan. `Down` drops them. User runs `dotnet ef migrations add` (command in [development.md](../../development.md)).
+- [x] **T2. Migration with role and views.** Agent: one migration that creates the schema, the role `analytics_reader` with `GRANT SELECT ON SCHEMA::analytics`, and the 8 views of the plan. `Down` drops them. User runs `dotnet ef migrations add` (command in [development.md](../../development.md)).
   Check: `dotnet ef migrations script` for the module shows `CREATE ROLE`, `GRANT` and 8 `CREATE VIEW`.
 
 - [ ] **T3. Integration tests.** Agent: `AnalyticsViewsTests` and `__AnalyticsMigrationsHistory` in Respawn's ignore list. Tests:
