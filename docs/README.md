@@ -17,6 +17,7 @@ Find the page for your question.
 |---|---|
 | `adrs/` | Architecture Decision Records: one decision per file, with its context and its cost. |
 | `runbooks/` | Tested procedures. Each one ends with "Done when". |
+| `specs/` | One folder per feature: `spec.md` (what and acceptance criteria), `plan.md` (how), `tasks.md` (steps). See [CLAUDE.md](../CLAUDE.md). |
 | `diagrams/` | draw.io source files. |
 
 ## Rules for these docs
