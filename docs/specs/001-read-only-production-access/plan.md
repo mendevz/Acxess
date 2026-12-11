@@ -85,11 +85,11 @@ Plain SQL in one migration of `AnalyticsModuleContext` (no entities, `HasDefault
 | `analytics.subscription_addons` | add-on sold | `IdSubscription`, `IdAddOn`, `PriceSnapshot` |
 | `analytics.selling_plans` | plan | `IdSellingPlan`, `TotalMembers`, `DurationInValue`, `DurationUnit`, `Price`, `IsActive` |
 | `analytics.addons` | add-on | `IdAddOn`, `Price`, `IsVisit`, `IsActive` |
-| `analytics.renewals` | membership that follows another one of the same member | `IdMember`, `IdSubscription`, `IdPreviousSubscription`, `PreviousEndDate`, `StartDate`, `days_gap` (negative = renewed early) |
+| `analytics.renewals` | membership bought by a member who already had one | `IdMember`, `IdSubscription`, `CreatedAt`, `StartDate`, `PreviousEndDate`, `days_gap` (negative = bought before the previous coverage expired) |
 
 Left out on purpose: `SellingPlanName`, `AddOn.Name`, `AddOnKey`, `Notes`, `CancellationReason`, `Tenant.Name`, `MemberTransactions.Member`, `MemberTransactionDetails.Description`. Plan and add-on names are typed by owners (R5 says no owner free text): plans are described by duration, size and price instead. Payments (`Billing`) are not in R6, so no view for them yet.
 
-`renewals` uses `LAG()` over the member's non-cancelled memberships (through `subscription_members`, so group plans count for every member), ordered by `StartDate`.
+`renewals` goes over the member's non-cancelled memberships (through `subscription_members`, so group plans count for every member) in purchase order. `PreviousEndDate` is the latest `EndDate` of everything bought before (memberships can overlap). `days_gap` counts from `CreatedAt`, not `StartDate`: the domain starts an early or grace-period renewal on the previous `EndDate`.
 
 Times stay in UTC as stored. "When owners register members" converts with the gym's `TimeZoneId` in the query, not in the view.
 
@@ -100,7 +100,7 @@ Saved as `infrastructure/analytics/r6-questions.sql`, one query per question, ru
 | Question | Views |
 |---|---|
 | Active members per gym | `subscriptions` + `subscription_members` where today is between `StartDate` and `EndDate` and not cancelled |
-| Renewals per month | `renewals` grouped by month of `StartDate` |
+| Renewals per month | `renewals` grouped by month of `CreatedAt` |
 | Days between expiry and renewal | `renewals.days_gap` |
 | Members who did not come back | `subscription_members` + `subscriptions`: last `EndDate` in the past, no later membership |
 | Plans and add-ons sold | `subscriptions` + `selling_plans`; `subscription_addons` + `addons` |

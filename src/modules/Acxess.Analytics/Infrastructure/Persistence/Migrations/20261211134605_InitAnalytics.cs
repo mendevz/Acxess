@@ -108,16 +108,18 @@ namespace Acxess.Analytics.Infrastructure.Persistence.Migrations
                 """);
 
             // One row per membership that follows a previous one of the same member (group plans count for every member).
-            // days_gap < 0: renewed before the previous one expired.
+            // days_gap < 0: bought before the previous coverage expired.
             migrationBuilder.Sql("""
                 CREATE VIEW Analytics.renewals AS
                 WITH member_subscriptions AS (
                     SELECT sm.IdTenant,
                            sm.IdMember,
                            s.IdSubscription,
+                           s.CreatedAt,
                            s.StartDate,
-                           LAG(s.IdSubscription) OVER (PARTITION BY sm.IdMember ORDER BY s.StartDate, s.IdSubscription) AS IdPreviousSubscription,
-                           LAG(s.EndDate) OVER (PARTITION BY sm.IdMember ORDER BY s.StartDate, s.IdSubscription) AS PreviousEndDate
+                           -- Coverage end of everything bought before, owned or as beneficiary (memberships can overlap).
+                           MAX(s.EndDate) OVER (PARTITION BY sm.IdMember ORDER BY s.CreatedAt, s.IdSubscription
+                                                ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS PreviousEndDate
                     FROM Membership.SubscriptionMembers sm
                     JOIN Membership.Subscriptions s ON s.IdSubscription = sm.IdSubscription
                     WHERE s.CancelledAt IS NULL
@@ -126,13 +128,14 @@ namespace Acxess.Analytics.Infrastructure.Persistence.Migrations
                        t.OwnerKey,
                        ms.IdMember,
                        ms.IdSubscription,
-                       ms.IdPreviousSubscription,
-                       ms.PreviousEndDate,
+                       ms.CreatedAt,
                        ms.StartDate,
-                       DATEDIFF(day, ms.PreviousEndDate, ms.StartDate) AS days_gap
+                       ms.PreviousEndDate,
+                       -- From CreatedAt, not StartDate: an early or grace-period renewal starts on the previous EndDate.
+                       DATEDIFF(day, ms.PreviousEndDate, ms.CreatedAt) AS days_gap
                 FROM member_subscriptions ms
                 JOIN Analytics.tenants t ON t.IdTenant = ms.IdTenant
-                WHERE ms.IdPreviousSubscription IS NOT NULL;
+                WHERE ms.PreviousEndDate IS NOT NULL;
                 """);
 
             // Logins are added to this role by Ansible (infrastructure/ansible/analytics-access.yml).

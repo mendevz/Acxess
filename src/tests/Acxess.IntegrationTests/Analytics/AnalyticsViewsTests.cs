@@ -77,8 +77,10 @@ public class AnalyticsViewsTests(CustomWebApplicationFactory factory) : IAsyncLi
             .Should().BeEmpty("views must not expose names, phones, emails, photos or owner free text (spec 001, R5)");
     }
 
-    [Fact]
-    public async Task Renewals_give_days_between_expiry_and_next_membership()
+    [Theory]
+    [InlineData(2026, 1, 25, -1)] // before expiry: the domain starts it on the previous EndDate, the gap must still be negative
+    [InlineData(2026, 3, 10, 1)]  // after expiry and the grace days
+    public async Task Renewals_give_days_between_expiry_and_renewal(int year, int month, int day, int expectedSign)
     {
         var idTenant = (await QueryAsync("""
             INSERT INTO [Identity].Tenants (Name, IsActive, TimeZoneId, CreatedAt)
@@ -90,21 +92,20 @@ public class AnalyticsViewsTests(CustomWebApplicationFactory factory) : IAsyncLi
         var membership = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
         var member = Member.Create(idTenant, "Test", "Member", 1, new DateTime(2026, 1, 1));
         member.Subscribe(1, "Mensualidad", 500m, 1, 1, DurationSubscriptionUnit.Months, [], [], new DateTime(2026, 1, 1));
-        // Well after expiry plus the grace days: starts a new period instead of extending the first one.
-        member.Subscribe(1, "Mensualidad", 500m, 1, 1, DurationSubscriptionUnit.Months, [], [], new DateTime(2026, 3, 10));
+        member.Subscribe(1, "Mensualidad", 500m, 1, 1, DurationSubscriptionUnit.Months, [], [], new DateTime(year, month, day));
         membership.Members.Add(member);
         await membership.SaveChangesAsync();
 
-        var first = member.OwnedSubscriptions.MinBy(s => s.StartDate)!;
-        var second = member.OwnedSubscriptions.MaxBy(s => s.StartDate)!;
+        var first = member.OwnedSubscriptions.MinBy(s => s.CreatedAt)!;
+        var second = member.OwnedSubscriptions.MaxBy(s => s.CreatedAt)!;
         var renewals = await QueryAsync(
-            $"SELECT IdSubscription, IdPreviousSubscription, days_gap FROM Analytics.renewals WHERE IdMember = {member.IdMember}",
-            r => (r.GetInt32(0), r.GetInt32(1), r.GetInt32(2)),
+            $"SELECT IdSubscription, days_gap FROM Analytics.renewals WHERE IdMember = {member.IdMember}",
+            r => (r.GetInt32(0), r.GetInt32(1)),
             asProbe: true);
 
-        var expectedGap = (second.StartDate.Date - first.EndDate.Date).Days;
-        expectedGap.Should().BePositive("the second membership starts after the first one expired");
-        renewals.Should().ContainSingle().Which.Should().Be((second.IdSubscription, first.IdSubscription, expectedGap));
+        var expectedGap = (second.CreatedAt.Date - first.EndDate.Date).Days;
+        Math.Sign(expectedGap).Should().Be(expectedSign);
+        renewals.Should().ContainSingle().Which.Should().Be((second.IdSubscription, expectedGap));
     }
 
     private async Task<List<T>> QueryAsync<T>(string sql, Func<SqlDataReader, T> read, bool asProbe = false)
