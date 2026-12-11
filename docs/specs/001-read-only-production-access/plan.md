@@ -140,7 +140,7 @@ New item in section 4 of [`Privacidad.cshtml`](../../../src/Acxess.Web/Pages/Pri
 | `infrastructure/scripts/analytics-sql.sh` | new |
 | `.claude/settings.json` | new, deny rules |
 | `docs/runbooks/read-only-production-access.md` | new (R10) |
-| `docs/adrs/0008-analytics-module-reads-other-schemas-through-views.md` | new: the cost of decision 1 |
+| `docs/adrs/0008-analytics-views-read-other-schemas.md` | new: the cost of decision 1 |
 | `docs/architecture.md`, `docs/development.md` | one row each for the new module |
 | `CLAUDE.md` | safety rule points to the runbook instead of "once it exists" |
 

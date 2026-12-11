@@ -19,10 +19,10 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
   4. one member with two memberships gives one row in `renewals` with the right `days_gap`.
   Check: `dotnet test src/Acxess.sln` green (Docker running).
 
-- [ ] **T4. Privacy notice line (R11).** Agent: new item in section 4 of `Privacidad.cshtml`.
+- [x] **T4. Privacy notice line (R11).** Agent: new item in section 4 of `Privacidad.cshtml`.
   Check: user opens `/Privacidad` locally and reads the line.
 
-- [ ] **T5. Docs for the module.** Agent: row in `docs/architecture.md` and `docs/development.md`; ADR 0008 (views read other schemas: cost and the test that guards it).
+- [x] **T5. Docs for the module.** Agent: row in `docs/architecture.md` and `docs/development.md`; ADR 0008 (views read other schemas: cost and the test that guards it).
   Check: links open in GitHub preview.
 
 - [ ] **T6. PR 1.** Agent runs `/code-review`. User commits, opens the PR, merges, creates the release.

@@ -64,6 +64,7 @@ ASPNETCORE_ENVIRONMENT=Localhost dotnet ef database update \
 | Membership | `MembershipModuleContext` |
 | Billing | `BillingModuleContext` |
 | Marketing | `MarketingModuleContext` |
+| Analytics | `AnalyticsModuleContext` |
 
 In production you do not run these. The `acxess-migrator` container applies all migrations on every deploy.
 
