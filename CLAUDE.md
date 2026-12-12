@@ -47,7 +47,7 @@ Full version: [docs/architecture.md](docs/architecture.md).
 
 - **This repository is public.** No secrets, IPs, customer data or open security issues in code, docs or commits.
 - Secrets live only in the Ansible Vault ([ADR 0006](docs/adrs/0006-ansible-vault-is-the-only-source-of-secrets.md)). Never print or decrypt Vault values; the user edits the Vault.
-- **Never query production data with the deploy key or the `sa` login.** Use the read-only access from [spec 001](docs/specs/001-read-only-production-access/spec.md) once it exists. Customer personal data (member names, phones, emails, photos) must not reach Claude: analyze through the `analytics` views.
+- **Never query production data with the deploy key or the `sa` login.** Use the read-only access in [docs/runbooks/read-only-production-access.md](docs/runbooks/read-only-production-access.md). Customer personal data (member names, phones, emails, photos) must not reach Claude: Claude queries only the `Analytics` views with `infrastructure/scripts/analytics-sql.sh`.
 - The user runs Ansible against production. Show `--check --diff` first; stop if an unexpected task changes.
 - A GitHub Release **is** the production deploy. Ansible writes `/opt/acxess/.env` but does **not** restart containers: after an `.env` change, recreate `acxess-web` with `docker compose up -d`.
 

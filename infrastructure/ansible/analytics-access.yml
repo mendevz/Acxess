@@ -1,0 +1,79 @@
+---
+# Spec 001: read-only access to the database through an SSH tunnel.
+# Run it after a release that includes the Analytics migration: the role analytics_reader must exist.
+# Usage: ansible-playbook -i <inventory> analytics-access.yml -e ansible_user=<admin-user> -K --check --diff
+- name: Read-only database access
+  hosts: all
+  become: true
+  vars:
+    analytics_user: acxess-analytics
+    db_container: sql_acxess_container
+    sqlcmd: /opt/mssql-tools18/bin/sqlcmd
+    db_logins:
+      - { name: acxess_readonly, password: "{{ vault_db_readonly_password }}", role: db_datareader }
+      - { name: acxess_analytics, password: "{{ vault_db_analytics_password }}", role: analytics_reader }
+  tasks:
+    - name: Check that the Analytics migration is deployed
+      ansible.builtin.command:
+        argv: [docker, exec, -e, SQLCMDPASSWORD, "{{ db_container }}", "{{ sqlcmd }}", -C, -S, localhost, -U, sa, -d, AcxessDB,
+               -b, -h, "-1", -Q, "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.database_principals WHERE name = 'analytics_reader'"]
+      environment:
+        SQLCMDPASSWORD: "{{ vault_db_password }}"
+      register: role_check
+      changed_when: false
+      check_mode: false
+      failed_when: role_check.rc != 0 or role_check.stdout | trim != '1'
+
+    - name: Create the analytics SSH user (no shell, no password)
+      ansible.builtin.user:
+        name: "{{ analytics_user }}"
+        shell: /usr/sbin/nologin
+        create_home: true
+        state: present
+
+    - name: Allow the analytics user only a tunnel to the database
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-analytics.conf
+        content: |
+          # Managed by Ansible (analytics-access.yml). Spec 001.
+          Match User {{ analytics_user }}
+              AllowTcpForwarding local
+              AllowStreamLocalForwarding no
+              PermitOpen 127.0.0.1:1433
+              X11Forwarding no
+              AllowAgentForwarding no
+              PermitTTY no
+              ForceCommand /usr/sbin/nologin
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Reload sshd
+
+    - name: Load the SSH limits before the key is authorized
+      ansible.builtin.meta: flush_handlers
+
+    - name: Authorize the analytics SSH key
+      ansible.posix.authorized_key:
+        user: "{{ analytics_user }}"
+        key: "{{ lookup('file', analytics_public_key_file) }}"
+        state: present
+        exclusive: true # one key: rotating it removes the old one
+      ignore_errors: "{{ ansible_check_mode }}" # first dry run: the user does not exist yet
+
+    - name: Create the SQL logins and add them to their roles
+      ansible.builtin.command:
+        # -i: the script comes by stdin, so passwords never appear in the process list. -x: no $(var) substitution.
+        argv: [docker, exec, -i, -e, SQLCMDPASSWORD, "{{ db_container }}", "{{ sqlcmd }}", -C, -S, localhost, -U, sa, -d, AcxessDB, -b, -x]
+        stdin: "{{ lookup('ansible.builtin.template', 'db-logins.sql.j2') }}"
+      environment:
+        SQLCMDPASSWORD: "{{ vault_db_password }}"
+      register: db_logins_result
+      changed_when: "'CHANGED' in db_logins_result.stdout"
+      no_log: true # the script holds the passwords
+
+  handlers:
+    - name: Reload sshd
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded

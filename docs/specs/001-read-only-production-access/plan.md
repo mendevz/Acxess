@@ -42,14 +42,14 @@ Mauro / Claude ──ssh -N -L 14330:127.0.0.1:1433──▶ acxess-analytics@se
 ### SSH user (R1, AC2)
 
 - User `acxess-analytics`, shell `/usr/sbin/nologin`, no password, no groups.
-- `authorized_key` with `exclusive: true` (one key; rotating it removes the old one). The public key file path is a variable per environment (`analytics_public_key_file`), like `admin_public_key_file`.
+- `authorized_key` with `exclusive: true` (one key; rotating it removes the old one). The public key file path is `analytics_public_key_file` in `group_vars/all`: one personal key for every server.
 - `/etc/ssh/sshd_config.d/10-analytics.conf`, checked with `validate: /usr/sbin/sshd -t -f %s`:
 
   ```text
   Match User acxess-analytics
       AllowTcpForwarding local
+      AllowStreamLocalForwarding no
       PermitOpen 127.0.0.1:1433
-      PermitListen none
       X11Forwarding no
       AllowAgentForwarding no
       PermitTTY no
@@ -74,7 +74,7 @@ One task pipes a T-SQL script to `sqlcmd` inside the container:
 
 Plain SQL in one migration of `AnalyticsModuleContext` (no entities, `HasDefaultSchema("analytics")`, history table `analytics.__AnalyticsMigrationsHistory`). Every view has `IdTenant` and `OwnerKey`.
 
-`OwnerKey` = `MIN(UserNumber)` from `[Identity].TenantsUsers` for the tenant: the admin user created when the gym is registered ([`RegisterTenantHandler`](../../../src/modules/Acxess.Identity/Application/Features/Tenants/Commands/RegisterTenant/RegisterTenantHandler.cs)). To check on the drill: the system user is not linked to any tenant.
+`OwnerKey` = `MIN(UserNumber)` from `[Identity].TenantsUsers` for the tenant: the admin user created when the gym is registered ([`RegisterTenantHandler`](../../../src/modules/Acxess.Identity/Application/Features/Tenants/Commands/RegisterTenant/RegisterTenantHandler.cs)). To check on the lab VM: the system user is not linked to any tenant.
 
 | View | One row per | Columns (no names, phones, emails, photos, free text) |
 |---|---|---|
@@ -99,7 +99,7 @@ Saved as `infrastructure/analytics/r6-questions.sql`, one query per question, ru
 
 | Question | Views |
 |---|---|
-| Active members per gym | `subscriptions` + `subscription_members` where today is between `StartDate` and `EndDate` and not cancelled |
+| Active members per gym | `subscriptions` + `subscription_members` where `EndDate` is not past and it is not cancelled (same rule as `Subscription.IsActive`) |
 | Renewals per month | `renewals` grouped by month of `CreatedAt` |
 | Days between expiry and renewal | `renewals.days_gap` |
 | Members who did not come back | `subscription_members` + `subscriptions`: last `EndDate` in the past, no later membership |
@@ -134,7 +134,7 @@ New item in section 4 of [`Privacidad.cshtml`](../../../src/Acxess.Web/Pages/Pri
 | `src/tests/Acxess.IntegrationTests/Analytics/AnalyticsViewsTests.cs` | new |
 | `src/Acxess.Web/Pages/Privacidad.cshtml` | R11 line |
 | `infrastructure/ansible/analytics-access.yml` | new playbook |
-| `infrastructure/ansible/group_vars/{nonprod,production}/vars.yml` | `analytics_public_key_file` |
+| `infrastructure/ansible/group_vars/all/vars.yml` | `analytics_public_key_file` (one personal key for every server) |
 | `infrastructure/ansible/group_vars/{nonprod,production}/vault.yml` | **the user** adds two passwords |
 | `infrastructure/analytics/r6-questions.sql` | new |
 | `infrastructure/scripts/analytics-sql.sh` | new |
@@ -153,14 +153,14 @@ New item in section 4 of [`Privacidad.cshtml`](../../../src/Acxess.Web/Pages/Pri
 | Vault passwords | never sees them | `ansible-vault edit`, then stores the analytics password with `secret-tool store` |
 | Install `sqlcmd` locally | gives the command | installs |
 | Release | — | GitHub Release (deploys the migration) |
-| Playbook on drill, then production | gives commands | `--check --diff`, then apply, then second run for `changed=0` |
+| Playbook on the lab VM, then production | gives commands | `--check --diff`, then apply, then second run for `changed=0` |
 | Acceptance checks | runs the analytics ones through the script | runs SSH, `acxess_readonly` and cut-off checks |
 
 ## Order
 
 1. Code PR (module, views, tests, privacy line) → merge → release. Harmless alone: the views exist, nobody can log in yet.
 2. Playbook, script, settings, runbook PR → merge.
-3. Drill: deploy the release, run the playbook, check AC1–AC10.
+3. Lab VM (`acxess-lab`): install the release, run the playbook, check AC1–AC10.
 4. Production: same, plus AC11.
 5. Spec `Done`.
 
@@ -172,7 +172,7 @@ New item in section 4 of [`Privacidad.cshtml`](../../../src/Acxess.Web/Pages/Pri
 | The analytics migration runs before the tables it reads exist (new database) | register the module last; the integration test builds a database from zero, so it covers this |
 | A `Match` block in `sshd_config.d` affects other users | check with `sshd -T -C user=acxess-analytics,host=x,addr=127.0.0.1` and the same for the admin user before closing the old session |
 | Locked out of SSH by a bad `sshd` file | `validate:` in the task; keep an open admin session while testing |
-| `OwnerKey` picks the wrong user | check on the drill that each tenant's `MIN(UserNumber)` is its admin |
+| `OwnerKey` picks the wrong user | check on the lab VM that each tenant's `MIN(UserNumber)` is its admin |
 | A new view later exposes a personal column | integration test rejects column names with `name`, `phone`, `email`, `photo`, `note`, `reason`, `description` (except `has_*`) |
 | The analytics password reaches Claude's context | script reads it from the keyring; deny rules; if it leaks, it only opens the views. Rotate in the Vault and rerun the playbook |
 | `secret-tool` not available on the user's machine | ask before task 9; any keyring command works, only one line of the script changes |
