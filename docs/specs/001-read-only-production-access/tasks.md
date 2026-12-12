@@ -25,8 +25,8 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 - [x] **T5. Docs for the module.** Agent: row in `docs/architecture.md` and `docs/development.md`; ADR 0008 (views read other schemas: cost and the test that guards it).
   Check: links open in GitHub preview.
 
-- [ ] **T6. PR 1.** Agent runs `/code-review`. User commits, opens the PR, merges, creates the release.
-  Check: deploy workflow green; on the drill (deployed with this version) `SELECT name FROM sys.views WHERE schema_id = SCHEMA_ID('analytics')` as admin lists 8 views.
+- [x] **T6. PR 1.** Agent runs `/code-review`. User commits, opens the PR, merges, creates the release.
+  Check: deploy workflow green; on the lab VM (with this version) `SELECT name FROM sys.views WHERE schema_id = SCHEMA_ID('analytics')` as admin lists 8 views.
 
 ## PR 2: access (infrastructure)
 
@@ -49,17 +49,19 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 - [x] **T11. Runbook (R10).** Agent writes `docs/runbooks/read-only-production-access.md`: open the tunnel, connect with each login, run the R6 questions, cut access (empty `~acxess-analytics/.ssh/authorized_keys` on the server; `ALTER LOGIN ... DISABLE`), restore access, rotate a password. Ends with "Done when". Steps are marked tested only after T12. Update the `CLAUDE.md` safety rule to link it.
   Check: user reads it and every command has an explanation.
 
-## Drill (`acxess-drill`)
+## Lab VM (`acxess-lab`, Multipass)
 
-- [ ] **T12. Apply on the drill.** User: `ansible-playbook -i inventory-drill.ini analytics-access.yml -e ansible_user=acxess-admin -K --check --diff`, then without `--check`, then a second time.
+Create it with [new-server.md](../../runbooks/new-server.md) (lab column), with `-e app_version=v1.15.0` or later.
+
+- [x] **T12. Apply on the lab VM.** User: `ansible-playbook analytics-access.yml -e ansible_host="$NEW_IP" --check --diff`, then without `--check --diff`, then a second time. Last, drop one login as admin and run it again: the playbook must link the database user to the new login (the case of a restored backup).
   Check: second run `changed=0` (AC8). Also `sudo sshd -T -C user=acxess-admin,host=x,addr=127.0.0.1 | grep -i allowtcpforwarding` unchanged for the admin.
 
-- [ ] **T13. Acceptance on the drill.** One row per check, results noted in the runbook:
+- [x] **T13. Acceptance on the lab VM.** One row per check, results noted in the runbook:
   | AC | Who runs it | Command (summary) |
   |---|---|---|
-  | AC1 | user | `ssh -N -L 14330:127.0.0.1:1433 acxess-analytics@<drill>` + `sqlcmd -S 127.0.0.1,14330 -U acxess_readonly -Q "SELECT 1"` |
-  | AC2 | user | `ssh acxess-analytics@<drill>` → no shell; `ssh -N -L 15000:127.0.0.1:22 ...` → forward refused |
-  | AC3 | user | from the laptop, `nc -zv <drill> 1433` → refused/timeout |
+  | AC1 | user | `ssh -N -L 14330:127.0.0.1:1433 acxess-analytics@<vm-ip>` + `sqlcmd -S 127.0.0.1,14330 -U acxess_readonly -Q "SELECT 1"` |
+  | AC2 | user | `ssh acxess-analytics@<vm-ip>` → no shell; `ssh -N -L 15000:127.0.0.1:22 ...` → forward refused |
+  | AC3 | user | from the laptop, `nc -zv <vm-ip> 1433` → refused/timeout |
   | AC4 | user | as `acxess_readonly`: `SELECT TOP 1` ok; `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE` → error 229/262 |
   | AC5 | agent (script) | views ok; `Membership.Members`, `[Identity].AspNetUsers`, writes → error 229 |
   | AC6 | user | as `acxess_readonly`: column list of `analytics` |
@@ -71,7 +73,7 @@ Mark each task `[x]` when its check passes. "User" means the user types it; "Age
 
 ## Production
 
-- [ ] **T14. Apply on production.** Same as T12 with `inventory-production.ini` and the production Vault. Stop if any task outside this playbook would change.
+- [ ] **T14. Apply on production.** Same as T12 with `-i inventory-production.ini`, the production Vault and `-e ansible_user=acxess-admin -K` (without dropping a login). Stop if any task outside this playbook would change.
   Check: second run `changed=0`.
 
 - [ ] **T15. Acceptance on production.** Repeat T13, plus AC11: open `/Privacidad` in production and read the line.

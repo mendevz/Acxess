@@ -43,7 +43,7 @@ To design features that owners really use, we need to look at real usage: how ma
 
 ## Acceptance criteria
 
-Each one is checked on `acxess-drill` first, then on production.
+Each one is checked on the lab VM (`acxess-lab`, Multipass) first, then on production.
 
 - [ ] AC1. `ssh -N -L 14330:127.0.0.1:1433 acxess-analytics@<server>` opens a tunnel, and `sqlcmd -S 127.0.0.1,14330` reaches the database through it.
 - [ ] AC2. `ssh acxess-analytics@<server>` gives no shell, and forwarding to any other host or port is refused.
@@ -61,7 +61,7 @@ Each one is checked on `acxess-drill` first, then on production.
 
 - The repository is public: no IPs, hostnames of real servers or secrets in this spec, the plan or the runbook.
 - Module rule: modules never reference each other. Views read several schemas, so where they live must respect this (see open questions).
-- Lab first (`acxess-drill`), production second, like every infrastructure change.
+- Lab first (the `acxess-lab` VM), production second, like every infrastructure change.
 
 ## Decisions (answers to the open questions)
 

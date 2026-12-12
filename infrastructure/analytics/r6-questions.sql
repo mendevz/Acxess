@@ -3,13 +3,13 @@
 -- Dates are stored in UTC. A "member" row is one person; group plans count every member.
 SET NOCOUNT ON;
 
-PRINT '1. Active members per gym (today)';
+PRINT '1. Active members per gym (now, same rule as Subscription.IsActive)';
 SELECT s.IdTenant, s.OwnerKey, COUNT(DISTINCT sm.IdMember) AS active_members
 FROM Analytics.subscriptions s
 JOIN Analytics.subscription_members sm ON sm.IdSubscription = s.IdSubscription
 JOIN Analytics.members m ON m.IdMember = sm.IdMember AND m.IsDeleted = 0
 WHERE s.is_cancelled = 0
-  AND CAST(GETUTCDATE() AS date) BETWEEN CAST(s.StartDate AS date) AND CAST(s.EndDate AS date)
+  AND s.EndDate >= GETUTCDATE()
 GROUP BY s.IdTenant, s.OwnerKey
 ORDER BY s.IdTenant;
 
@@ -23,9 +23,10 @@ PRINT '3. Days between expiry and renewal';
 SELECT IdTenant, bucket, COUNT(*) AS renewals, MIN(days_gap) AS min_days, MAX(days_gap) AS max_days
 FROM (
     SELECT IdTenant, days_gap,
-           CASE WHEN days_gap < 0 THEN '1. before expiry'
-                WHEN days_gap <= 3 THEN '2. 0-3 days (grace)'
-                WHEN days_gap <= 30 THEN '3. 4-30 days'
+           -- Exact times, not days_gap: a renewal on the expiry day can be before or after the expiry.
+           CASE WHEN CreatedAt <= PreviousEndDate THEN '1. before expiry'
+                WHEN CreatedAt <= DATEADD(day, 3, PreviousEndDate) THEN '2. up to 3 days (grace)'
+                WHEN CreatedAt <= DATEADD(day, 30, PreviousEndDate) THEN '3. up to 30 days'
                 ELSE '4. over 30 days' END AS bucket
     FROM Analytics.renewals
 ) r
@@ -42,7 +43,7 @@ WITH last_coverage AS (
 )
 SELECT IdTenant, FORMAT(LastEndDate, 'yyyy-MM') AS lapsed_month, COUNT(*) AS members_not_back
 FROM last_coverage
-WHERE CAST(LastEndDate AS date) < DATEADD(day, -3, CAST(GETUTCDATE() AS date))
+WHERE LastEndDate < DATEADD(day, -3, GETUTCDATE())
 GROUP BY IdTenant, FORMAT(LastEndDate, 'yyyy-MM')
 ORDER BY IdTenant, lapsed_month;
 

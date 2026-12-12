@@ -19,6 +19,12 @@ BEGIN
     CREATE USER [{{ login.name }}] FOR LOGIN [{{ login.name }}];
     PRINT 'CHANGED: user {{ login.name }} created';
 END
+-- A restored backup brings the user but not the login: the new login has another SID and the user is orphaned.
+ELSE IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'{{ login.name }}' AND sid = SUSER_SID(N'{{ login.name }}'))
+BEGIN
+    ALTER USER [{{ login.name }}] WITH LOGIN = [{{ login.name }}];
+    PRINT 'CHANGED: user {{ login.name }} linked to its login';
+END
 IF IS_ROLEMEMBER(N'{{ login.role }}', N'{{ login.name }}') = 0
 BEGIN
     ALTER ROLE [{{ login.role }}] ADD MEMBER [{{ login.name }}];
