@@ -2,7 +2,7 @@
 
 How to open, use, cut and restore the read-only access to the database. Why it exists and what each login can see: [spec 001](../specs/001-read-only-production-access/spec.md). How it is built: [plan](../specs/001-read-only-production-access/plan.md).
 
-Last tested: 2026-12-12, on the lab VM (v1.15.0). The cut (step 5) took less than 1 second. Not tested yet: production, and the rotation (step 7).
+Last tested: 2026-12-12, on the lab VM and in production (v1.15.0). In the lab, the cut (step 5) took less than 1 second. Not tested yet: the rotation (step 7).
 
 ## Who uses what
 
@@ -79,6 +79,7 @@ sqlcmd -S 127.0.0.1,14330 -U acxess_readonly -d AcxessDB -C
 On the server, as admin. This cuts **both** logins and the tunnel. To cut only one login, keep only its name in the T-SQL and skip the last two commands: the tunnel is shared.
 
 ```bash
+sudo -v
 sudo docker exec -i sql_acxess_container bash -c 'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -b -W' <<'SQL'
 ALTER LOGIN [acxess_analytics] DISABLE;
 ALTER LOGIN [acxess_readonly] DISABLE;
@@ -92,6 +93,7 @@ sudo truncate -s 0 /home/acxess-analytics/.ssh/authorized_keys
 sudo pkill -u acxess-analytics || true
 ```
 
+- `sudo -v`: run it **alone first**. It asks for the password now, so the prompt does not swallow the lines you paste next.
 - `docker exec -i ... bash -c '...'`: runs `sqlcmd` inside the database container. The single quotes make `$MSSQL_SA_PASSWORD` expand **inside** the container, so the password never reaches your terminal or history.
 - The heredoc (`<<'SQL'` … `SQL`) sends the T-SQL by stdin. `GO` runs it.
 - `ALTER LOGIN ... DISABLE`: no new connections. `KILL` ends the sessions already open (disabling does not).
@@ -106,6 +108,7 @@ sudo pkill -u acxess-analytics || true
 Keep only the line of the login you want back.
 
 ```bash
+sudo -v
 sudo docker exec -i sql_acxess_container bash -c 'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -b -W' <<'SQL'
 ALTER LOGIN [acxess_analytics] ENABLE;
 ALTER LOGIN [acxess_readonly] ENABLE;

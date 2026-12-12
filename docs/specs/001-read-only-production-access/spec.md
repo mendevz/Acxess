@@ -1,6 +1,6 @@
 # Spec 001: Read-only access to production data
 
-Status: **Approved** (2026-12-10).
+Status: **Done** (2026-12-12). Approved 2026-12-10.
 
 ## Problem
 
@@ -45,17 +45,17 @@ To design features that owners really use, we need to look at real usage: how ma
 
 Each one is checked on the lab VM (`acxess-lab`, Multipass) first, then on production.
 
-- [ ] AC1. `ssh -N -L 14330:127.0.0.1:1433 acxess-analytics@<server>` opens a tunnel, and `sqlcmd -S 127.0.0.1,14330` reaches the database through it.
-- [ ] AC2. `ssh acxess-analytics@<server>` gives no shell, and forwarding to any other host or port is refused.
-- [ ] AC3. From outside the server, port 1433 is closed (as today).
-- [ ] AC4. `acxess_readonly` can `SELECT` from any table; `INSERT`, `UPDATE`, `DELETE` and `CREATE` fail with a permission error.
-- [ ] AC5. `acxess_analytics` can `SELECT` every `analytics` view; `SELECT` on a base table (for example `Membership.Members`, `[Identity].AspNetUsers`) fails with a permission error; any write fails.
-- [ ] AC6. A query over `INFORMATION_SCHEMA.COLUMNS` for the `analytics` schema shows no column with names, phones, emails, photos or owner free text.
-- [ ] AC7. The views answer every question in R6 with real data.
-- [ ] AC8. A second run of the playbook reports `changed=0` for these tasks.
-- [ ] AC9. No password appears in the repository or in Claude's context.
-- [ ] AC10. Following the runbook, removing the key or disabling the login cuts the access in under 5 minutes.
-- [ ] AC11. The privacy notice in production has the R11 line.
+- [x] AC1. `ssh -N -L 14330:127.0.0.1:1433 acxess-analytics@<server>` opens a tunnel, and `sqlcmd -S 127.0.0.1,14330` reaches the database through it.
+- [x] AC2. `ssh acxess-analytics@<server>` gives no shell, and forwarding to any other host or port is refused.
+- [x] AC3. From outside the server, port 1433 is closed (as today).
+- [x] AC4. `acxess_readonly` can `SELECT` from any table; `INSERT`, `UPDATE`, `DELETE` and `CREATE` fail with a permission error.
+- [x] AC5. `acxess_analytics` can `SELECT` every `analytics` view; `SELECT` on a base table (for example `Membership.Members`, `[Identity].AspNetUsers`) fails with a permission error; any write fails.
+- [x] AC6. A query over `INFORMATION_SCHEMA.COLUMNS` for the `analytics` schema shows no column with names, phones, emails, photos or owner free text.
+- [x] AC7. The views answer every question in R6 with real data.
+- [x] AC8. A second run of the playbook reports `changed=0` for these tasks.
+- [x] AC9. No password appears in the repository or in Claude's context.
+- [x] AC10. Following the runbook, removing the key or disabling the login cuts the access in under 5 minutes.
+- [x] AC11. The privacy notice in production has the R11 line.
 
 ## Constraints
 
