@@ -73,8 +73,8 @@ Create it with [new-server.md](../../runbooks/new-server.md) (lab column), with 
 
 ## Production
 
-- [ ] **T14. Apply on production.** Same as T12 with `-i inventory-production.ini`, the production Vault and `-e ansible_user=acxess-admin -K` (without dropping a login). Stop if any task outside this playbook would change.
+- [x] **T14. Apply on production.** Same as T12 with `-i inventory-production.ini`, the production Vault and `-e ansible_user=acxess-admin -K` (without dropping a login). Stop if any task outside this playbook would change.
   Check: second run `changed=0`.
 
-- [ ] **T15. Acceptance on production.** Repeat T13, plus AC11: open `/Privacidad` in production and read the line.
+- [x] **T15. Acceptance on production.** Repeat T13, plus AC11: open `/Privacidad` in production and read the line.
   Check: all AC boxes in [spec.md](spec.md) ticked; spec status `Done`.
