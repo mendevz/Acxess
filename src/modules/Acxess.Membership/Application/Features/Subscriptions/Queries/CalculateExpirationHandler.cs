@@ -26,35 +26,27 @@ public class CalculateExpirationHandler(
 {
     public async Task<Result<SubscriptionExpirationDto>> Handle(CalculateExpirationQuery request, CancellationToken cancellationToken)
     {
-        var planData = await catalogIntegration.GetPlanInfoAsync(request.PlanId, cancellationToken);
+        var planInfoResult = await catalogIntegration.GetPlanInfoAsync(request.PlanId, cancellationToken);
+        if (planInfoResult.IsFailure) return Result<SubscriptionExpirationDto>.Failure(planInfoResult.Error);
 
-        var utcToday = timeService.GetUtcNow();
-        var startDate = utcToday;
-        var isRenewal = false;
+        var plan = planInfoResult.Value;
+        var utcNow = timeService.GetUtcNow();
 
-        if (request.MemberId.HasValue && request.MemberId.Value > 0)
-        {
-            var maxExpiration = await membershipContext.Members
-                .AsNoTracking()
-                .Where(m => m.IdMember == request.MemberId.Value)
-                .SelectMany(m => m.SubscriptionMemberships)
-                .Where(sm => !sm.Subscription.CancelledAt.HasValue && sm.Subscription.EndDate >= utcToday)
-                .MaxAsync(sm => (DateTime?)sm.Subscription.EndDate, cancellationToken);
+        var member = await membershipContext.Members
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(m => m.SubscriptionMemberships)
+            .ThenInclude(sm => sm.Subscription)
+            .Include(m => m.OwnedSubscriptions)
+            .FirstOrDefaultAsync(m => m.IdMember == request.MemberId, cancellationToken);
 
-            if (maxExpiration.HasValue)
-            {
-                isRenewal = true;
-                startDate = maxExpiration.Value;
-            }
-        }
+        // In UTC, like when it is saved: adding a month to the local date can give another day.
+        var (start, end) = member?.CalculateSubscriptionDates(plan.Duration, plan.DurationUnit, utcNow)
+            ?? (utcNow, SubscriptionDateCalculator.CalculateEndDate(utcNow, plan.Duration, plan.DurationUnit));
 
-        var localStartDate = await timeService.ConvertUtcToLocalAsync(startDate, request.IdTenant, cancellationToken);
-
-        var endDate = SubscriptionDateCalculator.CalculateEndDate(
-            localStartDate,
-            planData.Value.Duration,
-            planData.Value.DurationUnit);
-
-        return new SubscriptionExpirationDto(localStartDate, endDate, isRenewal);
+        return new SubscriptionExpirationDto(
+            await timeService.ConvertUtcToLocalAsync(start, request.IdTenant, cancellationToken),
+            await timeService.ConvertUtcToLocalAsync(end, request.IdTenant, cancellationToken),
+            IsRenewal: start != utcNow);
     }
 }

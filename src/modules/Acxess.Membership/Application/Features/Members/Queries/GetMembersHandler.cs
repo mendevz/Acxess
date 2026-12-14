@@ -31,15 +31,7 @@ public class GetMembersHandler(
         var baseGetMembersQuery = context.Members.AsNoTracking();
         
         if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            if (int.TryParse(searchTerm, out var id))
-                baseGetMembersQuery = baseGetMembersQuery.Where(m => m.IdMember == id);
-            else
-            {
-                var searchTerms = searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                baseGetMembersQuery = searchTerms.Aggregate(baseGetMembersQuery, (current, term) => current.Where(m => m.FirstName.Contains(term) || m.LastName.Contains(term)));
-            }
-        }
+            baseGetMembersQuery = baseGetMembersQuery.WhereMatches(searchTerm);
         
         var statsMembers = await  baseGetMembersQuery
             .GroupBy(_ => 1)

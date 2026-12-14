@@ -1,5 +1,5 @@
 document.addEventListener('alpine:init', () => {
-    Alpine.data('addRenewMemberApp', (inscAddon, preselectedMember, allPlans) => ({
+    Alpine.data('addRenewMemberApp', (inscAddon, preselectedMember, allPlans, branchId) => ({
         mode: 'new',
         selectedMember: null,
         omitInscription: false,
@@ -43,7 +43,8 @@ document.addEventListener('alpine:init', () => {
                 const url = `?handler=CalculateExpiration&planId=${planId}&memberId=${memberId}`;
                 window.htmx.ajax('GET', url, {
                     target: '#fecha-vencimiento',
-                    indicator: '#fecha-spinner'
+                    indicator: '#fecha-spinner',
+                    headers: { 'X-Branch': branchId } // not inside the form, so it does not inherit hx-headers
                 });
             }
         },

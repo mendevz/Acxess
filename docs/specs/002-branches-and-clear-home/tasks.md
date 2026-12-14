@@ -34,11 +34,19 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 2: find and renew
 
-- [ ] **T5. Search without accents (R7).** One shared search method for the three searches.
+- [x] **T5. Search without accents (R7).** One shared search method for the three searches.
   Owner sees: "lopez" finds "López".
   Check: AC6, integration test.
 
-- [ ] **T6. Renew in any branch (R4, R3).**
+- [x] **T5b. The date shown before charging is the one saved.** Old bug found in the code review. The screen uses the same calculation as the sale, so it respects the 3 days of grace.
+  Owner sees: the right start and end dates before charging.
+  Check: the new tests pass; renew a member who expired 1 to 3 days ago.
+
+- [x] **T5c. The password does not reach the logs** when a gym is created. Old bug found in the code review.
+  Owner sees: nothing.
+  Check: the new test passes.
+
+- [x] **T6. Renew in any branch (R4, R3).** Also: deleted members cannot be companions, and photos do not reach the logs.
   Owner sees: results of all the branches, each with its label.
   Check: AC3, integration test and browser.
 
@@ -85,3 +93,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 - [ ] **T18. "Por renovar" list, and remove what does not help (R14, R15).**
   Check: AC15.
 - [ ] **T19. Release 2.** `/code-review`, user publishes, AC11 to AC16 in production, spec marked `Done`.
+
+## Outside this spec
+
+- [ ] **Group plans: renew with the same companions.** Old bug, before anyone sells group plans. Renewing selects the previous plan but shows no places for companions, and their suggestions do not load when the page opens with the member chosen. Until then: "Cambiar Plan", choose the plan again and search each companion.

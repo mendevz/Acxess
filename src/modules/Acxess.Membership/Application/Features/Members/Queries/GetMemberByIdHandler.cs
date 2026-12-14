@@ -29,6 +29,7 @@ public class GetMemberByIdHandler(MembershipModuleContext context) : IRequestHan
                 true,
                 false,
                 member.PhotoUrl,
-                null);
+                null,
+                member.IdTenant);
     }
 }

@@ -44,19 +44,9 @@ public class SearchEligibleMembersHandler(
                 .ToListAsync(cancellationToken);
         }
         
-        var query = context.Members.AsNoTracking();
-        
-        var isNumeric = int.TryParse(request.Term, out var id);
-        
-        if (isNumeric) query = query.Where(m => m.IdMember == id);
-        else 
-        {
-            query = query.Where(m =>
-                m.FirstName.Contains(request.Term) ||
-                m.LastName.Contains(request.Term));
-        }
-        
-        var candidates = await query
+        var candidates = await context.Members.AsNoTracking()
+            .Where(m => !m.IsDeleted)
+            .WhereMatches(request.Term)
             .Take(10)
             .Select(m => new 
             {

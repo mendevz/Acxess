@@ -1,5 +1,6 @@
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Domain.Constants;
+using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
@@ -9,13 +10,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Acxess.Membership.Application.Features.Members.Queries;
 
+// Searches every branch of the user (spec 002, R4).
 public sealed record GetMemberToRenewQuery(string? SearchTerm) : IRequest<Result<List<MemberResponse>>>, ITenantRequest
 {
+    // The handler returns one more than this when there are more matches.
+    public const int MaxResults = 15;
+
     public int IdTenant { get; set; }
 }
 
 internal sealed class GetMemberToRenewHandler(
     MembershipModuleContext context,
+    ICurrentTenant currentTenant,
     ILogger<GetMemberToRenewHandler> logger,
     ITimeService timeService) : IRequestHandler<GetMemberToRenewQuery, Result<List<MemberResponse>>>
 {
@@ -23,20 +29,11 @@ internal sealed class GetMemberToRenewHandler(
     {
         if (string.IsNullOrWhiteSpace(request.SearchTerm)) return new List<MemberResponse>();
         
-        var query = context.Members.AsNoTracking();
         var utcNow = timeService.GetUtcNow();
-        var term = request.SearchTerm.Trim();
-        var isNumeric = int.TryParse(term, out var id);
-
-        query = query.Where(m => !m.IsDeleted);
-        
-        if (isNumeric)
-            query = query.Where(m => m.IdMember == id);
-        else
-        {
-            var searchTerms = term.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            query = searchTerms.Aggregate(query, (current, t) => current.Where(m => m.FirstName.Contains(t) || m.LastName.Contains(t)));
-        }
+        var query = context.Members.AsNoTracking()
+            .InBranchesOf(currentTenant)
+            .Where(m => !m.IsDeleted)
+            .WhereMatches(request.SearchTerm);
         
         const int gracePeriodDays = Configurations.PRORROGA_DAYS;
         var limitDate = utcNow.AddDays(-gracePeriodDays);
@@ -44,10 +41,12 @@ internal sealed class GetMemberToRenewHandler(
         var timeZoneId = await timeService.GetTenantTimeZoneIdAsync(request.IdTenant, cancellationToken);
 
         var rawMembers = await query
-            .OrderBy(m => m.IdMember)
+            .OrderBy(m => m.IdTenant == request.IdTenant ? 0 : 1)
+            .ThenBy(m => m.IdMember)
             .Select(m => new
             {
                 m.IdMember,
+                m.IdTenant,
                 m.FirstName,
                 m.LastName,
                 m.Email,
@@ -56,7 +55,8 @@ internal sealed class GetMemberToRenewHandler(
                 m.PhotoUrl,
                 LatestSubscription = m.SubscriptionMemberships
                     .Where(sm =>
-                        sm.Subscription.EndDate >= limitDate
+                        sm.IdTenant == m.IdTenant
+                        && sm.Subscription.EndDate >= limitDate
                         && !sm.Subscription.CancelledAt.HasValue
                     )
                     .OrderByDescending(s => s.Subscription.EndDate)
@@ -68,6 +68,7 @@ internal sealed class GetMemberToRenewHandler(
                     })
                     .FirstOrDefault(),
                 LatestPlan = m.SubscriptionMemberships
+                    .Where(sm => sm.IdTenant == m.IdTenant)
                     .OrderByDescending(s => s.Subscription.EndDate)
                     .Select(s => new
                     {
@@ -75,7 +76,7 @@ internal sealed class GetMemberToRenewHandler(
                     })
                     .FirstOrDefault()
             })
-            .Take(15)
+            .Take(GetMemberToRenewQuery.MaxResults + 1)
             .ToListAsync(cancellationToken);
 
             var members = rawMembers.Select(x => new MemberResponse(
@@ -95,7 +96,8 @@ internal sealed class GetMemberToRenewHandler(
                     && x.LatestSubscription.EndDate < utcNow 
                     && x.LatestSubscription.EndDate >= limitDate,
                 PhotoUrl: x.PhotoUrl,
-                LastPlanId: x.LatestPlan?.IdSellingPlan
+                LastPlanId: x.LatestPlan?.IdSellingPlan,
+                IdTenant: x.IdTenant
             )).ToList();
 
 

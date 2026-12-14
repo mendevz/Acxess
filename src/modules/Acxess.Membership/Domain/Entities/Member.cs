@@ -149,7 +149,8 @@ public class Member : IHasTenant
         UpdatedAt = currentDate;
     }
 
-    private (DateTime Start, DateTime End) CalculateSubscriptionDates(int duration, DurationSubscriptionUnit unitValue, DateTime today)
+    // Needs the memberships loaded. Also used to show the dates before charging.
+    public (DateTime Start, DateTime End) CalculateSubscriptionDates(int duration, DurationSubscriptionUnit unitValue, DateTime today)
     {
         var startDate = today;
 

@@ -1,13 +1,15 @@
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
+using Destructurama.Attributed;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Text.Json.Serialization;
 
 namespace Acxess.Membership.Application.Features.Members.Commands;
 
-public record UpdateMemberPhotoCommand(int MemberId, string PhotoBase64) : IRequest<Result<string>>;
+public record UpdateMemberPhotoCommand(int MemberId, [property: JsonIgnore, LogMasked] string PhotoBase64) : IRequest<Result<string>>;
 public class UpdateMemberPhotoHandler(
     MembershipModuleContext context,
     IImageStorageService imageStorage,

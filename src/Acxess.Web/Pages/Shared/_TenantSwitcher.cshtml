@@ -4,7 +4,9 @@
     var currentTenantId = CurrentTenant.Id;
     var currentTenantName = CurrentTenant.Name ?? "N/A";
     var availableTenantsJson = User.FindFirst("AvailableTenants")?.Value ?? "[]";
-    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+    // A member or a branch in the URL would send the user back to the branch they are leaving.
+    var keepQuery = !Context.Request.Query.ContainsKey("branch") && !Context.Request.Query.ContainsKey("memberId");
+    var currentUrl = Context.Request.Path + (keepQuery ? Context.Request.QueryString : QueryString.Empty);
 }
 
 <div x-data='{ open: false, tenants: @Html.Raw(availableTenantsJson) }' 
