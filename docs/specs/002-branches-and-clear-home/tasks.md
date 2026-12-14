@@ -8,7 +8,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 1: the base
 
-- [ ] **T1. Member commands respect the tenant.** Review the commands that change a member and add integration tests with two tenants.
+- [x] **T1. Member commands respect the tenant.** Review the commands that change a member and add integration tests with two tenants.
   Owner sees: nothing.
   Check: the new tests pass.
 
