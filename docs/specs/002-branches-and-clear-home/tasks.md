@@ -60,7 +60,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the existing member, "Renovar" and "Es otra persona".
   Check: AC7, integration tests for the name comparison and the server check.
 
-- [ ] **T9. Confirmation with details (R10).**
+- [x] **T9. Confirmation with details (R10).**
   Owner sees: photo, name, plan, end date and branch after saving.
   Check: AC10 for register and renew.
 

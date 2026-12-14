@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -8,6 +9,7 @@ using Acxess.IntegrationTests.Setup;
 using Acxess.Membership.Application.Features.Members.Commands;
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Application.Features.Members.Queries;
+using Acxess.Membership.Application.Features.Subscriptions.Queries;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Domain.Errors;
 using Acxess.Membership.Infrastructure.Persistence;
@@ -26,11 +28,13 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
+using StackExchange.Redis;
 
 namespace Acxess.IntegrationTests.Web;
 
@@ -155,6 +159,52 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
     }
 
     [Fact]
+    public async Task After_A_Sale_The_Page_Shows_What_Was_Saved()
+    {
+        using var scope = factory.Services.CreateScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+        var plan = SellingPlan.Create(2, "Plan Sur", 1, 1, DurationSubscriptionUnit.Months, 350m, 1, DateTime.UtcNow);
+        catalog.SellingPlans.Add(plan);
+        await catalog.SaveChangesAsync();
+        // Beto already has a month: the confirmation must show the new one.
+        var membership = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var beto = await membership.Members.IgnoreQueryFilters().SingleAsync(m => m.IdMember == _inB);
+        beto.Subscribe(99, "Plan viejo", 1m, 1, 1, DurationSubscriptionUnit.Months, [], [], DateTime.UtcNow);
+        await membership.SaveChangesAsync();
+
+        var renewed = await SellInSurAsync(new()
+        {
+            ["OrderRequest.Mode"] = "renew", ["OrderRequest.MemberData.Id"] = _inB.ToString(), ["OrderRequest.PlanId"] = plan.IdSellingPlan.ToString()
+        });
+        var registered = await SellInSurAsync(new()
+        {
+            ["OrderRequest.Mode"] = "new", ["OrderRequest.MemberData.FirstName"] = "Carla", ["OrderRequest.MemberData.LastName"] = "Ruiz",
+            ["OrderRequest.RequireInscription"] = "false", ["OrderRequest.PlanId"] = plan.IdSellingPlan.ToString()
+        });
+
+        renewed.Should().Contain("Beto López").And.Contain($"Plan Sur · Vence el {EndsIn(2)}").And.Contain("Sucursal: Sur");
+        registered.Should().Contain("Carla Ruiz").And.Contain($"Plan Sur · Vence el {EndsIn(1)}").And.Contain("Sucursal: Sur");
+
+        static string EndsIn(int months) => TimeZoneInfo
+            .ConvertTimeBySystemTimeZoneId(DateTime.UtcNow.AddMonths(1).AddMonths(months - 1), "UTC", "America/Mexico_City")
+            .ToString("dd MMM yyyy", new CultureInfo("es-MX"));
+    }
+
+    [Fact]
+    public async Task A_Saved_Sale_Never_Looks_Like_An_Error()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<RenewMemberCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(new UpdatedSubMemberResponse("ok", _inB));
+        mediator.Setup(m => m.Send(It.IsAny<GetSaleConfirmationQuery>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+        var page = Counter(mediator.Object, ProcessOrderRequest.RENEW_MEMBER);
+
+        var result = await page.OnPostProcessOrderAsync();
+
+        result.Should().BeOfType<PartialViewResult>().Which.ViewData["SuccessMessage"].Should().Be("ok");
+        page.Sale.Should().BeNull();
+    }
+
+    [Fact]
     public async Task A_Possible_Duplicate_Shows_Who_It_Is()
     {
         var existing = new List<SameNameMemberDto> { new(7, "Jose Perez", null, null, 1) };
@@ -190,6 +240,19 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
         return await Browser().SendAsync(request);
     }
 
+    // The whole request, like the browser: page, antiforgery token and form.
+    private async Task<string> SellInSurAsync(Dictionary<string, string> order)
+    {
+        var browser = Browser();
+        var token = (await browser.GetStringAsync(Page)).Split("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"")[1].Split('"')[0];
+        order["__RequestVerificationToken"] = token;
+        order["OrderRequest.IdempotencyToken"] = Guid.NewGuid().ToString();
+        order["OrderRequest.AmountPaid"] = "350";
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{Page}?handler=ProcessOrder") { Content = new FormUrlEncodedContent(order) };
+        request.Headers.Add("X-Branch", "2");
+        return WebUtility.HtmlDecode(await (await browser.SendAsync(request)).Content.ReadAsStringAsync());
+    }
+
     private static ClaimsPrincipal User(string branches = TwoBranches) => new(new ClaimsIdentity(
     [
         new Claim("UserNumber", "1"),
@@ -210,6 +273,9 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
     private WebApplicationFactory<Program> Site() => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
     {
         services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>(); // the real keys are in Redis
+        var redis = new Mock<IDatabase>();
+        redis.SetReturnsDefault(Task.FromResult(true)); // the idempotency key is always free
+        services.AddSingleton(Mock.Of<IConnectionMultiplexer>(r => r.GetDatabase(It.IsAny<int>(), It.IsAny<object>()) == redis.Object));
         services.RemoveAll<ICurrentTenant>();
         services.AddScoped<ICurrentTenant, CurrentTenantService>();
         services.AddAuthentication(options => options.DefaultScheme = options.DefaultAuthenticateScheme = options.DefaultChallengeScheme = "Test")

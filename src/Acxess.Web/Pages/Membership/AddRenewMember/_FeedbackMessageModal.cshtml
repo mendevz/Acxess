@@ -29,6 +29,25 @@
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">@ViewData["SuccessMessage"]</p>
                 </div>
 
+                @if (Model.Sale is { } sale)
+                {
+                    var branchName = CurrentTenant.Branches.Count > 1 ? CurrentTenant.Branches.FirstOrDefault(b => b.Id == sale.IdTenant)?.Name : null;
+                    <div class="w-full flex items-center gap-3 border border-gray-200 dark:border-slate-700 rounded-lg p-3 text-left text-xs text-gray-500 dark:text-gray-400">
+                        @if (!string.IsNullOrEmpty(sale.PhotoUrl))
+                        {
+                            <img src="@sale.PhotoUrl" alt="Foto de @sale.FullName" class="w-10 h-10 object-cover rounded-full shrink-0">
+                        }
+                        <div>
+                            <p class="font-bold text-gray-800 dark:text-gray-200">@sale.FullName</p>
+                            <p>@sale.PlanName · Vence el @sale.EndDate.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("es-MX"))</p>
+                            @if (branchName is not null)
+                            {
+                                <p>Sucursal: @branchName</p>
+                            }
+                        </div>
+                    </div>
+                }
+
                 <div class="mt-6 w-full flex flex-col gap-3">
                     @if (ViewData["TargetUrl"] != null)
                     {

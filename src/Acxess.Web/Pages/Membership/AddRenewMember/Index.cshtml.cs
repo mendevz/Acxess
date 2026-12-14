@@ -30,6 +30,7 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
     public List<AddOnDto> AddOnsItems { get; private set; } = [];
     public List<MemberResponse> Members { get; private set; } = [];
     public bool HasMoreMembers { get; private set; }
+    public SaleConfirmationDto? Sale { get; private set; }
     public string InscriptionJson { get; private set; } = "null";
     public string PreselectedMemberJson { get; private set; } = "null";
     public string PlansListItemsJson { get; private set; } = "[]";
@@ -157,7 +158,7 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
             if (sameName.IsSuccess) return Partial("_DuplicateWarning", sameName.Value);
         }
 
-        return HandleMemberResultAsync(result);
+        return await HandleMemberResultAsync(result);
     }
 
     private async Task<IActionResult> ProcessRenewMemberAsync( int paymentMethodId, int userNumber, List<NewMemberDto> beneficiaries)
@@ -173,20 +174,36 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
             OrderRequest.IdempotencyToken,
             OrderRequest.MemberData.PhotoBase64);
         
-        return  HandleMemberResultAsync(await mediator.Send(command));
+        return await HandleMemberResultAsync(await mediator.Send(command));
     }
     
-    private PartialViewResult HandleMemberResultAsync(Result<UpdatedSubMemberResponse> result)
+    private async Task<PartialViewResult> HandleMemberResultAsync(Result<UpdatedSubMemberResponse> result)
     {
         if (result.IsFailure) return Feedback(errorMessage: result.Error.Description);
 
         // Spec 002, R3: the branch of the sale becomes the current one.
         if (currentTenant.Id is { } branchId) CurrentTenantService.RememberBranch(Response, branchId);
 
+        Sale = await ReadSaleAsync(result.Value.IdMember);
+
         var targetUrl = Url.Page("/Membership/DigitalExpedient/Index", new { memberId = result.Value.IdMember });
         return Feedback(successMessage: result.Value.Mensaje, targetUrl: targetUrl);
     }
     
+    private async Task<SaleConfirmationDto?> ReadSaleAsync(int memberId)
+    {
+        try
+        {
+            var sale = await mediator.Send(new GetSaleConfirmationQuery(memberId));
+            return sale.IsSuccess ? sale.Value : null;
+        }
+        catch (Exception)
+        {
+            // Already logged by LoggingBehavior. The sale is saved: an error here would make the owner charge twice.
+            return null;
+        }
+    }
+
     public async Task<IActionResult> OnGetRenewalContextAsync(int id)
     {
         var result = await mediator.Send(new GetRenewalMemberContextQuery(id));
