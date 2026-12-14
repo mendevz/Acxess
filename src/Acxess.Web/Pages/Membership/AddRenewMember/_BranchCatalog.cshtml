@@ -1,0 +1,10 @@
+@model IndexModel
+@* Answer to the branch select: replaces what belongs to a branch and keeps the typed data (spec 002, R5). *@
+<partial name="_PlanList" model="Model" />
+
+<div id="addOns-items-content" hx-swap-oob="innerHTML">
+    @* Before the add-ons: the visit one registers itself on the new branch. *@
+    <span hidden x-init='applyBranch("@CurrentTenant.Id", @Html.Raw(Model.InscriptionJson), @Html.Raw(Model.PlansListItemsJson))'></span>
+    <partial name="_AddOnsList" model="Model" />
+</div>
+<span id="branch-name" hx-swap-oob="innerHTML">@CurrentTenant.Name</span>

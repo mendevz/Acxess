@@ -1,6 +1,8 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Acxess.Catalog.Domain.Entities;
+using Acxess.Catalog.Infrastructure.Persistence;
 using Acxess.Infrastructure.Services;
 using Acxess.IntegrationTests.Setup;
 using Acxess.Membership.Application.Features.Members.Commands;
@@ -8,6 +10,7 @@ using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
+using Acxess.Shared.Enums;
 using Acxess.Shared.ResultManager;
 using Acxess.Web.Pages.Membership.AddRenewMember;
 using FluentAssertions;
@@ -29,13 +32,14 @@ using Moq;
 
 namespace Acxess.IntegrationTests.Web;
 
-// Spec 002, R3 and R4: the counter works in the branch of the member.
+// Spec 002, R3 to R5: the counter works in the branch of the member, or in the one chosen for a new member.
 [Collection("IntegrationTests")]
-public class RenewPageTests(CustomWebApplicationFactory factory) : IAsyncLifetime
+public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifetime
 {
     private const string Page = "/Membership/AddRenewMember";
     private int _inA;
     private int _inB;
+    private const string TwoBranches = """[{"id":1,"name":"Norte"},{"id":2,"name":"Sur"}]""";
 
     public async Task InitializeAsync()
     {
@@ -97,6 +101,40 @@ public class RenewPageTests(CustomWebApplicationFactory factory) : IAsyncLifetim
         html.Should().Contain($"name=\"returnUrl\" value=\"{Page}\"");
     }
 
+    [Fact]
+    public async Task A_New_Member_Can_Be_Registered_In_Any_Branch_Of_The_User()
+    {
+        var html = WebUtility.HtmlDecode(await Browser().GetStringAsync(Page));
+
+        html.Should().Contain("id=\"branch-select\"");
+        html.Should().Contain("<option value=\"1\" selected=\"selected\">Norte</option>").And.Contain("<option value=\"2\">Sur</option>");
+    }
+
+    [Fact]
+    public async Task With_One_Branch_There_Is_Nothing_To_Choose()
+    {
+        var html = await Browser("""[{"id":1,"name":"Norte"}]""").GetStringAsync(Page);
+
+        html.Should().Contain("first-name-input").And.NotContain("branch-select");
+    }
+
+    [Fact]
+    public async Task Choosing_A_Branch_Brings_Its_Plans_And_Never_The_Ones_Of_Another()
+    {
+        using var scope = factory.Services.CreateScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+        catalog.SellingPlans.AddRange(Plan(1, "Plan Norte"), Plan(2, "Plan Sur"), Plan(3, "Plan ajeno"));
+        await catalog.SaveChangesAsync();
+
+        var html = WebUtility.HtmlDecode(await (await CatalogOfAsync(2)).Content.ReadAsStringAsync());
+
+        html.Should().Contain("Plan Sur").And.Contain("applyBranch(\"2\"").And.NotContain("Plan Norte").And.NotContain("Plan ajeno");
+        (await CatalogOfAsync(3)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        static SellingPlan Plan(int branch, string name)
+            => SellingPlan.Create(branch, name, 1, 1, DurationSubscriptionUnit.Months, 450m, 1, DateTime.UtcNow);
+    }
+
     [Theory]
     [InlineData(true, "Acxess.Branch=2")]
     [InlineData(false, "")]
@@ -124,27 +162,43 @@ public class RenewPageTests(CustomWebApplicationFactory factory) : IAsyncLifetim
         if (!success) page.Response.Headers.SetCookie.Should().BeEmpty();
     }
 
-    private static ClaimsPrincipal User() => new(new ClaimsIdentity(
+    private async Task<HttpResponseMessage> CatalogOfAsync(int branch)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, $"{Page}?handler=BranchCatalog");
+        request.Headers.Add("X-Branch", branch.ToString());
+        return await Browser().SendAsync(request);
+    }
+
+    private static ClaimsPrincipal User(string branches = TwoBranches) => new(new ClaimsIdentity(
     [
         new Claim("UserNumber", "1"),
         new Claim("IdTenant", "1"),
-        new Claim("AvailableTenants", """[{"id":1,"name":"Norte"},{"id":2,"name":"Sur"}]""")
+        new Claim("AvailableTenants", branches)
     ], "Test"));
 
-    // A signed-in owner with two branches, and the real CurrentTenantService.
-    private HttpClient Browser() => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+    // A signed-in owner, and the real CurrentTenantService.
+    private HttpClient Browser(string branches = TwoBranches)
+    {
+        var client = Site().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+        client.DefaultRequestHeaders.Add(BranchesHeader, branches);
+        return client;
+    }
+
+    private const string BranchesHeader = "Test-Branches";
+
+    private WebApplicationFactory<Program> Site() => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
     {
         services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>(); // the real keys are in Redis
         services.RemoveAll<ICurrentTenant>();
         services.AddScoped<ICurrentTenant, CurrentTenantService>();
         services.AddAuthentication(options => options.DefaultScheme = options.DefaultAuthenticateScheme = options.DefaultChallengeScheme = "Test")
             .AddScheme<AuthenticationSchemeOptions, SignedInOwner>("Test", null);
-    })).CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+    }));
 
     private class SignedInOwner(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-            => Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(User(), "Test")));
+            => Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(User(Request.Headers[BranchesHeader].ToString()), "Test")));
     }
 }

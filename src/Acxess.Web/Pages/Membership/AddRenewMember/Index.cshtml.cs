@@ -46,6 +46,14 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
         return Page();
     }
     
+    public async Task<IActionResult> OnGetBranchCatalogAsync()
+    {
+        if (!currentTenant.IsAvailable) return BadRequest();
+
+        await LoadCatalogsAsync();
+        return Partial("_BranchCatalog", this);
+    }
+
     private async Task LoadCatalogsAsync()
     {
         var inscResult = await mediator.Send(new GetAddOnInscriptionQuery());

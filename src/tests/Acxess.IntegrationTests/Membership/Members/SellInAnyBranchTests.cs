@@ -16,9 +16,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Acxess.IntegrationTests.Membership.Members;
 
-// Spec 002, R4 and AC3.
+// Spec 002, R4 and R5: renew and register in any branch.
 [Collection("IntegrationTests")]
-public class RenewInAnyBranchTests(CustomWebApplicationFactory factory) : IAsyncLifetime
+public class SellInAnyBranchTests(CustomWebApplicationFactory factory) : IAsyncLifetime
 {
     private const int BranchA = 1;
     private const int BranchB = 2;
@@ -98,6 +98,27 @@ public class RenewInAnyBranchTests(CustomWebApplicationFactory factory) : IAsync
 
         using var scope = factory.Services.CreateScope();
         (await Get<MembershipModuleContext>(scope).Subscriptions.IgnoreQueryFilters().AnyAsync()).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(BranchB, true)]
+    [InlineData(BranchA, false)] // the plan is of another branch
+    public async Task Registering_Saves_Everything_In_The_Chosen_Branch_At_Its_Price(int planBranch, bool accepted)
+    {
+        var plan = await SavePlanAsync(planBranch, 350m);
+        WorkIn(BranchB, BranchA, BranchB);
+
+        using var scope = factory.Services.CreateScope();
+        var handler = ActivatorUtilities.CreateInstance<NewMemberHandler>(scope.ServiceProvider);
+        var result = await handler.Handle(
+            new NewMemberCommand(new NewMemberDto(0, "Ana", "Lopez", null), plan, [], 1, 350m, [], 1, false, Guid.NewGuid()) { IdTenant = BranchB },
+            CancellationToken.None);
+
+        result.IsSuccess.Should().Be(accepted);
+        var saved = accepted ? new[] { BranchB } : [];
+        (await Get<MembershipModuleContext>(scope).Members.IgnoreQueryFilters().Select(m => m.IdTenant).ToListAsync()).Should().Equal(saved);
+        (await Get<MembershipModuleContext>(scope).Subscriptions.IgnoreQueryFilters().Select(s => s.IdTenant).ToListAsync()).Should().Equal(saved);
+        (await Get<BillingModuleContext>(scope).MemberTransactions.IgnoreQueryFilters().Select(t => t.IdTenant).ToListAsync()).Should().Equal(saved);
     }
 
     [Fact]

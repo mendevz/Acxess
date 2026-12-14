@@ -52,7 +52,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 3: register
 
-- [ ] **T7. Branch select in the new member form (R5, R3).**
+- [x] **T7. Branch select in the new member form (R5, R3).**
   Owner sees: the select; plans change with it.
   Check: AC4, with two tabs open.
 
