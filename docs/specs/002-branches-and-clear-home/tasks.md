@@ -16,7 +16,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: cancelling works.
   Check: the new tests pass.
 
-- [ ] **T2. The request knows its branch.** `ICurrentTenant` gets the list of branches; `CurrentTenantService` applies the order of the plan. ADR 0009.
+- [x] **T2. The request knows its branch.** `ICurrentTenant` gets the list of branches; `CurrentTenantService` applies the order of the plan. ADR 0009.
   Owner sees: nothing.
   Check: unit tests for request branch, remembered branch, default, foreign branch in each of them, and no user (background job).
 

@@ -150,6 +150,20 @@ public class MemberCommandsTenantTests(CustomWebApplicationFactory factory) : IA
         (await HasMembershipAsync(beneficiary.IdMember)).Should().Be(accepted);
     }
 
+    // A request that names a foreign branch ends up without a tenant (ADR 0009): it must see nothing, not everything.
+    [Fact]
+    public async Task Without_A_Tenant_No_Member_Is_Visible()
+    {
+        await SaveMemberAsync(OwnTenant, withSubscription: true);
+
+        using var scope = factory.Services.CreateScope();
+        var options = scope.ServiceProvider.GetRequiredService<DbContextOptions<MembershipModuleContext>>();
+        await using var context = new MembershipModuleContext(options, Mock.Of<ICurrentTenant>(t => t.Id == null));
+
+        (await context.Members.CountAsync()).Should().Be(0);
+        (await context.Subscriptions.CountAsync()).Should().Be(0);
+    }
+
     private static NewMemberDto Existing(Member member) => new(member.IdMember, member.FirstName, member.LastName, null);
 
     private static ICatalogIntegrationService GroupPlanCatalog()

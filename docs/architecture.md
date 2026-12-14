@@ -4,7 +4,7 @@ How the Acxess application is built. For servers, deploys and backups, see [infr
 
 ## In one paragraph
 
-Acxess is a **modular monolith**: one .NET 9 web app, split into modules with clear borders. Each module owns its data. Pages are rendered on the server (Razor Pages) and made interactive with HTMX and Alpine.js. One app serves many gyms (**multi-tenant**): each gym is a tenant, and its data is filtered automatically.
+Acxess is a **modular monolith**: one .NET 9 web app, split into modules with clear borders. Each module owns its data. Pages are rendered on the server (Razor Pages) and made interactive with HTMX and Alpine.js. One app serves many gyms (**multi-tenant**): each gym is a tenant, and its data is filtered automatically. An owner with several branches has one tenant per branch; each request says which one it works in ([ADR 0009](adrs/0009-the-request-says-its-branch.md)).
 
 ## Modules
 
