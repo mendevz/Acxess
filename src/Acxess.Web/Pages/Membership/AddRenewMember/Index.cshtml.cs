@@ -213,7 +213,7 @@ public class IndexModel(IMediator mediator) : PageModel
         {
             notaVigenciaHtml = $@"            
             <div id='nota-vigencia' hx-swap-oob='true' class='text-[11px] text-blue-600/80 dark:text-blue-400 mt-2 italic border-t border-blue-200 dark:border-blue-800 pt-2 leading-tight'>                
-                * Al estar vigente, los días del nuevo plan se sumarán a partir del <span class='font-bold'>{startStr}</span>.            
+                * Los días del nuevo plan cuentan desde el <span class='font-bold'>{startStr}</span>, fin de su membresía anterior.            
             </div>";
         }
 
