@@ -8,6 +8,7 @@ using Acxess.Shared.IntegrationEvents.Membership;
 using Acxess.Shared.IntegrationServices;
 using Acxess.Shared.ResultManager;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Acxess.Membership.Application.Features.Members.Commands;
@@ -21,7 +22,8 @@ public record NewMemberCommand(
     List<NewMemberDto> Beneficiaries,
     int CreatedUserId,
     bool RequireInscription,
-    Guid IdempotencyToken
+    Guid IdempotencyToken,
+    List<int>? ConfirmedDifferentFrom = null // members with the same name that the owner says are other people
 ) : IRequest<Result<UpdatedSubMemberResponse>>, IIdempotentCommand, ITenantRequest
 {
     public int IdTenant { get; set; } 
@@ -29,6 +31,7 @@ public record NewMemberCommand(
 
 public class NewMemberHandler(
     MembershipModuleContext context,
+    ICurrentTenant currentTenant,
     ILogger<NewMemberHandler> logger,
     ICatalogIntegrationService catalogService,
     IMediator mediator,
@@ -63,6 +66,12 @@ public class NewMemberHandler(
         var existingBeneficiaryIds = request.Beneficiaries.Where(b => b.IdMember != 0).Select(b => b.IdMember);
         if (!await context.Members.AllExistAsync(existingBeneficiaryIds, cancellationToken))
             return Result<UpdatedSubMemberResponse>.Failure(MemberError.BeneficiaryNotFound);
+
+        var isPossibleDuplicate = await context.Members
+            .InBranchesOf(currentTenant)
+            .WhereSameName(request.MemberDto.FirstName, request.MemberDto.LastName, request.ConfirmedDifferentFrom ?? [])
+            .AnyAsync(cancellationToken);
+        if (isPossibleDuplicate) return Result<UpdatedSubMemberResponse>.Failure(MemberError.PossibleDuplicate);
 
         var newBeneficiaries = new List<Member>();
         foreach (var benDto in request.Beneficiaries.Where(b => b.IdMember == 0))

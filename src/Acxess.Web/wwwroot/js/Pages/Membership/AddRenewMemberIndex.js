@@ -7,6 +7,7 @@ document.addEventListener('alpine:init', () => {
         allPlans: allPlans || [],
         branchId: branchId,
         changingBranch: false,
+        confirmedDifferentFrom: [],
         customer: {
             Id: 0,
             FirstName: '',
@@ -79,6 +80,16 @@ document.addEventListener('alpine:init', () => {
             this.beneficiaries = [];
             this.clearDates();
             if (this.mode === 'new') this.toggleInscription();
+        },
+        // Only for the members shown: another match after changing the name warns again.
+        confirmAnotherPerson(ids) {
+            this.confirmedDifferentFrom.push(...ids);
+            this.closeFeedback();
+            // On a phone the submit button is far below the note.
+            this.$nextTick(() => document.getElementById('other-person-note').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        },
+        closeFeedback() {
+            document.getElementById('feedback-container').innerHTML = '';
         },
         clearDates() {
             document.getElementById('fecha-inicio').innerText = '---';
@@ -231,6 +242,7 @@ document.addEventListener('alpine:init', () => {
                 PhotoUrl: '',
                 PhotoBase64: ''
             };
+            this.confirmedDifferentFrom = [];
             this.selectedPlan = null; // Resetear plan para obligar a nueva selección
             this.beneficiaries = [];  // Limpiar beneficiarios previos
         },

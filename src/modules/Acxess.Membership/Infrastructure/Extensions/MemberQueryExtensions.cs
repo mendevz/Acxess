@@ -27,6 +27,25 @@ public static class MemberQueryExtensions
             EF.Functions.Collate(m.LastName, IgnoreCaseAndAccents).Contains(word)));
     }
 
+    // Same first name and first surname: "José Pérez" and "Jose Perez Soto". Spec 002, R8.
+    // The surname may have been typed in the name field: "Jose Perez" + "Soto".
+    public static IQueryable<Member> WhereSameName(
+        this IQueryable<Member> query, string firstName, string lastName, List<int> confirmedDifferentFrom)
+    {
+        // The spaces keep whole words ("Jose" is not "Josefina") and "|" marks the start of the surnames.
+        var names = firstName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var surname = lastName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var name = $"{names.FirstOrDefault()} ";
+        var surnameInName = $" {surname} ";
+        var possibleSurnames = names.Skip(1).Append(surname).Select(word => $"|{word} ").ToList();
+
+        return query.Where(m => !m.IsDeleted
+            && !confirmedDifferentFrom.Contains(m.IdMember)
+            && EF.Functions.Collate(m.FirstName.Trim() + " ", IgnoreCaseAndAccents).StartsWith(name)
+            && (EF.Functions.Collate(m.FirstName + " ", IgnoreCaseAndAccents).Contains(surnameInName)
+                || possibleSurnames.Any(s => EF.Functions.Collate("|" + m.LastName.Trim() + " ", IgnoreCaseAndAccents).Contains(s))));
+    }
+
     public static IQueryable<Member> WhereSubscriptionsExpiringSoon(
         this IQueryable<Member> query,
         DateTime today,

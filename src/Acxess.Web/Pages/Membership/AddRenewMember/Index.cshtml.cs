@@ -7,6 +7,7 @@ using Acxess.Membership.Application.Features.Members.Commands;
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Application.Features.Members.Queries;
 using Acxess.Membership.Application.Features.Subscriptions.Queries;
+using Acxess.Membership.Domain.Errors;
 using Acxess.Infrastructure.Services;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
@@ -146,9 +147,17 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
             beneficiaries, 
             userNumber,
             OrderRequest.RequireInscription,
-            OrderRequest.IdempotencyToken);
+            OrderRequest.IdempotencyToken,
+            OrderRequest.ConfirmedDifferentFrom);
         
-        return  HandleMemberResultAsync(await mediator.Send(command));
+        var result = await mediator.Send(command);
+        if (result.Error == MemberError.PossibleDuplicate)
+        {
+            var sameName = await mediator.Send(new GetMembersWithSameNameQuery(member.FirstName, member.LastName, OrderRequest.ConfirmedDifferentFrom));
+            if (sameName.IsSuccess) return Partial("_DuplicateWarning", sameName.Value);
+        }
+
+        return HandleMemberResultAsync(result);
     }
 
     private async Task<IActionResult> ProcessRenewMemberAsync( int paymentMethodId, int userNumber, List<NewMemberDto> beneficiaries)

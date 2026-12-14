@@ -138,7 +138,8 @@ public class MemberCommandsTenantTests(CustomWebApplicationFactory factory) : IA
 
         using var scope = factory.Services.CreateScope();
         var handler = new NewMemberHandler(
-            scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(), Mock.Of<ILogger<NewMemberHandler>>(),
+            scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(),
+            scope.ServiceProvider.GetRequiredService<ICurrentTenant>(), Mock.Of<ILogger<NewMemberHandler>>(),
             GroupPlanCatalog(), Mock.Of<IMediator>(), Mock.Of<IImageStorageService>(), Clock());
 
         var command = new NewMemberCommand(

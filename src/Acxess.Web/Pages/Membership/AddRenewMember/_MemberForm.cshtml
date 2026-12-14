@@ -42,6 +42,11 @@
         <div id="members-list"></div>
     </div>
 
+    <p id="other-person-note" x-show="mode === 'new' && confirmedDifferentFrom.length > 0" x-cloak role="status"
+       class="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 p-2 rounded border border-blue-100 dark:border-blue-900/30">
+        Es otra persona. Para distinguirlos después, agrega su foto, su segundo apellido o su teléfono, y completa el registro.
+    </p>
+
     <div x-show="mode !== 'visit'" class="flex items-center gap-2 ">
         <div class="h-px bg-gray-200 dark:bg-slate-600 flex-1"></div>
         <span  class="text-gray-400 dark:text-gray-500 text-xs font-semibold">DATOS DEL TITULAR</span>
@@ -81,7 +86,7 @@
         <input type="hidden" name="OrderRequest.MemberData.Id" :value="mode === 'new' ? 0 : (customer.Id || 0)">
         
         <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre</label>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nombre(s)</label>
             <input 
                 id="first-name-input"
                 type="text"

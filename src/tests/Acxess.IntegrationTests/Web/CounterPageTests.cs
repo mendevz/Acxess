@@ -7,7 +7,9 @@ using Acxess.Infrastructure.Services;
 using Acxess.IntegrationTests.Setup;
 using Acxess.Membership.Application.Features.Members.Commands;
 using Acxess.Membership.Application.Features.Members.DTOs;
+using Acxess.Membership.Application.Features.Members.Queries;
 using Acxess.Membership.Domain.Entities;
+using Acxess.Membership.Domain.Errors;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.Enums;
@@ -144,23 +146,42 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
         mediator.Setup(m => m.Send(It.IsAny<RenewMemberCommand>(), It.IsAny<CancellationToken>())).ReturnsAsync(success
             ? new UpdatedSubMemberResponse("ok", _inB)
             : Result<UpdatedSubMemberResponse>.Failure("Test", "failed"));
-        var page = new IndexModel(mediator.Object, Mock.Of<ICurrentTenant>(t => t.Id == 2))
-        {
-            PageContext = new PageContext
-            {
-                HttpContext = new DefaultHttpContext { User = User() },
-                ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
-            },
-            Url = Mock.Of<IUrlHelper>(u => u.ActionContext == new ActionContext { RouteData = new() }),
-            MetadataProvider = new EmptyModelMetadataProvider(),
-            OrderRequest = new ProcessOrderRequest { Mode = ProcessOrderRequest.RENEW_MEMBER }
-        };
+        var page = Counter(mediator.Object, ProcessOrderRequest.RENEW_MEMBER);
 
         await page.OnPostProcessOrderAsync();
 
         page.Response.Headers.SetCookie.ToString().Should().StartWith(cookie);
         if (!success) page.Response.Headers.SetCookie.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task A_Possible_Duplicate_Shows_Who_It_Is()
+    {
+        var existing = new List<SameNameMemberDto> { new(7, "Jose Perez", null, null, 1) };
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<NewMemberCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<UpdatedSubMemberResponse>.Failure(MemberError.PossibleDuplicate));
+        mediator.Setup(m => m.Send(It.IsAny<GetMembersWithSameNameQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<List<SameNameMemberDto>>.Success(existing));
+
+        var result = await Counter(mediator.Object, ProcessOrderRequest.NEW_MEMBER).OnPostProcessOrderAsync();
+
+        var partial = result.Should().BeOfType<PartialViewResult>().Subject;
+        partial.ViewName.Should().Be("_DuplicateWarning");
+        partial.Model.Should().Be(existing);
+    }
+
+    private static IndexModel Counter(IMediator mediator, string mode) => new(mediator, Mock.Of<ICurrentTenant>(t => t.Id == 2))
+    {
+        PageContext = new PageContext
+        {
+            HttpContext = new DefaultHttpContext { User = User() },
+            ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary())
+        },
+        Url = Mock.Of<IUrlHelper>(u => u.ActionContext == new ActionContext { RouteData = new() }),
+        MetadataProvider = new EmptyModelMetadataProvider(),
+        OrderRequest = new ProcessOrderRequest { Mode = mode }
+    };
 
     private async Task<HttpResponseMessage> CatalogOfAsync(int branch)
     {

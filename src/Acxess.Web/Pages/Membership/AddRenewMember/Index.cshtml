@@ -33,6 +33,10 @@
         <input type="hidden" name="OrderRequest.AddOnIds" :value="addon.IdAddOn">
     </template>
     
+    <template x-for="id in confirmedDifferentFrom" :key="id">
+        <input type="hidden" name="OrderRequest.ConfirmedDifferentFrom" :value="id">
+    </template>
+
     <template x-for="(ben, index) in beneficiaries" :key="index">
         <input type="hidden" :name="'OrderRequest.AdditionalBeneficiaries[' + index + '].Id'" :value="ben.Id">
         <input type="hidden" :name="'OrderRequest.AdditionalBeneficiaries[' + index + '].FirstName'" :value="ben.FirstName">
