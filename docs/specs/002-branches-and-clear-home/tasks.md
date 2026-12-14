@@ -38,6 +38,14 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: "lopez" finds "López".
   Check: AC6, integration test.
 
+- [x] **T5b. The date shown before charging is the one saved.** Old bug found in the code review. The screen uses the same calculation as the sale, so it respects the 3 days of grace.
+  Owner sees: the right start and end dates before charging.
+  Check: the new tests pass; renew a member who expired 1 to 3 days ago.
+
+- [x] **T5c. The password does not reach the logs** when a gym is created. Old bug found in the code review.
+  Owner sees: nothing.
+  Check: the new test passes.
+
 - [ ] **T6. Renew in any branch (R4, R3).**
   Owner sees: results of all the branches, each with its label.
   Check: AC3, integration test and browser.
