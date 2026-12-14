@@ -62,6 +62,22 @@ public class RenewPageTests(CustomWebApplicationFactory factory) : IAsyncLifetim
         html.Split("x-on:click.prevent").Should().HaveCount(2, "on the other branch it would block the link");
     }
 
+    [Theory]
+    [InlineData(15, false)]
+    [InlineData(16, true)]
+    public async Task The_List_Says_When_There_Are_More_Results(int matches, bool hint)
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        context.Members.AddRange(Enumerable.Range(1, matches).Select(i => Member.Create(1, $"Socio{i}", "Ruiz", 1, DateTime.UtcNow)));
+        await context.SaveChangesAsync();
+
+        var html = WebUtility.HtmlDecode(await Browser().GetStringAsync($"{Page}?handler=Member&SearchMember=ruiz"));
+
+        html.Split("<a ").Should().HaveCount(15 + 1);
+        html.Contains("Hay más resultados").Should().Be(hint);
+    }
+
     [Fact]
     public async Task A_Link_To_A_Member_Of_Another_Branch_Goes_To_That_Branch()
     {

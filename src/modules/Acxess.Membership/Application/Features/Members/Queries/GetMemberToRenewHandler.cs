@@ -13,6 +13,9 @@ namespace Acxess.Membership.Application.Features.Members.Queries;
 // Searches every branch of the user (spec 002, R4).
 public sealed record GetMemberToRenewQuery(string? SearchTerm) : IRequest<Result<List<MemberResponse>>>, ITenantRequest
 {
+    // The handler returns one more than this when there are more matches.
+    public const int MaxResults = 15;
+
     public int IdTenant { get; set; }
 }
 
@@ -73,7 +76,7 @@ internal sealed class GetMemberToRenewHandler(
                     })
                     .FirstOrDefault()
             })
-            .Take(15)
+            .Take(GetMemberToRenewQuery.MaxResults + 1)
             .ToListAsync(cancellationToken);
 
             var members = rawMembers.Select(x => new MemberResponse(

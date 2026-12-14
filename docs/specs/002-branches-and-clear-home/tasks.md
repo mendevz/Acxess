@@ -93,3 +93,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 - [ ] **T18. "Por renovar" list, and remove what does not help (R14, R15).**
   Check: AC15.
 - [ ] **T19. Release 2.** `/code-review`, user publishes, AC11 to AC16 in production, spec marked `Done`.
+
+## Outside this spec
+
+- [ ] **Group plans: renew with the same companions.** Old bug, before anyone sells group plans. Renewing selects the previous plan but shows no places for companions, and their suggestions do not load when the page opens with the member chosen. Until then: "Cambiar Plan", choose the plan again and search each companion.

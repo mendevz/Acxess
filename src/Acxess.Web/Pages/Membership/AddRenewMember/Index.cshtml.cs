@@ -28,6 +28,7 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
     public List<SellingPlanDto> PlanItems { get; private set; } = [];
     public List<AddOnDto> AddOnsItems { get; private set; } = [];
     public List<MemberResponse> Members { get; private set; } = [];
+    public bool HasMoreMembers { get; private set; }
     public string InscriptionJson { get; private set; } = "null";
     public string PreselectedMemberJson { get; private set; } = "null";
     public string PlansListItemsJson { get; private set; } = "[]";
@@ -80,7 +81,8 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
         var result = await mediator.Send(new GetMemberToRenewQuery(SearchMember));
         if (result.IsFailure) return Partial("_ErrorState", result.Error.Description);
         
-        Members = result.Value;
+        Members = result.Value.Take(GetMemberToRenewQuery.MaxResults).ToList();
+        HasMoreMembers = result.Value.Count > Members.Count;
         return Partial("_MemberList", this);
     }
 
