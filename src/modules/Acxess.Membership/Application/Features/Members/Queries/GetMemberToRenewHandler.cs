@@ -1,5 +1,6 @@
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Domain.Constants;
+using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
@@ -23,20 +24,10 @@ internal sealed class GetMemberToRenewHandler(
     {
         if (string.IsNullOrWhiteSpace(request.SearchTerm)) return new List<MemberResponse>();
         
-        var query = context.Members.AsNoTracking();
         var utcNow = timeService.GetUtcNow();
-        var term = request.SearchTerm.Trim();
-        var isNumeric = int.TryParse(term, out var id);
-
-        query = query.Where(m => !m.IsDeleted);
-        
-        if (isNumeric)
-            query = query.Where(m => m.IdMember == id);
-        else
-        {
-            var searchTerms = term.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            query = searchTerms.Aggregate(query, (current, t) => current.Where(m => m.FirstName.Contains(t) || m.LastName.Contains(t)));
-        }
+        var query = context.Members.AsNoTracking()
+            .Where(m => !m.IsDeleted)
+            .WhereMatches(request.SearchTerm);
         
         const int gracePeriodDays = Configurations.PRORROGA_DAYS;
         var limitDate = utcNow.AddDays(-gracePeriodDays);

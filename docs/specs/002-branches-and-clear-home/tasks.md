@@ -34,7 +34,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 2: find and renew
 
-- [ ] **T5. Search without accents (R7).** One shared search method for the three searches.
+- [x] **T5. Search without accents (R7).** One shared search method for the three searches.
   Owner sees: "lopez" finds "López".
   Check: AC6, integration test.
 

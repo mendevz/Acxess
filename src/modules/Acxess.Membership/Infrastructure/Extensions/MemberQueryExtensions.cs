@@ -5,6 +5,19 @@ namespace Acxess.Membership.Infrastructure.Extensions;
 
 public static class MemberQueryExtensions
 {
+    // CI: ignores case. AI: ignores accents ("lopez" finds "López", "pena" finds "Peña").
+    private const string IgnoreCaseAndAccents = "Latin1_General_CI_AI";
+
+    // By member number, or by name: every word must be in the first or the last name, in any order.
+    public static IQueryable<Member> WhereMatches(this IQueryable<Member> query, string term)
+    {
+        if (int.TryParse(term, out var id)) return query.Where(m => m.IdMember == id);
+
+        return term.Split(' ', StringSplitOptions.RemoveEmptyEntries).Aggregate(query, (current, word) => current.Where(m =>
+            EF.Functions.Collate(m.FirstName, IgnoreCaseAndAccents).Contains(word) ||
+            EF.Functions.Collate(m.LastName, IgnoreCaseAndAccents).Contains(word)));
+    }
+
     public static IQueryable<Member> WhereSubscriptionsExpiringSoon(
         this IQueryable<Member> query,
         DateTime today,
