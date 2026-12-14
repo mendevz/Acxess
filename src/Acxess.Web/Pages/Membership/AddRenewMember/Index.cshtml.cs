@@ -7,6 +7,8 @@ using Acxess.Membership.Application.Features.Members.Commands;
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Application.Features.Members.Queries;
 using Acxess.Membership.Application.Features.Subscriptions.Queries;
+using Acxess.Infrastructure.Services;
+using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +18,7 @@ using System.Text.Json;
 
 namespace Acxess.Web.Pages.Membership.AddRenewMember;
 
-public class IndexModel(IMediator mediator) : PageModel
+public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : PageModel
 {
 
     [BindProperty] public ProcessOrderRequest OrderRequest { get; set; } = new();
@@ -30,10 +32,17 @@ public class IndexModel(IMediator mediator) : PageModel
     public string PreselectedMemberJson { get; private set; } = "null";
     public string PlansListItemsJson { get; private set; } = "[]";
 
-    public async Task OnGet()
+    public async Task<IActionResult> OnGet()
     {
+        var member = await FindPreselectedMemberAsync();
+
+        // The plans, the price and the payment are the ones of the member's branch.
+        if (member is not null && member.IdTenant != currentTenant.Id)
+            return RedirectToPage(new { mode = ProcessOrderRequest.RENEW_MEMBER, MemberId = member.Id, branch = member.IdTenant });
+
+        if (member is not null) PreselectedMemberJson = JsonSerializer.Serialize(member);
         await LoadCatalogsAsync();
-        await LoadPreselectedMemberAsync();
+        return Page();
     }
     
     private async Task LoadCatalogsAsync()
@@ -51,25 +60,19 @@ public class IndexModel(IMediator mediator) : PageModel
         if (addOnsResult.IsSuccess) AddOnsItems = addOnsResult.Value;
     }
 
-    private async Task LoadPreselectedMemberAsync()
+    private async Task<MemberResponse?> FindPreselectedMemberAsync()
     {
         var queryParam = MemberId > 0 ? MemberId.Value.ToString() : 
             !string.IsNullOrWhiteSpace(SearchMember) ? SearchMember : null;
 
-        if (queryParam == null) return;
+        if (queryParam == null) return null;
 
         var resultMember = await mediator.Send(new GetMemberToRenewQuery(queryParam));
-        if (resultMember is { IsSuccess: true, Value.Count: > 0 })
-        {
-            var memberToSelect = MemberId > 0 
-                ? resultMember.Value.FirstOrDefault(m => m.Id == MemberId.Value) 
-                : resultMember.Value.FirstOrDefault();
+        if (resultMember.IsFailure) return null;
 
-            if (memberToSelect != null)
-            {
-                PreselectedMemberJson = JsonSerializer.Serialize(memberToSelect);
-            }
-        }
+        return MemberId > 0
+            ? resultMember.Value.FirstOrDefault(m => m.Id == MemberId.Value)
+            : resultMember.Value.FirstOrDefault();
     }
 
     public async Task<IActionResult> OnGetMemberAsync()
@@ -157,6 +160,9 @@ public class IndexModel(IMediator mediator) : PageModel
     private PartialViewResult HandleMemberResultAsync(Result<UpdatedSubMemberResponse> result)
     {
         if (result.IsFailure) return Feedback(errorMessage: result.Error.Description);
+
+        // Spec 002, R3: the branch of the sale becomes the current one.
+        if (currentTenant.Id is { } branchId) CurrentTenantService.RememberBranch(Response, branchId);
 
         var targetUrl = Url.Page("/Membership/DigitalExpedient/Index", new { memberId = result.Value.IdMember });
         return Feedback(successMessage: result.Value.Mensaje, targetUrl: targetUrl);

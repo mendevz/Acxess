@@ -4,9 +4,12 @@
     <div  class="mt-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded-md shadow-lg overflow-hidden z-20">
         @foreach (var member in Model.Members)
         {
-            var jsonMember = System.Text.Json.JsonSerializer.Serialize(member);
-            <div 
-                @@click='selectMember(@Html.Raw(jsonMember))'
+            var isCurrentBranch = member.IdTenant == CurrentTenant.Id;
+            var branchName = CurrentTenant.Branches.Count > 1 ? CurrentTenant.Branches.FirstOrDefault(b => b.Id == member.IdTenant)?.Name : null;
+            // Another branch has other plans and prices: the page opens again in it.
+            var select = isCurrentBranch ? $"selectMember({System.Text.Json.JsonSerializer.Serialize(member)})" : null;
+            <a href="@Url.Page("Index", null, new { mode = "renew", MemberId = member.Id, branch = member.IdTenant })"
+                x-on:click.prevent="@select"
                 class="p-3 hover:bg-gray-50 dark:hover:bg-slate-800 cursor-pointer border-b border-gray-100 dark:border-slate-700 flex justify-between items-center group">
                 
                 <div class="flex items-center gap-3">
@@ -26,7 +29,13 @@
                         <p class="font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                             @member.FirstName @member.LastName
                         </p>
-                        <p class="text-xs text-gray-500 dark:text-gray-400">ID: @member.Id</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                            ID: @member.Id
+                            @if (branchName is not null)
+                            {
+                                <span class="font-bold @(isCurrentBranch ? "" : "text-blue-600 dark:text-blue-400")">· @branchName</span>
+                            }
+                        </p>
                     </div>
                 </div>
 
@@ -50,7 +59,7 @@
                         Vencido
                     </span>
                 }
-            </div>   
+            </a>
         }
     </div>
 }

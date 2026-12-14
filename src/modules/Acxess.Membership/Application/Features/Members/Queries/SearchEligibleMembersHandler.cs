@@ -45,6 +45,7 @@ public class SearchEligibleMembersHandler(
         }
         
         var candidates = await context.Members.AsNoTracking()
+            .Where(m => !m.IsDeleted)
             .WhereMatches(request.Term)
             .Take(10)
             .Select(m => new 

@@ -7,9 +7,11 @@ using Acxess.Shared.Abstractions;
 using Acxess.Shared.IntegrationEvents.Membership;
 using Acxess.Shared.IntegrationServices;
 using Acxess.Shared.ResultManager;
+using Destructurama.Attributed;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Text.Json.Serialization;
 
 namespace Acxess.Membership.Application.Features.Members.Commands;
 
@@ -23,7 +25,7 @@ public record RenewMemberCommand
     List<NewMemberDto> Beneficiaries,
     int CreatedUserId,
     Guid IdempotencyToken,
-    string? PhotoBase64 = null
+    [property: JsonIgnore, LogMasked] string? PhotoBase64 = null
 ) : IRequest<Result<UpdatedSubMemberResponse>>, IIdempotentCommand, ITenantRequest
 {
     public int IdTenant { get; set; }

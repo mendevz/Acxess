@@ -1,4 +1,5 @@
 ﻿using Acxess.Membership.Domain.Entities;
+using Acxess.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Acxess.Membership.Infrastructure.Extensions;
@@ -7,6 +8,14 @@ public static class MemberQueryExtensions
 {
     // CI: ignores case. AI: ignores accents ("lopez" finds "López", "pena" finds "Peña").
     private const string IgnoreCaseAndAccents = "Latin1_General_CI_AI";
+
+    // ADR 0009: the only way to read several branches. The tenant filter and the user's branches
+    // are swapped in one step, so nobody can remove the first without adding the second.
+    public static IQueryable<Member> InBranchesOf(this IQueryable<Member> query, ICurrentTenant user)
+    {
+        var branchIds = user.Branches.Select(b => b.Id).ToList();
+        return query.IgnoreQueryFilters().Where(m => branchIds.Contains(m.IdTenant));
+    }
 
     // By member number, or by name: every word must be in the first or the last name, in any order.
     public static IQueryable<Member> WhereMatches(this IQueryable<Member> query, string term)
@@ -50,7 +59,7 @@ public static class MemberQueryExtensions
             )
         );
 
-    // Goes through the tenant filter: an ID of another gym counts as missing.
+    // Goes through the tenant filter: an ID of another gym counts as missing. A deleted member too.
     public static async Task<bool> AllExistAsync(
         this IQueryable<Member> query,
         IEnumerable<int> memberIds,
@@ -58,7 +67,7 @@ public static class MemberQueryExtensions
     {
         var ids = memberIds.Distinct().ToList();
         return ids.Count == 0
-            || await query.CountAsync(m => ids.Contains(m.IdMember), cancellationToken) == ids.Count;
+            || await query.CountAsync(m => !m.IsDeleted && ids.Contains(m.IdMember), cancellationToken) == ids.Count;
     }
 
     public static IQueryable<Member> CreatedBetween(

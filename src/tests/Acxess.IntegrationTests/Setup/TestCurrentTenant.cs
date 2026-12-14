@@ -12,5 +12,11 @@ public class TestCurrentTenant : ICurrentTenant
         set => _currentTenantId.Value = value;
     }
     public bool IsAvailable => Id.HasValue;
-    public IReadOnlyList<TenantBranch> Branches => [new(Id!.Value, "Test")];
+
+    private readonly AsyncLocal<IReadOnlyList<TenantBranch>?> _branches = new();
+    public IReadOnlyList<TenantBranch> Branches
+    {
+        get => _branches.Value ?? [new(Id!.Value, "Test")];
+        set => _branches.Value = value;
+    }
 }

@@ -49,7 +49,7 @@ public class GetRenewalMemberContextHandler(
         {
             var previousMembersRaw = await context.SubscriptionMembers
                 .AsNoTracking()
-                .Where(sm => sm.IdSubscription == memberContext.LastGroupSub.IdSubscription && sm.IdMember != request.MemberId)
+                .Where(sm => sm.IdSubscription == memberContext.LastGroupSub.IdSubscription && sm.IdMember != request.MemberId && !sm.Member.IsDeleted)
                 .Select(sm => new
                 {
                     sm.IdMember,

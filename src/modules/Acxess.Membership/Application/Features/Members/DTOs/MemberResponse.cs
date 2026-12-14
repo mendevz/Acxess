@@ -12,4 +12,5 @@ public sealed record MemberResponse(
     bool IsSubscriptionActive,
     bool IsProrrogation,
     string? PhotoUrl,
-    int? LastPlanId); 
+    int? LastPlanId,
+    int IdTenant); 

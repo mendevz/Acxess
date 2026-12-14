@@ -46,7 +46,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing.
   Check: the new test passes.
 
-- [ ] **T6. Renew in any branch (R4, R3).**
+- [x] **T6. Renew in any branch (R4, R3).** Also: deleted members cannot be companions, and photos do not reach the logs.
   Owner sees: results of all the branches, each with its label.
   Check: AC3, integration test and browser.
 
