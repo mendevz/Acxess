@@ -28,6 +28,10 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the names of the branches on the home.
   Check: AC1 with two and three branches, at phone width; AC9.
 
+- [x] **T4b. Cancel does what the screen says.** Found in the code review: T1b made cancelling work again. It cancels only the membership on the screen; the member's file ignores cancelled ones when another is current; errors are shown.
+  Owner sees: the months paid in advance stay.
+  Check: the new tests pass; cancel in the browser.
+
 ### PR 2: find and renew
 
 - [ ] **T5. Search without accents (R7).** One shared search method for the three searches.

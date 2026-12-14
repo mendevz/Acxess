@@ -29,4 +29,4 @@ The user's branches come from the `AvailableTenants` claim, inside the encrypted
 - There is one door, so a mistake there affects everything. [`CurrentTenantServiceTests`](../../src/tests/Acxess.UnitTests/Infrastructure/CurrentTenantServiceTests.cs) covers every step with own, foreign and invalid branches.
 - Query filters must return **nothing** when there is no tenant, never everything. An integration test checks it for members and memberships.
 - Forms must name their branch. A form that does not uses the remembered one.
-- If a user loses a branch, the claim keeps it for up to 7 days, as before.
+- If a user loses a branch, or the branch is disabled, they can still work in it for up to 7 days, until the claim is refreshed. Before, they could stay in it but not switch to it. Accepted because no screen removes access today, and a shorter refresh could log owners out again (the 7 days were set for that). Revisit it when the app has employees.

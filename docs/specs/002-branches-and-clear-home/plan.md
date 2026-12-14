@@ -51,7 +51,7 @@ Only three queries need it: renewal search (R4), the member list with "Todas" (R
 |---|---|
 | An owner sees another gym's data | T2 has its own tests, and T11 tries every command with a foreign branch before the release |
 | A membership is saved in the wrong branch | The form sends its branch; a plan of another branch is rejected by the server |
-| A branch removed from a user is still in their cookie for up to 7 days | Same as today; not worse |
+| A branch removed from a user is still in their cookie for up to 7 days | Accepted, see [ADR 0009](../../adrs/0009-the-request-says-its-branch.md): no screen removes access today |
 | The cleanup deletes a real person | Dry run, backup, all or nothing, and "Restaurar" |
 
 Undo: each pull request can be reverted alone. With no migration, going back is publishing the previous version.

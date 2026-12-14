@@ -13,4 +13,8 @@ public static class SubscriptionErrors
     public static readonly Error ExceededBeneficiaries = Error.Conflict(
         "Membership.Subscription.ExceededBeneficiaries",
         "Exceeds the number of members of the plan");
+
+    public static readonly Error NotActive = Error.Conflict(
+        "Membership.Subscription.NotActive",
+        "La membresía ya no está vigente. Recarga la página.");
 }
