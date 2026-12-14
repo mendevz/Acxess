@@ -1,14 +1,19 @@
 using Acxess.IntegrationTests.Setup;
 using Acxess.Membership.Application.Features.Members.Commands;
+using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Application.Features.Subscriptions.Commands;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Infrastructure.Persistence;
+using Acxess.Shared.Abstractions;
 using Acxess.Shared.Enums;
+using Acxess.Shared.IntegrationServices;
 using Acxess.Shared.ResultManager;
 using FluentAssertions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace Acxess.IntegrationTests.Membership.Members;
 
@@ -88,6 +93,89 @@ public class MemberCommandsTenantTests(CustomWebApplicationFactory factory) : IA
 
         result.IsFailure.Should().BeTrue();
         (await ReadAsync(member.IdMember)).OwnedSubscriptions.Single().CancelledAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Cancel_Should_Work_In_The_Own_Tenant()
+    {
+        var member = await SaveMemberAsync(OwnTenant, withSubscription: true);
+        var subscriptionId = member.OwnedSubscriptions.Single().IdSubscription;
+
+        var result = await SendAsOwnTenantAsync(new CancelSubscriptionCommand(subscriptionId, "test", UserId: 1));
+
+        result.IsSuccess.Should().BeTrue();
+        (await ReadAsync(member.IdMember)).OwnedSubscriptions.Single().CancelledAt.Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData(OwnTenant, true)]
+    [InlineData(OtherTenant, false)]
+    public async Task Renew_Should_Only_Accept_Beneficiaries_Of_The_Own_Tenant(int beneficiaryTenant, bool accepted)
+    {
+        var owner = await SaveMemberAsync(OwnTenant);
+        var beneficiary = await SaveMemberAsync(beneficiaryTenant);
+
+        using var scope = factory.Services.CreateScope();
+        var handler = new RenewMemberHandler(
+            scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(), GroupPlanCatalog(), Mock.Of<IMediator>(),
+            Mock.Of<IImageStorageService>(), Clock(), Mock.Of<ILogger<RenewMemberHandler>>());
+
+        var result = await handler.Handle(
+            new RenewMemberCommand(owner.IdMember, 1, [], 1, 450m, [Existing(beneficiary)], 1, Guid.NewGuid()),
+            CancellationToken.None);
+
+        result.IsSuccess.Should().Be(accepted);
+        (await HasMembershipAsync(beneficiary.IdMember)).Should().Be(accepted);
+        (await HasMembershipAsync(owner.IdMember)).Should().Be(accepted);
+    }
+
+    [Theory]
+    [InlineData(OwnTenant, true)]
+    [InlineData(OtherTenant, false)]
+    public async Task New_Member_Should_Only_Accept_Beneficiaries_Of_The_Own_Tenant(int beneficiaryTenant, bool accepted)
+    {
+        var beneficiary = await SaveMemberAsync(beneficiaryTenant);
+
+        using var scope = factory.Services.CreateScope();
+        var handler = new NewMemberHandler(
+            scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(), Mock.Of<ILogger<NewMemberHandler>>(),
+            GroupPlanCatalog(), Mock.Of<IMediator>(), Mock.Of<IImageStorageService>(), Clock());
+
+        var command = new NewMemberCommand(
+            new NewMemberDto(0, "Luis", "Prueba", null), 1, [], 1, 450m, [Existing(beneficiary)], 1,
+            RequireInscription: false, Guid.NewGuid()) { IdTenant = OwnTenant };
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        result.IsSuccess.Should().Be(accepted);
+        (await HasMembershipAsync(beneficiary.IdMember)).Should().Be(accepted);
+    }
+
+    private static NewMemberDto Existing(Member member) => new(member.IdMember, member.FirstName, member.LastName, null);
+
+    private static ICatalogIntegrationService GroupPlanCatalog()
+    {
+        var catalog = new Mock<ICatalogIntegrationService>();
+        catalog.Setup(c => c.GetPlanInfoAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result<PlanIntegrationDto>.Success(
+                new PlanIntegrationDto(1, "Plan grupal", 450m, 1, DurationSubscriptionUnit.Months, 2)));
+        catalog.Setup(c => c.GetAddOnPriceBatchAsync(It.IsAny<List<int>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        return catalog.Object;
+    }
+
+    private static ITimeService Clock()
+    {
+        var clock = new Mock<ITimeService>();
+        clock.Setup(t => t.GetUtcNow()).Returns(DateTime.UtcNow);
+        return clock.Object;
+    }
+
+    private async Task<bool> HasMembershipAsync(int memberId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<MembershipModuleContext>().SubscriptionMembers
+            .IgnoreQueryFilters()
+            .AnyAsync(sm => sm.IdMember == memberId);
     }
 
     private async Task<Member> SaveMemberAsync(int tenantId, bool isDeleted = false, bool withSubscription = false)

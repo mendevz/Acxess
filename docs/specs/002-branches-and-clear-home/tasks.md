@@ -12,6 +12,10 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing.
   Check: the new tests pass.
 
+- [x] **T1b. Two fixes found in T1.** Cancelling a current membership works again; existing beneficiaries must belong to the same branch, when registering and renewing.
+  Owner sees: cancelling works.
+  Check: the new tests pass.
+
 - [ ] **T2. The request knows its branch.** `ICurrentTenant` gets the list of branches; `CurrentTenantService` applies the order of the plan. ADR 0009.
   Owner sees: nothing.
   Check: unit tests for request branch, remembered branch, default, foreign branch in each of them, and no user (background job).

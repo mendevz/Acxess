@@ -1,4 +1,3 @@
-using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
@@ -39,7 +38,9 @@ public class CancelSubscriptionHandler(
         
         var activeSubscriptionsToCancel = await context.SubscriptionMembers
             .Include(sm => sm.Subscription)
-            .Where(sm => sm.IdMember == memberId && sm.Subscription.IsSubscriptionActive(today))
+            .Where(sm => sm.IdMember == memberId
+                && sm.Subscription.EndDate >= today
+                && !sm.Subscription.CancelledAt.HasValue)
             .Select(sm => sm.Subscription)
             .ToListAsync(cancellationToken);
 
