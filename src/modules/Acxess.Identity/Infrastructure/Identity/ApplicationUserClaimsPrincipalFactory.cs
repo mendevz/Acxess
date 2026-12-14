@@ -22,6 +22,7 @@ public class ApplicationUserClaimsPrincipalFactory(
         
       var availableTenants = await context.Set<TenantsUsers>()
             .OrderByDescending(tu => tu.Default)
+            .ThenBy(tu => tu.IdTenant)
             .Include(tu => tu.Tenant)
             .AsSplitQuery()
             .Where(tu => tu.UserNumber == user.UserNumber && tu.Tenant.IsActive)

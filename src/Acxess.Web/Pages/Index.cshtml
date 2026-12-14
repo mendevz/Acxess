@@ -16,13 +16,21 @@
                     @greeting, <span class="text-blue-600 dark:text-blue-400">@(CurrentTenant.Name ?? "Invitado")</span>
                 </h1>
             </div>
-            <div class="flex items-center gap-2 self-start sm:self-auto">
-                <span class="relative flex h-3 w-3">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                </span>
-                <span class="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300">Sistema Operativo</span>
-            </div>
+            @if (CurrentTenant.Branches.Count > 1)
+            {
+                <form method="post" asp-page="/Shared/ChangeTenant" aria-label="Cambiar sucursal" class="flex flex-wrap gap-2">
+                    <input type="hidden" name="returnUrl" value="/" />
+                    @foreach (var branch in CurrentTenant.Branches)
+                    {
+                        var isCurrent = branch.Id == CurrentTenant.Id;
+                        <button type="submit" name="newTenantId" value="@branch.Id"
+                                aria-pressed="@(isCurrent ? "true" : "false")"
+                                class="min-h-11 max-w-full px-4 py-2 rounded-xl border text-sm font-bold text-left transition-colors cursor-pointer @(isCurrent ? "bg-blue-600 border-blue-600 text-white" : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-slate-700 dark:text-gray-200 hover:border-blue-500")">
+                            @branch.Name
+                        </button>
+                    }
+                </form>
+            }
         </div>
     </header>
 

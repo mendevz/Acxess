@@ -1,3 +1,5 @@
+@* With one branch there is nothing to switch (spec 002, AC9). *@
+@if (CurrentTenant.Branches.Count <= 1) { return; }
 @{
     var currentTenantId = CurrentTenant.Id;
     var currentTenantName = CurrentTenant.Name ?? "N/A";

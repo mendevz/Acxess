@@ -24,7 +24,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the app stops going back to the default branch.
   Check: AC2 in the browser.
 
-- [ ] **T4. Branch buttons on the home (R1).** The small switcher of the menu is hidden with one branch.
+- [x] **T4. Branch buttons on the home (R1).** The small switcher of the menu is hidden with one branch.
   Owner sees: the names of the branches on the home.
   Check: AC1 with two and three branches, at phone width; AC9.
 
