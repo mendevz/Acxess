@@ -1,4 +1,4 @@
-﻿
+
 using Acxess.Shared.Abstractions;
 
 namespace Acxess.IntegrationTests.Setup;
@@ -12,4 +12,5 @@ public class TestCurrentTenant : ICurrentTenant
         set => _currentTenantId.Value = value;
     }
     public bool IsAvailable => Id.HasValue;
+    public IReadOnlyList<TenantBranch> Branches => [new(Id!.Value, "Test")];
 }

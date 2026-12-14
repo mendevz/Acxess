@@ -1,6 +1,7 @@
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Domain.Errors;
+using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.IntegrationEvents.Membership;
@@ -60,6 +61,10 @@ public class RenewMemberHandler(
                 request.IdMember);
             return Result<UpdatedSubMemberResponse>.Failure(MemberError.NotFound);
         }
+
+        var existingBeneficiaryIds = request.Beneficiaries.Where(b => b.IdMember != 0).Select(b => b.IdMember);
+        if (!await context.Members.AllExistAsync(existingBeneficiaryIds, cancellationToken))
+            return Result<UpdatedSubMemberResponse>.Failure(MemberError.BeneficiaryNotFound);
 
         if (!string.IsNullOrWhiteSpace(request.PhotoBase64))
         {

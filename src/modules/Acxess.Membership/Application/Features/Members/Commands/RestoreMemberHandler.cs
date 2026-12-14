@@ -14,7 +14,6 @@ public class RestoreMemberHandler(
     public async Task<Result<string>> Handle(RestoreMemberCommand request, CancellationToken ct)
     {
         var member = await context.Members
-            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.IdMember == request.MemberId, ct);
 
         if (member is null)

@@ -1,0 +1,87 @@
+# Tasks 002: Work with several branches, and a clear home
+
+Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
+
+One task at a time. Each one needs the user's approval **before** it starts and **after** it is reviewed. Mark `[x]` when its check passes.
+
+## Release 1: branches
+
+### PR 1: the base
+
+- [x] **T1. Member commands respect the tenant.** Review the commands that change a member and add integration tests with two tenants.
+  Owner sees: nothing.
+  Check: the new tests pass.
+
+- [x] **T1b. Two fixes found in T1.** Cancelling a current membership works again; existing beneficiaries must belong to the same branch, when registering and renewing.
+  Owner sees: cancelling works.
+  Check: the new tests pass.
+
+- [x] **T2. The request knows its branch.** `ICurrentTenant` gets the list of branches; `CurrentTenantService` applies the order of the plan. ADR 0009.
+  Owner sees: nothing.
+  Check: unit tests for request branch, remembered branch, default, foreign branch in each of them, and no user (background job).
+
+- [x] **T3. Remember the branch (R2).** `ChangeTenant` writes the cookie instead of signing in again. Screens take the branch name from `ICurrentTenant`.
+  Owner sees: the app stops going back to the default branch.
+  Check: AC2 in the browser.
+
+- [x] **T4. Branch buttons on the home (R1).** The small switcher of the menu is hidden with one branch.
+  Owner sees: the names of the branches on the home.
+  Check: AC1 with two and three branches, at phone width; AC9.
+
+- [x] **T4b. Cancel does what the screen says.** Found in the code review: T1b made cancelling work again. It cancels only the membership on the screen; the member's file ignores cancelled ones when another is current; errors are shown.
+  Owner sees: the months paid in advance stay.
+  Check: the new tests pass; cancel in the browser.
+
+### PR 2: find and renew
+
+- [ ] **T5. Search without accents (R7).** One shared search method for the three searches.
+  Owner sees: "lopez" finds "López".
+  Check: AC6, integration test.
+
+- [ ] **T6. Renew in any branch (R4, R3).**
+  Owner sees: results of all the branches, each with its label.
+  Check: AC3, integration test and browser.
+
+### PR 3: register
+
+- [ ] **T7. Branch select in the new member form (R5, R3).**
+  Owner sees: the select; plans change with it.
+  Check: AC4, with two tabs open.
+
+- [ ] **T8. Duplicate warning (R8).**
+  Owner sees: the existing member, "Renovar" and "Es otra persona".
+  Check: AC7, unit test for the name comparison, integration test for the server check.
+
+- [ ] **T9. Confirmation with details (R10).**
+  Owner sees: photo, name, plan, end date and branch after saving.
+  Check: AC10 for register and renew.
+
+### PR 4: member list
+
+- [ ] **T10. Branch filter in the list (R6).**
+  Owner sees: the filter, and labels with "Todas".
+  Check: AC5, integration test.
+
+### Release
+
+- [ ] **T11. Final review.** Integration tests for AC8, `/code-review`, AC1 to AC10 again on the local environment.
+- [ ] **T12. Release 1.** User publishes it ([runbook](../../runbooks/release.md)) and checks AC1 to AC10 in production.
+
+### Data cleanup
+
+- [ ] **T13. Cleanup script.** Dry run by default, test with invented data.
+  Check: AC17.
+- [ ] **T14. Run it.** User repeats the duplicate query, takes a backup, reads the dry run, applies it.
+  Check: AC18.
+
+## Release 2: clear home and inactive members
+
+- [ ] **T15. One rule for the member states (R11, R12).** Shared rules, list filters "Por vencer" and "Inactivos".
+  Check: AC12, AC13, integration tests.
+- [ ] **T16. Home indicators (R11).**
+  Check: AC11.
+- [ ] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
+  Check: AC14, AC16.
+- [ ] **T18. "Por renovar" list, and remove what does not help (R14, R15).**
+  Check: AC15.
+- [ ] **T19. Release 2.** `/code-review`, user publishes, AC11 to AC16 in production, spec marked `Done`.

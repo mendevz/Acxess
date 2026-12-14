@@ -1,4 +1,4 @@
-using Acxess.Membership.Infrastructure.Extensions;
+using Acxess.Membership.Domain.Errors;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.ResultManager;
@@ -23,48 +23,23 @@ public class CancelSubscriptionHandler(
 {
     public async Task<Result<string>> Handle(CancelSubscriptionCommand request, CancellationToken cancellationToken)
     {
-        var utcToday = timeService.GetUtcNow();
-        var today = timeService.GetUtcNow();
+        var utcNow = timeService.GetUtcNow();
 
-        var memberId = await context.SubscriptionMembers
-            .Where(sm => sm.IdSubscription == request.SubscriptionId)
-            .Select(sm => sm.IdMember)
-            .FirstOrDefaultAsync(cancellationToken);
+        // Only the requested one: the member may have months paid in advance.
+        var subscription = await context.Subscriptions
+            .FirstOrDefaultAsync(s => s.IdSubscription == request.SubscriptionId, cancellationToken);
 
-        if (memberId == 0)
+        if (subscription is null || !subscription.IsActive(utcNow))
         {
-            logger.LogError("Subscription not found or does not have an assigned member. SubscriptionId: {SubscriptionId}", request.SubscriptionId);
-            return Result<string>.Failure(Error.NotFound("Subscription.NotFound", "Subscription not found or does not have an assigned member."));
-        }
-        
-        var activeSubscriptionsToCancel = await context.SubscriptionMembers
-            .Include(sm => sm.Subscription)
-            .Where(sm => sm.IdMember == memberId && sm.Subscription.IsSubscriptionActive(today))
-            .Select(sm => sm.Subscription)
-            .ToListAsync(cancellationToken);
-
-        if (activeSubscriptionsToCancel.Count == 0)
-        {
-            logger.LogWarning("No was found active subscriptions to cancel. MemberId: {MemberId}", memberId);
-            return "There isn't active subscriptions";
+            logger.LogWarning("Subscription to cancel not found or not active. SubscriptionId: {SubscriptionId}", request.SubscriptionId);
+            return Result<string>.Failure(SubscriptionErrors.NotActive);
         }
 
-        foreach (var sub in activeSubscriptionsToCancel)
-        {
-            sub.Cancel(request.Reason, request.UserId, utcToday);
-        }
-
+        subscription.Cancel(request.Reason, request.UserId, utcNow);
         await context.SaveChangesAsync(cancellationToken);
-        
-        foreach (var sub in activeSubscriptionsToCancel)
-        {
-            logger.LogInformation(
-                "Subscription cancelled successful. SubscriptionId: {SubscriptionId}, MemberId: {MemberId}, Reason: {Reason}",  
-                sub.IdSubscription,
-                memberId,
-                request.Reason);   
-        }
 
-        return  "Subscription cancelled.";
+        logger.LogInformation("Subscription cancelled. SubscriptionId: {SubscriptionId}", request.SubscriptionId);
+
+        return "Subscription cancelled.";
     }
 }

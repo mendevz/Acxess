@@ -22,6 +22,7 @@ public class ApplicationUserClaimsPrincipalFactory(
         
       var availableTenants = await context.Set<TenantsUsers>()
             .OrderByDescending(tu => tu.Default)
+            .ThenBy(tu => tu.IdTenant)
             .Include(tu => tu.Tenant)
             .AsSplitQuery()
             .Where(tu => tu.UserNumber == user.UserNumber && tu.Tenant.IsActive)
@@ -32,7 +33,6 @@ public class ApplicationUserClaimsPrincipalFactory(
       {
           var firstTenant = availableTenants.First();
           identity.AddClaim(new Claim("IdTenant", firstTenant.id.ToString()));
-          identity.AddClaim(new Claim("TenantName", firstTenant.name));
 
           var tenantsJson = JsonSerializer.Serialize(availableTenants);
           identity.AddClaim(new Claim("AvailableTenants", tenantsJson));

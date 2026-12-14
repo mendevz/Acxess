@@ -1,6 +1,7 @@
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Domain.Errors;
+using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.IntegrationEvents.Membership;
@@ -58,6 +59,10 @@ public class NewMemberHandler(
         {
             return Result<UpdatedSubMemberResponse>.Failure(SubscriptionErrors.ExceededBeneficiaries);
         }
+
+        var existingBeneficiaryIds = request.Beneficiaries.Where(b => b.IdMember != 0).Select(b => b.IdMember);
+        if (!await context.Members.AllExistAsync(existingBeneficiaryIds, cancellationToken))
+            return Result<UpdatedSubMemberResponse>.Failure(MemberError.BeneficiaryNotFound);
 
         var newBeneficiaries = new List<Member>();
         foreach (var benDto in request.Beneficiaries.Where(b => b.IdMember == 0))

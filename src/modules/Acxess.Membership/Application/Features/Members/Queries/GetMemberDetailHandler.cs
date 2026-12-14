@@ -66,7 +66,8 @@ public class GetMemberDetailHandler(
             return Result<MemberDetailDto>.Failure(MemberError.NotFound);
         
         var activeSubscriptions = member.Subscriptions
-            .Where(s => s.EndDate >= utcNow)
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.StartDate)
             .ToList();
         
         var lastSubscription = member.Subscriptions
@@ -139,7 +140,7 @@ public class GetMemberDetailHandler(
         var billingInfo = await billingService.GetMemberStatsAsync(member.IdMember, cancellationToken);
         var cultureMx = new CultureInfo("es-MX");
         var datePart = cultureMx.TextInfo.ToTitleCase(localJoinedDate.ToString("dd MMM yyyy", cultureMx));
-        var activeSub = activeSubscriptions.OrderBy(s => s.StartDate).FirstOrDefault();
+        var activeSub = activeSubscriptions.FirstOrDefault();
 
         logger.LogInformation("Query completed. Detail member obtained successfully. IdMember: {idMember}", member.IdMember);
         

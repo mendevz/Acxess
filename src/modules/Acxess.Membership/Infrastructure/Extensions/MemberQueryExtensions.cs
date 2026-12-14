@@ -1,4 +1,5 @@
 ﻿using Acxess.Membership.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Acxess.Membership.Infrastructure.Extensions;
 
@@ -35,6 +36,17 @@ public static class MemberQueryExtensions
                 sm.Subscription.EndDate >= today && !sm.Subscription.CancelledAt.HasValue
             )
         );
+
+    // Goes through the tenant filter: an ID of another gym counts as missing.
+    public static async Task<bool> AllExistAsync(
+        this IQueryable<Member> query,
+        IEnumerable<int> memberIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = memberIds.Distinct().ToList();
+        return ids.Count == 0
+            || await query.CountAsync(m => ids.Contains(m.IdMember), cancellationToken) == ids.Count;
+    }
 
     public static IQueryable<Member> CreatedBetween(
         this IQueryable<Member> query,

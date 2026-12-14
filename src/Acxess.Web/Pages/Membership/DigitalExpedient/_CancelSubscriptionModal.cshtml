@@ -30,13 +30,15 @@
                 <input type="hidden" name="MemberId" value="@Model.SelectedMember?.IdMember" />
 
                 <div class="p-6 space-y-4">
+                    @* true: only the error of this action, not the ones of the other forms of the page. *@
+                    @Html.ValidationSummary(true, null, new { @class = "text-sm font-medium text-red-600 dark:text-red-400" })
                     <p class="text-sm text-gray-600 dark:text-gray-300">
                         ¿Estás seguro de cancelar la suscripción actual? Esta acción detendrá el acceso del socio inmediatamente.
                     </p>
 
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Motivo de cancelación</label>
-                        <textarea name="Reason" rows="3" required
+                        <textarea name="Reason" rows="3" required maxlength="200"
                                   class="w-full rounded-lg border-gray-300 dark:border-slate-600 dark:bg-slate-700/50 text-sm focus:ring-red-500 focus:border-red-500 p-2.5 placeholder-gray-400"
                                   placeholder="Ej. Solicitud del cliente, Error de captura..."></textarea>
                     </div>

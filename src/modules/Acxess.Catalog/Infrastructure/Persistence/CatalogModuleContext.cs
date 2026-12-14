@@ -1,6 +1,5 @@
 using System.Reflection;
 using Acxess.Catalog.Domain.Entities;
-using Acxess.Infrastructure.Extensions;
 using Acxess.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
 
