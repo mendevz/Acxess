@@ -20,7 +20,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing.
   Check: unit tests for request branch, remembered branch, default, foreign branch in each of them, and no user (background job).
 
-- [ ] **T3. Remember the branch (R2).** `ChangeTenant` writes the cookie instead of signing in again. Screens take the branch name from `ICurrentTenant`.
+- [x] **T3. Remember the branch (R2).** `ChangeTenant` writes the cookie instead of signing in again. Screens take the branch name from `ICurrentTenant`.
   Owner sees: the app stops going back to the default branch.
   Check: AC2 in the browser.
 

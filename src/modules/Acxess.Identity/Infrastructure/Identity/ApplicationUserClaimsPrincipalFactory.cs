@@ -32,7 +32,6 @@ public class ApplicationUserClaimsPrincipalFactory(
       {
           var firstTenant = availableTenants.First();
           identity.AddClaim(new Claim("IdTenant", firstTenant.id.ToString()));
-          identity.AddClaim(new Claim("TenantName", firstTenant.name));
 
           var tenantsJson = JsonSerializer.Serialize(availableTenants);
           identity.AddClaim(new Claim("AvailableTenants", tenantsJson));

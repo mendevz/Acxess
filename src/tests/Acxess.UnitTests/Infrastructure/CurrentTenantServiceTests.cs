@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Acxess.Infrastructure.Services;
+using Acxess.Shared.Abstractions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 
@@ -72,6 +73,17 @@ public class CurrentTenantServiceTests
     public void Branches_Are_The_Ones_Of_The_User()
         => Service(Owner()).Branches.Select(b => (b.Id, b.Name))
             .Should().Equal((Default, "Sucursal A"), (Other, "Sucursal B"));
+
+    [Fact]
+    public void The_Name_Is_The_One_Of_The_Current_Branch()
+    {
+        // One at a time: HttpContextAccessor keeps only the last HttpContext.
+        ICurrentTenant tenant = Service(Owner(), cookie: "4");
+        tenant.Name.Should().Be("Sucursal B");
+
+        tenant = Service(Owner(), header: "99");
+        tenant.Name.Should().BeNull();
+    }
 
     private static int? Resolve(string? header = null, string? query = null, string? cookie = null, ClaimsPrincipal? user = null)
         => Service(user ?? Owner(), header, query, cookie).Id;

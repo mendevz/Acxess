@@ -1,6 +1,6 @@
 @{
-    var currentTenantId = User.FindFirst("IdTenant")?.Value;
-    var currentTenantName = User.FindFirst("TenantName")?.Value ?? "N/A";
+    var currentTenantId = CurrentTenant.Id;
+    var currentTenantName = CurrentTenant.Name ?? "N/A";
     var availableTenantsJson = User.FindFirst("AvailableTenants")?.Value ?? "[]";
     var currentUrl = Context.Request.Path + Context.Request.QueryString;
 }

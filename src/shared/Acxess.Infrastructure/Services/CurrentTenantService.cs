@@ -39,6 +39,16 @@ public class CurrentTenantService(IHttpContextAccessor httpContextAccessor) : IC
         }
     }
 
+    // Survives logout on purpose (spec 002, R2). It is not trusted: OwnBranch checks it on every request.
+    public static void RememberBranch(HttpResponse response, int branchId)
+        => response.Cookies.Append(BranchCookie, branchId.ToString(), new CookieOptions
+        {
+            MaxAge = TimeSpan.FromDays(365),
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Lax
+        });
+
     private int? OwnBranch(string? value)
         => int.TryParse(value, out var id) && Branches.Any(b => b.Id == id) ? id : null;
 

@@ -1,5 +1,4 @@
 using System.Reflection;
-using Acxess.Infrastructure.Extensions;
 using Acxess.Marketing.Domain.Entities;
 using Acxess.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;

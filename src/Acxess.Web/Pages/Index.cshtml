@@ -13,7 +13,7 @@
             <div>
                 <p class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new CultureInfo("es-MX"))</p>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-white">
-                    @greeting, <span class="text-blue-600 dark:text-blue-400">@(User.FindFirst("TenantName")?.Value ?? "Invitado")</span>
+                    @greeting, <span class="text-blue-600 dark:text-blue-400">@(CurrentTenant.Name ?? "Invitado")</span>
                 </h1>
             </div>
             <div class="flex items-center gap-2 self-start sm:self-auto">
