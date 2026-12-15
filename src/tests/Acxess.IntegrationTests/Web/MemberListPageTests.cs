@@ -6,6 +6,7 @@ using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Enums;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Acxess.IntegrationTests.Web;
@@ -16,6 +17,7 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
 {
     private const string Page = "/Membership/DigitalExpedient";
     private int _beto;
+    private int _ciro;
 
     public async Task InitializeAsync()
     {
@@ -28,9 +30,10 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
         var beto = Member.Create(2, "Beto", "Sur", 1, DateTime.UtcNow);
         beto.Subscribe(plan.IdSellingPlan, "Plan Sur", 1m, 1, 1, DurationSubscriptionUnit.Months, [], [], DateTime.UtcNow.AddMonths(-2)); // the app never saves a member without one
-        context.Members.AddRange(Member.Create(1, "Ana", "Norte", 1, DateTime.UtcNow), beto, Member.Create(3, "Ciro", "OtroDueño", 1, DateTime.UtcNow));
+        var ciro = Member.Create(3, "Ciro", "OtroDueño", 1, DateTime.UtcNow);
+        context.Members.AddRange(Member.Create(1, "Ana", "Norte", 1, DateTime.UtcNow), beto, ciro);
         await context.SaveChangesAsync();
-        _beto = beto.IdMember;
+        (_beto, _ciro) = (beto.IdMember, ciro.IdMember);
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
@@ -61,6 +64,30 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         edit.Should().Contain("\"X-Branch\": \"2\"");
         (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}")).Should().NotContain("Beto", "it is not in the current branch");
         (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "3")).Should().NotContain("Beto", "branch 3 is not of this owner");
+    }
+
+    [Theory]
+    [InlineData("X-Branch")]
+    [InlineData("?branch=")]
+    public async Task A_Request_Changed_By_Hand_Never_Reaches_Another_Gym(string how)
+    {
+        var browser = SignedIn.Browser(factory);
+        var token = (await browser.GetStringAsync(Page)).Split("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"")[1].Split('"')[0];
+        HttpRequestMessage ToGym3(HttpMethod method, string url)
+        {
+            var request = new HttpRequestMessage(method, how == "X-Branch" ? url : $"{url}&branch=3");
+            if (how == "X-Branch") request.Headers.Add("X-Branch", "3");
+            if (method == HttpMethod.Post) request.Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token });
+            return request;
+        }
+
+        var list = await browser.SendAsync(ToGym3(HttpMethod.Get, $"{Page}?handler=Members&AllBranches=true&SearchTerm=Ciro"));
+        await browser.SendAsync(ToGym3(HttpMethod.Post, $"{Page}?handler=DeleteMember&id={_ciro}"));
+
+        (await list.Content.ReadAsStringAsync()).Should().NotContain("Ciro");
+        using var scope = factory.Services.CreateScope();
+        var ciro = await scope.ServiceProvider.GetRequiredService<MembershipModuleContext>().Members.IgnoreQueryFilters().SingleAsync(m => m.IdMember == _ciro);
+        ciro.IsDeleted.Should().BeFalse();
     }
 
     [Fact]
