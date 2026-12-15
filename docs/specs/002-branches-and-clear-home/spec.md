@@ -67,11 +67,14 @@ The home does not help either, for any owner:
 
 ### Release 2: clear home and inactive members
 
-- R11. The home has three indicators of the current branch: **Al corriente**, **Por vencer**, **Vencidos**. Each opens the member list with that filter, and both numbers match.
+- R11. The home has three indicators of the current branch: **Al corriente**, **Por vencer** (next 7 days), **Vencidos** (last 30 days). Each opens the member list with that filter, and both numbers match.
 - R12. The member list has the filter "Inactivos". "Vencidos" no longer includes them. Renewal search still finds them.
 - R13. A member search on the home replaces the "Renovar" and "Visita" buttons: type a name, see the member and their branch, tap "Renovar". "Nuevo socio" stays.
 - R14. The home list "Por renovar" shows, in this order: expires today; expired in the last 7 days, most recent first; expires in the next 7 days, soonest first.
-- R15. The home loses the delete button of the list and the "Sistema Operativo" label. Deleting is still possible from the member's file.
+- R15. The home loses the delete button of the list. Deleting is still possible from the member's file. (The "Sistema Operativo" label no longer exists.)
+- R16. The home shows **Cobrado hoy** of the current branch: the total and the number of today's payments, in the gym's time zone. On a computer, the list "Pagos de hoy" replaces "Actividad reciente". It is not a link: there is no payments page yet.
+- R17. **Branch selector**, the same on every screen that has it. With one branch, only its name shows, with no button. With two or more, a button shows "Sucursal", the full name (up to two lines on a phone, never only the initial) and "Cambiar". It opens the list of branches: from the bottom on a phone, a dropdown on a computer, with a mark on the current one. This replaces the initial in the menu and the branch buttons of the home; one more tap than AC1, so that long names and three or more branches fit.
+- R18. **Look of the home**, as option A of the [design canvas](https://claude.ai/artifact/8NQK1HH2v3DLNH19JC6qX6) (phone and computer): search and "Nuevo socio" first, the indicators, "Cobrado hoy", then "Por renovar" grouped by R14 with a "Renovar" button per member. No decorative shapes and no blinking or pulsing animations. Touch targets of at least 44 px. The menu and the other screens are not part of this spec: a later spec makes the whole app responsive.
 
 ## Acceptance criteria
 
@@ -96,6 +99,9 @@ Release 2:
 - [ ] AC14. From the home, an owner reaches the renewal form of a member by typing a name and tapping once.
 - [ ] AC15. The home list follows the order in R14.
 - [ ] AC16. The home has no visit button; the visit mode in "Mostrador" works as before.
+- [ ] AC19. "Cobrado hoy" equals the sum of today's payments of the current branch; a payment of yesterday at 23:30 in the gym's time zone does not count.
+- [ ] AC20. With one branch the selector is only a name. With three branches whose names have more than 30 characters, on a 360 px wide phone, every name can be read whole and one is chosen with two taps.
+- [ ] AC21. On a 360 px phone and on a 1280 px computer the home has no horizontal scroll, no text cut in the middle of a word, and no animation.
 
 ## Data cleanup
 
