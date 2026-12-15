@@ -1,6 +1,6 @@
 # Plan 002: Work with several branches, and a clear home
 
-Spec: [spec.md](spec.md). Status: **Draft** (2026-12-14). Waiting for approval.
+Spec: [spec.md](spec.md). Status: **Approved** (2026-12-14).
 
 No database migration and no infrastructure change. Only application code, plus one script for the data cleanup.
 

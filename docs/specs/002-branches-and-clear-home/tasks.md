@@ -76,7 +76,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### Release
 
-- [ ] **T11. Final review.** Integration tests for AC8 (done: a request changed by hand to another gym reads and deletes nothing), AC1 to AC10 again on the local environment. No extra `/code-review`: the PRs were reviewed before merging.
+- [x] **T11. Final review.** Integration tests for AC8 (done: a request changed by hand to another gym reads and deletes nothing), AC1 to AC10 again on the local environment. No extra `/code-review`: the PRs were reviewed before merging.
 - [ ] **T12. Release 1.** User publishes it ([runbook](../../runbooks/release.md)) and checks AC1 to AC10 in production.
 
 ### Data cleanup
