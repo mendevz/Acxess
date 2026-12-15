@@ -14,6 +14,7 @@
     <main class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-0 overflow-y-auto md:overflow-hidden">
 
         <section :class="selectedMemberId ? 'hidden md:flex' : 'flex'"
+                 hx-headers='{"X-Branch": "@CurrentTenant.Id"}'
                  class="md:col-span-3 bg-white dark:bg-slate-800 md:border-r border-gray-200 dark:border-slate-700 h-full flex-col gap-2 overflow-hidden z-10">
             
             <div class="p-3 bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-700 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase flex flex-col justify-between gap-2 items-center">
@@ -26,6 +27,19 @@
                 </a>
             
                 <input type="hidden" name="StatusFilter" id="statusFilterHidden" :value="statusFilter" />
+                <input type="hidden" name="AllBranches" id="allBranchesHidden" value="@(Model.AllBranches ? "true" : "false")" />
+                @if (CurrentTenant.Branches.Count > 1)
+                {
+                    @* Spec 002, R6: another page load, so the counters follow the branch. It does not change the current branch. *@
+                    <select aria-label="Sucursal" @@change="showBranch($el.value)"
+                            class="w-full mb-3 p-2.5 text-sm rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-gray-200">
+                        @foreach (var branch in CurrentTenant.Branches)
+                        {
+                            <option value="@branch.Id" selected="@(!Model.AllBranches && branch.Id == CurrentTenant.Id)">@branch.Name</option>
+                        }
+                        <option value="all" selected="@Model.AllBranches">Todas</option>
+                    </select>
+                }
                 <div class="w-full flex items-center bg-gray-100 dark:bg-slate-900 rounded-lg px-3 py-2 flex-1 max-w-md border border-gray-200 dark:border-slate-600 focus-within:ring-2 focus-within:ring-blue-500 transition-all">
                     <svg class="w-4 h-4 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -36,7 +50,7 @@
                            hx-get="@Url.Page("Index", pageHandler: "Members")"
                            hx-trigger="keyup changed delay:500ms, reloadMembersList from:body"
                            hx-target="#members-list"
-                           hx-include="#statusFilterHidden"
+                           hx-include="#statusFilterHidden, #allBranchesHidden"
                            hx-swap="innerHTML"
                            @@focus="$el.select()"
                            class="bg-transparent border-none outline-none text-sm text-gray-700 dark:text-white w-full placeholder-gray-400">

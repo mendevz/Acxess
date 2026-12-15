@@ -14,12 +14,14 @@ public sealed record GetMembersQuery(
     string? SearchTerm,
     int PageNumber,
     int PageSize = PaginationValues.PageSize,
-    string StatusFilter = "all") : IRequest<Result<MembersResponse>>, ITenantRequest
+    string StatusFilter = "all",
+    bool AllBranches = false) : IRequest<Result<MembersResponse>>, ITenantRequest
 {
     public int IdTenant { get; set; }
 }
 public class GetMembersHandler(
     MembershipModuleContext context,
+    ICurrentTenant currentTenant,
     ILogger<GetMembersHandler> logger,
     ITimeService timeService) : IRequestHandler<GetMembersQuery, Result<MembersResponse>>
 {
@@ -28,7 +30,10 @@ public class GetMembersHandler(
         var searchTerm = request.SearchTerm?.Trim() ?? string.Empty;
         var utcNow =  timeService.GetUtcNow();
         var pageSize = request.PageSize > 0 ? request.PageSize : PaginationValues.PageSize;
-        var baseGetMembersQuery = context.Members.AsNoTracking();
+        // Spec 002, R6: the current branch, or "Todas" the branches of the user.
+        var baseGetMembersQuery = request.AllBranches
+            ? context.Members.AsNoTracking().InBranchesOf(currentTenant)
+            : context.Members.AsNoTracking();
         
         if (!string.IsNullOrWhiteSpace(searchTerm))
             baseGetMembersQuery = baseGetMembersQuery.WhereMatches(searchTerm);
@@ -81,6 +86,7 @@ public class GetMembersHandler(
                 m.Phone,
                 m.IsDeleted,
                 m.PhotoUrl,
+                m.IdTenant,
                 HasActiveSubscription = m.SubscriptionMemberships
                     .Any(
                         sm => sm.Subscription.EndDate >= utcNow
@@ -97,7 +103,8 @@ public class GetMembersHandler(
             m.IsDeleted,
             m.Email ?? string.Empty,
             m.Phone ?? string.Empty,
-            m.PhotoUrl
+            m.PhotoUrl,
+            m.IdTenant
         )).ToList();
         
         logger.LogInformation(

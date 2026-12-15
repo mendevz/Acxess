@@ -8,4 +8,5 @@ public record MemberItem(
     bool IsDeleted,
     string? Email,
     string? Phone,
-    string? PhotoUrl);
+    string? PhotoUrl,
+    int IdTenant);

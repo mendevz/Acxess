@@ -16,7 +16,7 @@
         </div>
 
         <div id="modal-content">
-            <form id="assign-coupon-form" 
+            <form id="assign-coupon-form" hx-headers='{"X-Branch": "@CurrentTenant.Id"}'
                   hx-post="@Url.Page("Index", "AssignCoupon")"
                         hx-target="#modal-container" 
                         hx-swap="innerHTML"
