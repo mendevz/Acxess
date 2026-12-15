@@ -1,0 +1,80 @@
+using System.Net;
+using Acxess.Catalog.Domain.Entities;
+using Acxess.Catalog.Infrastructure.Persistence;
+using Acxess.IntegrationTests.Setup;
+using Acxess.Membership.Domain.Entities;
+using Acxess.Membership.Infrastructure.Persistence;
+using Acxess.Shared.Enums;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Acxess.IntegrationTests.Web;
+
+// Spec 002, R6 and AC5: the member list has a branch filter.
+[Collection("IntegrationTests")]
+public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLifetime
+{
+    private const string Page = "/Membership/DigitalExpedient";
+    private int _beto;
+
+    public async Task InitializeAsync()
+    {
+        await factory.ResetDatabaseAsync();
+        using var scope = factory.Services.CreateScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+        var plan = SellingPlan.Create(2, "Plan Sur", 1, 1, DurationSubscriptionUnit.Months, 350m, 1, DateTime.UtcNow);
+        catalog.SellingPlans.Add(plan);
+        await catalog.SaveChangesAsync();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var beto = Member.Create(2, "Beto", "Sur", 1, DateTime.UtcNow);
+        beto.Subscribe(plan.IdSellingPlan, "Plan Sur", 1m, 1, 1, DurationSubscriptionUnit.Months, [], [], DateTime.UtcNow.AddMonths(-2)); // the app never saves a member without one
+        context.Members.AddRange(Member.Create(1, "Ana", "Norte", 1, DateTime.UtcNow), beto, Member.Create(3, "Ciro", "OtroDueño", 1, DateTime.UtcNow));
+        await context.SaveChangesAsync();
+        _beto = beto.IdMember;
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    [Fact]
+    public async Task The_List_Shows_The_Current_Branch_Another_One_Or_All_And_Never_Another_Gym()
+    {
+        var current = await GetAsync(Page);
+        var sur = await SignedIn.Browser(factory).GetAsync($"{Page}?branch=2");
+        var all = await GetAsync($"{Page}?AllBranches=true");
+
+        current.Should().Contain("Ana Norte").And.NotContain("Beto Sur");
+        (await sur.Content.ReadAsStringAsync()).Should().Contain("Beto Sur").And.NotContain("Ana Norte");
+        sur.Headers.TryGetValues("Set-Cookie", out var cookies);
+        (cookies ?? []).Should().NotContain(c => c.StartsWith("Acxess.Branch"), "looking at a branch does not change the current one");
+        all.Should().Contain("Ana Norte").And.Contain("Beto Sur").And.Contain("· Sur").And.Contain("Mostrando 2 de 2");
+        all.Should().Contain($"\"X-Branch\": \"2\"").And.NotContain("OtroDueño");
+        (await GetAsync($"{Page}?handler=Members&AllBranches=true&SearchTerm=o")).Should().Contain("Beto Sur").And.NotContain("OtroDueño");
+    }
+
+    [Fact]
+    public async Task A_Member_Of_Another_Branch_Opens_And_Is_Edited_In_Their_Branch()
+    {
+        var detail = await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "2");
+        var edit = await GetAsync($"{Page}?handler=EditMember&id={_beto}", branch: "2");
+
+        detail.Should().Contain("Beto").And.Contain("\"X-Branch\": \"2\"");
+        edit.Should().Contain("\"X-Branch\": \"2\"");
+        (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}")).Should().NotContain("Beto", "it is not in the current branch");
+        (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "3")).Should().NotContain("Beto", "branch 3 is not of this owner");
+    }
+
+    [Fact]
+    public async Task With_One_Branch_There_Is_No_Filter()
+    {
+        var html = await SignedIn.Browser(factory, """[{"id":1,"name":"Norte"}]""").GetStringAsync(Page);
+
+        html.Should().NotContain("aria-label=\"Sucursal\"");
+    }
+
+    private async Task<string> GetAsync(string url, string? branch = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (branch is not null) request.Headers.Add("X-Branch", branch);
+        return WebUtility.HtmlDecode(await (await SignedIn.Browser(factory).SendAsync(request)).Content.ReadAsStringAsync());
+    }
+}

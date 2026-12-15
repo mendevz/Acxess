@@ -70,7 +70,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 4: member list
 
-- [ ] **T10. Branch filter in the list (R6).**
+- [x] **T10. Branch filter in the list (R6).**
   Owner sees: the filter, and labels with "Todas".
   Check: AC5, integration test.
 

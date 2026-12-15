@@ -4,7 +4,7 @@
     var m = Model.SelectedMember;
     if(m == null) return;
 }
-<div 
+<div hx-headers='{"X-Branch": "@CurrentTenant.Id"}'
     hx-trigger="memberUpdated from:body" 
     hx-get="@Url.Page("Index", "MemberDetail", new { id = m.IdMember })" 
     hx-target="#member-detail-container"  hx-swap="innerHTML"
@@ -293,7 +293,7 @@
 
 </div>
 
-<div hx-get="@Url.Page("Index", "MemberHistory", new { id = m.IdMember})"
+<div hx-get="@Url.Page("Index", "MemberHistory", new { id = m.IdMember})" hx-headers='{"X-Branch": "@CurrentTenant.Id"}'
      hx-trigger="load"
      hx-target="#member-history-container"
      hx-swap="innerHTML"

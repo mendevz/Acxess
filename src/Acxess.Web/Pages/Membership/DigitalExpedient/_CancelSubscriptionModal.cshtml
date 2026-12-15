@@ -18,7 +18,7 @@
         </div>
 
         <div id="modal-content">
-            <form hx-post="@Url.Page("Index", "CancelSubscription")"
+            <form hx-headers='{"X-Branch": "@CurrentTenant.Id"}' hx-post="@Url.Page("Index", "CancelSubscription")"
                   hx-target="#modal-container"
                   hx-swap="innerHTML"
                   hx-indicator="#btn-spinner"

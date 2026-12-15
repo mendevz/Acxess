@@ -41,6 +41,10 @@ public class IndexModel(IMediator mediator) : PageModel
     
     [BindProperty(SupportsGet = true)]
     public string? StatusFilter { get; set; } = "all";
+
+    // Spec 002, R6: the list shows the branches of the user, not only the current one.
+    [BindProperty(SupportsGet = true)]
+    public bool AllBranches { get; set; }
     
     public MembersResponse? MembersResponse { get; set; }
     
@@ -49,7 +53,7 @@ public class IndexModel(IMediator mediator) : PageModel
         CurrentPage = 1;
         if (!string.IsNullOrWhiteSpace(SearchTerm))
         {
-            var membersResult = await mediator.Send(new GetMembersQuery(SearchTerm, CurrentPage));
+            var membersResult = await mediator.Send(new GetMembersQuery(SearchTerm, CurrentPage, AllBranches: AllBranches));
             if (membersResult.IsFailure || !membersResult.Value.Members.Any()) return; 
             
             MembersResponse = membersResult.Value;
@@ -62,7 +66,8 @@ public class IndexModel(IMediator mediator) : PageModel
                     string.Empty, 
                     CurrentPage,
                     PaginationValues.PageSize,
-                    StatusFilter ?? "all"));
+                    StatusFilter ?? "all",
+                    AllBranches));
             
             if (membersResult.IsSuccess) MembersResponse = membersResult.Value;
             
@@ -75,7 +80,8 @@ public class IndexModel(IMediator mediator) : PageModel
                     string.Empty, 
                     CurrentPage,
                     PaginationValues.PageSize,
-                    StatusFilter ?? "all"));
+                    StatusFilter ?? "all",
+                    AllBranches));
             if (membersResult.IsSuccess) MembersResponse = membersResult.Value;
         }
     }
@@ -101,7 +107,8 @@ public class IndexModel(IMediator mediator) : PageModel
             SearchTerm, 
             CurrentPage,
             PaginationValues.PageSize,
-            StatusFilter??"all");
+            StatusFilter ?? "all",
+            AllBranches);
         
         var result = await mediator.Send(queryMembers);
 

@@ -18,7 +18,7 @@
             </button>
         </div>
 
-        <div id="modal-container"> <form hx-post="@Url.Page("Index", "EditMember")"
+        <div id="modal-container"> <form hx-headers='{"X-Branch": "@CurrentTenant.Id"}' hx-post="@Url.Page("Index", "EditMember")"
                   hx-target="#modal-container"
                   hx-swap="innerHTML"
                   hx-indicator="#btn-spinner"

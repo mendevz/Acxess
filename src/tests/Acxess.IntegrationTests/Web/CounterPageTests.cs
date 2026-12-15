@@ -46,7 +46,7 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
     private const string Page = "/Membership/AddRenewMember";
     private int _inA;
     private int _inB;
-    private const string TwoBranches = """[{"id":1,"name":"Norte"},{"id":2,"name":"Sur"}]""";
+    private const string TwoBranches = SignedIn.TwoBranches;
 
     public async Task InitializeAsync()
     {
@@ -266,39 +266,7 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
         return WebUtility.HtmlDecode(await (await browser.SendAsync(request)).Content.ReadAsStringAsync());
     }
 
-    private static ClaimsPrincipal User(string branches = TwoBranches) => new(new ClaimsIdentity(
-    [
-        new Claim("UserNumber", "1"),
-        new Claim("IdTenant", "1"),
-        new Claim("AvailableTenants", branches)
-    ], "Test"));
+    private static ClaimsPrincipal User() => SignedIn.User(TwoBranches);
 
-    // A signed-in owner, and the real CurrentTenantService.
-    private HttpClient Browser(string branches = TwoBranches)
-    {
-        var client = Site().CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
-        client.DefaultRequestHeaders.Add(BranchesHeader, branches);
-        return client;
-    }
-
-    private const string BranchesHeader = "Test-Branches";
-
-    private WebApplicationFactory<Program> Site() => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-    {
-        services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>(); // the real keys are in Redis
-        var redis = new Mock<IDatabase>();
-        redis.SetReturnsDefault(Task.FromResult(true)); // the idempotency key is always free
-        services.AddSingleton(Mock.Of<IConnectionMultiplexer>(r => r.GetDatabase(It.IsAny<int>(), It.IsAny<object>()) == redis.Object));
-        services.RemoveAll<ICurrentTenant>();
-        services.AddScoped<ICurrentTenant, CurrentTenantService>();
-        services.AddAuthentication(options => options.DefaultScheme = options.DefaultAuthenticateScheme = options.DefaultChallengeScheme = "Test")
-            .AddScheme<AuthenticationSchemeOptions, SignedInOwner>("Test", null);
-    }));
-
-    private class SignedInOwner(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-        : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-    {
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-            => Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(User(Request.Headers[BranchesHeader].ToString()), "Test")));
-    }
+    private HttpClient Browser(string branches = TwoBranches) => SignedIn.Browser(factory, branches);
 }
