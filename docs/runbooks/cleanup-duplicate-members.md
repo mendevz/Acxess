@@ -2,7 +2,7 @@
 
 How to find the people registered more than once and gather each one in a single record, with its whole history, using [`cleanup-duplicate-members.sql`](../../infrastructure/scripts/cleanup-duplicate-members.sql). The rules are in the [spec](../specs/002-branches-and-clear-home/spec.md#data-cleanup). The script is tested with invented data ([tests](../../src/tests/Acxess.IntegrationTests/Infrastructure/CleanupDuplicateMembersScriptTests.cs)).
 
-Last tested: 2026-12-15, step 1 on the local database (the `sqlcmd` pipe, with the dry run ending in an error, in the safety stop and in `DRY RUN: nothing changed`). **Not tested yet:** `Apply=1` with `sqlcmd` (the SQL is tested with the same replacement), steps 2 to 5 and 8 in production. Fix this line after the first real run.
+Last tested: 2026-12-15, in production, all the steps (two rounds: 18 records, then 1). Step 1 on the local database, with the dry run ending in an error, in the safety stop and in `DRY RUN: nothing changed`. It is a one-time cleanup: after spec 002 is `Done`, the scripts, their tests and this page can be removed (git keeps them).
 
 **Only you run this.** Claude does not use `sa`, the tunnel or the server. The output of the script has IDs only (no names, phones or photos), so you can paste it to Claude. The output of step 2 has names: do not paste it.
 

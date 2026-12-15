@@ -83,7 +83,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 - [x] **T13. Cleanup script.** Dry run by default, test with invented data. It also gathers the history of the duplicates in the record that stays (decided 2026-12-15).
   Check: AC17.
-- [ ] **T14. Run it.** User repeats the duplicate query, takes a backup, reads the dry run, applies it ([runbook](../../runbooks/cleanup-duplicate-members.md)).
+- [x] **T14. Run it.** Applied in production on 2026-12-15 in two rounds; the user repeated the duplicate query and checked the files. User repeats the duplicate query, takes a backup, reads the dry run, applies it ([runbook](../../runbooks/cleanup-duplicate-members.md)).
   Check: AC18.
 
 ## Release 2: clear home and inactive members

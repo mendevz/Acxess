@@ -119,8 +119,8 @@ Safety:
 
 Acceptance criteria:
 
-- [ ] AC17. On a copy with test data, the dry run changes nothing, the real run follows the rule, and a second run changes nothing.
-- [ ] AC18. In production, each person in the list has one record that is not deleted, with all the history of the person (except the people left out, which are reviewed one by one), and the number of memberships and payments is the same as before.
+- [x] AC17. On a copy with test data, the dry run changes nothing, the real run follows the rule, and a second run changes nothing.
+- [x] AC18. In production, each person in the list has one record that is not deleted, with all the history of the person (except the people left out, which are reviewed one by one), and the number of memberships and payments is the same as before.
 
 ## Constraints
 
