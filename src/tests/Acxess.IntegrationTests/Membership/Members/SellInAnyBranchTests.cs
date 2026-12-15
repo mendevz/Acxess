@@ -6,9 +6,11 @@ using Acxess.Membership.Application.Features.Members.Commands;
 using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Application.Features.Members.Queries;
 using Acxess.Membership.Domain.Entities;
+using Acxess.Membership.Domain.Errors;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.Enums;
+using Acxess.Shared.ResultManager;
 using FluentAssertions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -16,9 +18,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Acxess.IntegrationTests.Membership.Members;
 
-// Spec 002, R4 and AC3.
+// Spec 002, R4, R5 and R8: renew and register in any branch, without duplicates.
 [Collection("IntegrationTests")]
-public class RenewInAnyBranchTests(CustomWebApplicationFactory factory) : IAsyncLifetime
+public class SellInAnyBranchTests(CustomWebApplicationFactory factory) : IAsyncLifetime
 {
     private const int BranchA = 1;
     private const int BranchB = 2;
@@ -100,6 +102,88 @@ public class RenewInAnyBranchTests(CustomWebApplicationFactory factory) : IAsync
         (await Get<MembershipModuleContext>(scope).Subscriptions.IgnoreQueryFilters().AnyAsync()).Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData(BranchB, true)]
+    [InlineData(BranchA, false)] // the plan is of another branch
+    public async Task Registering_Saves_Everything_In_The_Chosen_Branch_At_Its_Price(int planBranch, bool accepted)
+    {
+        var plan = await SavePlanAsync(planBranch, 350m);
+        WorkIn(BranchB, BranchA, BranchB);
+
+        var result = await RegisterInBAsync("Ana", "Lopez", plan);
+
+        using var scope = factory.Services.CreateScope();
+
+        result.IsSuccess.Should().Be(accepted);
+        var saved = accepted ? new[] { BranchB } : [];
+        (await Get<MembershipModuleContext>(scope).Members.IgnoreQueryFilters().Select(m => m.IdTenant).ToListAsync()).Should().Equal(saved);
+        (await Get<MembershipModuleContext>(scope).Subscriptions.IgnoreQueryFilters().Select(s => s.IdTenant).ToListAsync()).Should().Equal(saved);
+        (await Get<BillingModuleContext>(scope).MemberTransactions.IgnoreQueryFilters().Select(t => t.IdTenant).ToListAsync()).Should().Equal(saved);
+    }
+
+    [Theory]
+    [InlineData("José", "Pérez", true)]
+    [InlineData(" JOSE  LUIS", "perez 7am", true)]
+    [InlineData("Josefina", "Pérez", false)]
+    [InlineData("José", "Perezoso", false)]
+    [InlineData("José", "Soto Pérez", false)]
+    [InlineData("José Pérez", "Soto", true)] // the surname was typed in the name field
+    [InlineData("José Perezoso", "Soto", false)]
+    public async Task Registering_Stops_When_The_Name_And_Surname_Exist_In_Any_Branch(string firstName, string lastName, bool stops)
+    {
+        var plan = await SavePlanAsync(BranchB, 350m);
+        var existing = await SaveMemberAsync(BranchA, "Jose", lastName: "Perez Soto");
+        WorkIn(BranchB, BranchA, BranchB);
+
+        var result = await RegisterInBAsync(firstName, lastName, plan);
+
+        result.IsFailure.Should().Be(stops);
+        if (!stops) return;
+        result.Error.Should().Be(MemberError.PossibleDuplicate);
+        (await SameNameAsync(firstName, lastName)).Should().ContainSingle()
+            .Which.Should().Be(new SameNameMemberDto(existing.IdMember, "Jose Perez Soto", null, null, BranchA));
+    }
+
+    [Theory]
+    [InlineData("Jose Perez", "Soto", "Jose", "Pérez Soto", true)] // the surname is in the name field
+    [InlineData("Jose Perez", "Soto", "Jose", "Pere", false)]
+    [InlineData("José Luis", "Pérez", "José", "Pérez", true)]
+    [InlineData("José Luis", "Pérez", "José Luis", "García", false)]
+    [InlineData("José", "García Hernández", "José", "Hernández López", false)]
+    public async Task A_Surname_In_The_Name_Field_Is_Found_Too(
+        string existingName, string existingSurname, string firstName, string lastName, bool found)
+    {
+        await SaveMemberAsync(BranchA, existingName, lastName: existingSurname);
+        WorkIn(BranchB, BranchA, BranchB);
+
+        (await SameNameAsync(firstName, lastName)).Should().HaveCount(found ? 1 : 0);
+    }
+
+    [Fact]
+    public async Task Another_Person_Is_Only_Confirmed_For_The_Members_Shown()
+    {
+        var plan = await SavePlanAsync(BranchB, 350m);
+        var shown = await SaveMemberAsync(BranchA, "Jose", lastName: "Perez Soto");
+        var notShown = await SaveMemberAsync(BranchB, "José", lastName: "Pérez Ruiz");
+        WorkIn(BranchB, BranchA, BranchB);
+
+        (await RegisterInBAsync("José", "Pérez", plan, shown.IdMember)).Error.Should().Be(MemberError.PossibleDuplicate);
+        (await SameNameAsync("José", "Pérez", shown.IdMember)).Select(m => m.IdMember).Should().Equal(notShown.IdMember);
+        (await RegisterInBAsync("José", "Pérez", plan, shown.IdMember, notShown.IdMember)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Deleted_Members_And_Other_Gyms_Do_Not_Stop_A_Registration()
+    {
+        var plan = await SavePlanAsync(BranchB, 350m);
+        await SaveMemberAsync(BranchB, "José", m => m.Delete(1), "Pérez");
+        await SaveMemberAsync(OtherOwner, "José", lastName: "Pérez");
+        WorkIn(BranchB, BranchA, BranchB);
+
+        (await SameNameAsync("José", "Pérez")).Should().BeEmpty();
+        (await RegisterInBAsync("José", "Pérez", plan)).IsSuccess.Should().BeTrue();
+    }
+
     [Fact]
     public async Task A_Deleted_Member_Cannot_Be_A_Companion()
     {
@@ -141,10 +225,26 @@ public class RenewInAnyBranchTests(CustomWebApplicationFactory factory) : IAsync
         return (await handler.Handle(command, CancellationToken.None)).IsSuccess;
     }
 
-    private async Task<Member> SaveMemberAsync(int branch, string firstName, Action<Member>? setUp = null)
+    private async Task<Result<UpdatedSubMemberResponse>> RegisterInBAsync(string firstName, string lastName, int plan, params int[] different)
     {
         using var scope = factory.Services.CreateScope();
-        var member = Member.Create(branch, firstName, "López", 1, DateTime.UtcNow);
+        var handler = ActivatorUtilities.CreateInstance<NewMemberHandler>(scope.ServiceProvider);
+        var command = new NewMemberCommand(
+            new NewMemberDto(0, firstName, lastName, null), plan, [], 1, 350m, [], 1, false, Guid.NewGuid(), [.. different]) { IdTenant = BranchB };
+        return await handler.Handle(command, CancellationToken.None);
+    }
+
+    private async Task<List<SameNameMemberDto>> SameNameAsync(string firstName, string lastName, params int[] different)
+    {
+        using var scope = factory.Services.CreateScope();
+        return (await scope.ServiceProvider.GetRequiredService<IMediator>()
+            .Send(new GetMembersWithSameNameQuery(firstName, lastName, [.. different]))).Value;
+    }
+
+    private async Task<Member> SaveMemberAsync(int branch, string firstName, Action<Member>? setUp = null, string lastName = "López")
+    {
+        using var scope = factory.Services.CreateScope();
+        var member = Member.Create(branch, firstName, lastName, 1, DateTime.UtcNow);
         setUp?.Invoke(member);
         Get<MembershipModuleContext>(scope).Members.Add(member);
         await Get<MembershipModuleContext>(scope).SaveChangesAsync();

@@ -20,6 +20,7 @@ public class ProcessOrderRequest : IValidatableObject
     public decimal AmountPaid { get; set; }
 
     public bool RequireInscription { get; set; } = true;
+    public List<int> ConfirmedDifferentFrom { get; set; } = [];
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

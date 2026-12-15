@@ -5,6 +5,9 @@ document.addEventListener('alpine:init', () => {
         omitInscription: false,
         isQuickRenewMode: false,
         allPlans: allPlans || [],
+        branchId: branchId,
+        changingBranch: false,
+        confirmedDifferentFrom: [],
         customer: {
             Id: 0,
             FirstName: '',
@@ -44,9 +47,60 @@ document.addEventListener('alpine:init', () => {
                 window.htmx.ajax('GET', url, {
                     target: '#fecha-vencimiento',
                     indicator: '#fecha-spinner',
-                    headers: { 'X-Branch': branchId } // not inside the form, so it does not inherit hx-headers
+                    headers: { 'X-Branch': this.branchId } // not inside the form, so it does not inherit hx-headers
                 });
             }
+        },
+        // Nothing changes until the server answers with the catalog of the other branch.
+        async changeBranch(select) {
+            const wanted = select.value;
+            this.changingBranch = true;
+            try {
+                await window.htmx.ajax('GET', '?handler=BranchCatalog', {
+                    source: select, // its own queue: without it, it waits behind the dates and htmx answers too early
+                    target: '#plan-items-content',
+                    headers: { 'X-Branch': wanted }
+                });
+                await this.$nextTick(); // lets applyBranch run
+            } catch { /* no connection: handled below */ }
+            this.changingBranch = false;
+
+            if (this.branchId !== wanted) {
+                select.value = this.branchId;
+                alert('No se pudo cambiar de sucursal. Intenta de nuevo.');
+            }
+        },
+        // Called by _BranchCatalog.cshtml. The typed data and the photo stay.
+        applyBranch(newBranchId, newInscAddon, newPlans) {
+            this.branchId = newBranchId;
+            document.getElementById('branch-select').value = newBranchId; // it always shows the branch in use
+            window.htmx.trigger(document.body, 'htmx:abort'); // dates of a plan of the other branch
+            document.getElementById('members-list').innerHTML = '';
+            document.getElementById('search-member-input').value = '';
+            this.inscAddon = newInscAddon;
+            this.allPlans = newPlans || [];
+            this.visitAddon = null;
+            this.cartAddons = [];
+            this.selectedPlan = null;
+            this.beneficiaries = [];
+            this.clearDates();
+            if (this.mode === 'new') this.toggleInscription();
+        },
+        // Only for the members shown: another match after changing the name warns again.
+        confirmAnotherPerson(ids) {
+            this.confirmedDifferentFrom.push(...ids);
+            this.closeFeedback();
+            // On a phone the submit button is far below the note.
+            this.$nextTick(() => document.getElementById('other-person-note').scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        },
+        closeFeedback() {
+            document.getElementById('feedback-container').innerHTML = '';
+        },
+        clearDates() {
+            document.getElementById('fecha-inicio').innerText = '---';
+            document.getElementById('fecha-vencimiento').innerText = '---';
+            const nota = document.getElementById('nota-vigencia');
+            if (nota) nota.innerHTML = '';
         },
         cartAddons: [],
         discountAmount: 0,
@@ -193,6 +247,7 @@ document.addEventListener('alpine:init', () => {
                 PhotoUrl: '',
                 PhotoBase64: ''
             };
+            this.confirmedDifferentFrom = [];
             this.selectedPlan = null; // Resetear plan para obligar a nueva selección
             this.beneficiaries = [];  // Limpiar beneficiarios previos
         },
@@ -224,13 +279,11 @@ document.addEventListener('alpine:init', () => {
             this.paymentMethod = 'cash';
             this.promoName = '';
             this.transferRef = '';
-
-            document.getElementById('fecha-inicio').innerText = '---';
-            document.getElementById('fecha-vencimiento').innerText = '---';
-            const nota = document.getElementById('nota-vigencia');
-            if (nota) nota.innerHTML = '';
+            this.clearDates();
         },
         get cannotSubmit() {
+            if (this.changingBranch) return true;
+
             if (this.mode === 'visit') {
                 return this.cartAddons.length === 0 || (this.paymentMethod === 'cash' && this.change < 0);
             }

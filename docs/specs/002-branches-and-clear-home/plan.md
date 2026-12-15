@@ -41,7 +41,7 @@ Only three queries need it: renewal search (R4), the member list with "Todas" (R
 | R4 renew | Choosing a member of another branch opens the same page with `?mode=renew&MemberId=…&branch=…`. The page already loads a member and the plans from the URL |
 | R5 select | Changing it asks the server for the plans and add-ons of that branch and replaces only those parts. Every request of the form sends `X-Branch` |
 | R7 accents | `EF.Functions.Collate(..., "Latin1_General_CI_AI")` in one shared search method, used by the three member searches |
-| R8 duplicates | SQL finds candidates, C# compares first name and first surname without accents. `NewMemberHandler` returns a failure unless the command says the owner confirmed |
+| R8 duplicates | SQL compares the first word of the name and of the surname, without accents (same collation as the search). The surname is also looked for in the name field, because some people type it there. `NewMemberHandler` returns a failure unless the command lists those members as confirmed to be other people |
 | R10 confirmation | The existing modal gets the data of the saved membership |
 | R11, R12 states | The rules for Al corriente, Por vencer, Vencido and Inactivo live in one place, used by the home and the list, so the numbers match |
 

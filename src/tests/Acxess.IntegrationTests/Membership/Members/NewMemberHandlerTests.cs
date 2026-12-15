@@ -64,6 +64,7 @@ public class NewMemberHandlerTests(CustomWebApplicationFactory factory) : IAsync
 
         var handler = new NewMemberHandler(
             dbContext,
+            scope.ServiceProvider.GetRequiredService<ICurrentTenant>(),
             Mock.Of<ILogger<NewMemberHandler>>(),
             catalogMock.Object,
             mediatorMock.Object,
@@ -144,6 +145,7 @@ public class NewMemberHandlerTests(CustomWebApplicationFactory factory) : IAsync
 
         var handler = new NewMemberHandler(
             dbContext,
+            scope.ServiceProvider.GetRequiredService<ICurrentTenant>(),
             Mock.Of<ILogger<NewMemberHandler>>(),
             catalogMock.Object,
             mediatorSpy.Object,
@@ -241,6 +243,7 @@ public class NewMemberHandlerTests(CustomWebApplicationFactory factory) : IAsync
 
         var handler = new NewMemberHandler(
             dbContext,
+            scope.ServiceProvider.GetRequiredService<ICurrentTenant>(),
             Mock.Of<ILogger<NewMemberHandler>>(),
             catalogMock.Object,
             mediatorSpy.Object,
@@ -324,6 +327,7 @@ public class NewMemberHandlerTests(CustomWebApplicationFactory factory) : IAsync
 
         var handler = new NewMemberHandler(
             dbContext, 
+            scope.ServiceProvider.GetRequiredService<ICurrentTenant>(), 
             Mock.Of<ILogger<NewMemberHandler>>(), 
             catalogMock.Object, 
             Mock.Of<IMediator>(), 

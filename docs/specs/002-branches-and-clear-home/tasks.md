@@ -52,17 +52,21 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ### PR 3: register
 
-- [ ] **T7. Branch select in the new member form (R5, R3).**
+- [x] **T7. Branch select in the new member form (R5, R3).**
   Owner sees: the select; plans change with it.
   Check: AC4, with two tabs open.
 
-- [ ] **T8. Duplicate warning (R8).**
+- [x] **T8. Duplicate warning (R8).**
   Owner sees: the existing member, "Renovar" and "Es otra persona".
-  Check: AC7, unit test for the name comparison, integration test for the server check.
+  Check: AC7, integration tests for the name comparison and the server check.
 
-- [ ] **T9. Confirmation with details (R10).**
+- [x] **T9. Confirmation with details (R10).**
   Owner sees: photo, name, plan, end date and branch after saving.
   Check: AC10 for register and renew.
+
+- [x] **T7b. The branch select always tells the truth.** Found in the code review. On a slow connection the select could show one branch and save in another. Changing branch also clears old renewal results, and a server error keeps the plans and the typed data.
+  Owner sees: the select is always the branch where the sale is saved.
+  Check: the new test passes; change branch in the browser with a slow connection.
 
 ### PR 4: member list
 
@@ -96,4 +100,4 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Outside this spec
 
-- [ ] **Group plans: renew with the same companions.** Old bug, before anyone sells group plans. Renewing selects the previous plan but shows no places for companions, and their suggestions do not load when the page opens with the member chosen. Until then: "Cambiar Plan", choose the plan again and search each companion.
+- [ ] **Group plans: renew with the same companions.** Old bug, before anyone sells group plans. Renewing selects the previous plan but shows no places for companions, and their suggestions do not load when the page opens with the member chosen. Until then: "Cambiar Plan", choose the plan again and search each companion. New companions are not checked for duplicates either (R8 covers the member who pays).

@@ -13,6 +13,7 @@
     hx-swap="innerHTML"
     hx-sync="this:drop"
     hx-headers='{"X-Branch": "@CurrentTenant.Id"}'
+    :hx-headers="JSON.stringify({ 'X-Branch': branchId })"
     class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300"
     x-data='addRenewMemberApp(
         @Html.Raw(Model.InscriptionJson), 
@@ -32,6 +33,10 @@
         <input type="hidden" name="OrderRequest.AddOnIds" :value="addon.IdAddOn">
     </template>
     
+    <template x-for="id in confirmedDifferentFrom" :key="id">
+        <input type="hidden" name="OrderRequest.ConfirmedDifferentFrom" :value="id">
+    </template>
+
     <template x-for="(ben, index) in beneficiaries" :key="index">
         <input type="hidden" :name="'OrderRequest.AdditionalBeneficiaries[' + index + '].Id'" :value="ben.Id">
         <input type="hidden" :name="'OrderRequest.AdditionalBeneficiaries[' + index + '].FirstName'" :value="ben.FirstName">
