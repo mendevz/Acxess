@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\..\infrastructure\scripts\cleanup-duplicate-members.sql" Link="cleanup-duplicate-members.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\..\infrastructure\scripts\find-duplicate-members.sql" Link="find-duplicate-members.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 

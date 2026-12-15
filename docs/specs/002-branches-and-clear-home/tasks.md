@@ -77,13 +77,13 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 ### Release
 
 - [x] **T11. Final review.** Integration tests for AC8 (done: a request changed by hand to another gym reads and deletes nothing), AC1 to AC10 again on the local environment. No extra `/code-review`: the PRs were reviewed before merging.
-- [ ] **T12. Release 1.** User publishes it ([runbook](../../runbooks/release.md)) and checks AC1 to AC10 in production.
+- [x] **T12. Release 1.** Published as v1.16.0 on 2026-12-15; AC1 to AC10 checked in production by the user.
 
 ### Data cleanup
 
-- [ ] **T13. Cleanup script.** Dry run by default, test with invented data.
+- [x] **T13. Cleanup script.** Dry run by default, test with invented data. It also gathers the history of the duplicates in the record that stays (decided 2026-12-15).
   Check: AC17.
-- [ ] **T14. Run it.** User repeats the duplicate query, takes a backup, reads the dry run, applies it.
+- [ ] **T14. Run it.** User repeats the duplicate query, takes a backup, reads the dry run, applies it ([runbook](../../runbooks/cleanup-duplicate-members.md)).
   Check: AC18.
 
 ## Release 2: clear home and inactive members

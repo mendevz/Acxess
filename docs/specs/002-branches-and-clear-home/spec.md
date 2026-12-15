@@ -27,7 +27,7 @@ The home does not help either, for any owner:
 
 - Adding up the indicators of several branches on the home.
 - One member shared by several branches: each member trains in one branch.
-- A merge screen in the app, or moving a member and their history to another branch. The duplicates we have today are cleaned once (see Data cleanup).
+- A merge screen in the app, or moving a member and their history to another branch from the app. The duplicates we have today are cleaned once, by a script (see Data cleanup).
 - Branch roles or employees. Creating or disabling branches from the app.
 - Catalog for several branches at once: it keeps using the current branch.
 - The visit mode in "Mostrador": it stays as it is.
@@ -105,19 +105,22 @@ Rule, for each person:
 
 1. **The record with the most recent membership purchase stays.** Its branch is the member's branch.
 2. If that record has no photo or phone, it takes them from the other record.
-3. The other records are marked as deleted, like the "Eliminar" button does. Their memberships and payments stay in the branch where they were charged, and "Restaurar" brings them back.
+3. The history goes to the record that stays: the memberships, add-ons, payments and their lines of the other records pass to it, **with its branch**, because the branch filter hides anything that is not in the branch of its member. The past sales of the other branch therefore count as sales of the branch that stays. IDs do not change.
+4. The other records are marked as deleted, like the "Eliminar" button does. "Restaurar" brings them back, but empty.
 
 Safety:
 
 - The script stops if a record to delete has a current membership.
-- A record that may be another person (its memberships overlap with those of the one that stays, and nothing explains it as a correction) is left out. Leaving it costs little: without a renewal it becomes "Inactivo" by itself.
+- A record that may be another person (its memberships overlap with those of the one that stays) is left out. A cancelled membership does not count as overlap: that is the explanation of a correction. The owner can confirm a person as the same human (dry run 2026-12-15: 13 of 20 people overlapped, because a person registered twice and paying in both records overlaps with themselves): that person is gathered even if the dates overlap, and then the record that stays has overlapping memberships. Leaving a person out costs little: without a renewal it becomes "Inactivo" by itself.
+- A record in a group membership (companion, or with companions) is left out: a move would cut the group in two.
+- It prints every membership and payment that moved (IDs, from where, to where). The user keeps that output: it says where everything was. Going back is restoring the backup; a reverse script is not built.
 - It first shows what it would change, then changes everything or nothing. A backup is taken before.
 - The list of records is an input of the script. It is never in the repository.
 
 Acceptance criteria:
 
 - [ ] AC17. On a copy with test data, the dry run changes nothing, the real run follows the rule, and a second run changes nothing.
-- [ ] AC18. In production, each person in the list has one record that is not deleted, and the number of memberships and payments is the same as before.
+- [ ] AC18. In production, each person in the list has one record that is not deleted, with all the history of the person (except the people left out, which are reviewed one by one), and the number of memberships and payments is the same as before.
 
 ## Constraints
 

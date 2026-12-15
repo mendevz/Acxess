@@ -4,3 +4,6 @@ docs/devops/
 # draw.io backup and temp files
 *.drawio.bkp
 *.drawio.dtmp
+
+# One-time cleanup (spec 002): the list of member IDs never goes to the repository
+infrastructure/scripts/cleanup-input*.sql
