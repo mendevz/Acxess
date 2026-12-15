@@ -57,6 +57,7 @@ document.addEventListener('alpine:init', () => {
             this.changingBranch = true;
             try {
                 await window.htmx.ajax('GET', '?handler=BranchCatalog', {
+                    source: select, // its own queue: without it, it waits behind the dates and htmx answers too early
                     target: '#plan-items-content',
                     headers: { 'X-Branch': wanted }
                 });
@@ -72,6 +73,10 @@ document.addEventListener('alpine:init', () => {
         // Called by _BranchCatalog.cshtml. The typed data and the photo stay.
         applyBranch(newBranchId, newInscAddon, newPlans) {
             this.branchId = newBranchId;
+            document.getElementById('branch-select').value = newBranchId; // it always shows the branch in use
+            window.htmx.trigger(document.body, 'htmx:abort'); // dates of a plan of the other branch
+            document.getElementById('members-list').innerHTML = '';
+            document.getElementById('search-member-input').value = '';
             this.inscAddon = newInscAddon;
             this.allPlans = newPlans || [];
             this.visitAddon = null;

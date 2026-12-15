@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Acxess.Catalog.Application.Features.AddOns.Queries;
 using Acxess.Catalog.Domain.Entities;
 using Acxess.Catalog.Infrastructure.Persistence;
 using Acxess.Infrastructure.Services;
@@ -156,6 +157,18 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
 
         page.Response.Headers.SetCookie.ToString().Should().StartWith(cookie);
         if (!success) page.Response.Headers.SetCookie.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task If_The_Branch_Cannot_Be_Loaded_The_Answer_Is_An_Error()
+    {
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetAddOnInscriptionQuery>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+        var page = new IndexModel(mediator.Object, Mock.Of<ICurrentTenant>(t => t.Id == 2 && t.IsAvailable));
+
+        var result = await page.OnGetBranchCatalogAsync();
+
+        result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(500);
     }
 
     [Fact]

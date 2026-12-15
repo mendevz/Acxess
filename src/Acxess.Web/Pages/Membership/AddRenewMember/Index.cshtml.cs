@@ -52,7 +52,16 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
     {
         if (!currentTenant.IsAvailable) return BadRequest();
 
-        await LoadCatalogsAsync();
+        try
+        {
+            await LoadCatalogsAsync();
+        }
+        catch (Exception)
+        {
+            // Already logged by LoggingBehavior. With an error status htmx keeps the plans that are on the screen.
+            return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+
         return Partial("_BranchCatalog", this);
     }
 

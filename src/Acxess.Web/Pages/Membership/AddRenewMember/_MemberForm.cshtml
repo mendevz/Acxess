@@ -8,6 +8,7 @@
             @* autocomplete off: on reload Firefox would keep a branch that is not the one of the page. *@
             <select id="branch-select"
                     autocomplete="off"
+                    hx-sync="this:drop"
                     @@change="changeBranch($el)"
                     :disabled="changingBranch"
                     class="w-full p-2 border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white rounded focus:ring-blue-500 outline-none transition-colors">

@@ -64,6 +64,10 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: photo, name, plan, end date and branch after saving.
   Check: AC10 for register and renew.
 
+- [x] **T7b. The branch select always tells the truth.** Found in the code review. On a slow connection the select could show one branch and save in another. Changing branch also clears old renewal results, and a server error keeps the plans and the typed data.
+  Owner sees: the select is always the branch where the sale is saved.
+  Check: the new test passes; change branch in the browser with a slow connection.
+
 ### PR 4: member list
 
 - [ ] **T10. Branch filter in the list (R6).**
