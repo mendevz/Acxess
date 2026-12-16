@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Acxess.Infrastructure.Services;
@@ -37,7 +38,12 @@ public static class SignedIn
 
     private const string BranchesHeader = "Test-Branches";
 
-    private static WebApplicationFactory<Program> Site(CustomWebApplicationFactory factory) => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+    // One site for all the requests: each new one watches the config files, and the system allows 128 watchers.
+    private static readonly ConditionalWeakTable<CustomWebApplicationFactory, WebApplicationFactory<Program>> Sites = [];
+
+    private static WebApplicationFactory<Program> Site(CustomWebApplicationFactory factory) => Sites.GetValue(factory, Build);
+
+    private static WebApplicationFactory<Program> Build(CustomWebApplicationFactory factory) => factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
     {
         services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>(); // the real keys are in Redis
         var redis = new Mock<IDatabase>();
