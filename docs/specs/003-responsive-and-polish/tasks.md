@@ -65,11 +65,11 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 - [x] **T13. Catalog hub.** `Catalog/Index` and `Catalog/Shared/*`.
   Check the screen: filter, empty state, branch selector.
-- [ ] **T14. Plans.** `Catalog/SellingPlans/*`.
+- [x] **T14. Plans.** `Catalog/SellingPlans/*`.
   Check the screen: create and edit a plan, the preview.
-- [ ] **T15. Access tiers and add-ons.** `Catalog/AccessTiers/*`, `Catalog/AddOns/*`.
+- [x] **T15. Access tiers and add-ons.** `Catalog/AccessTiers/*`, `Catalog/AddOns/*`.
   Check the screen: create and edit one of each.
-- [ ] **T16. Promotions.** `Catalog/Promotions/*`.
+- [ ] **T16. Promotions.** Skipped (2026-12-16): no screen links to it. `Catalog/Promotions/*` stays as it is.
   Check the screen: create and edit a promotion.
 
 ## Part 6: login and cleanup

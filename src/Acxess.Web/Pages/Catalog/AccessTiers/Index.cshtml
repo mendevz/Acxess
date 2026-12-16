@@ -5,27 +5,26 @@
     <script src="~/js/Pages/Catalog/AccessTiersIndex.js" asp-append-version="true"></script>
 }
 @{
-    const string title = "Niveles de Acceso";
+    const string title = "Niveles de acceso";
     ViewData["Title"] = title;
     ViewData["BackUrl"] = "/Catalog";
     ViewData["BranchSelector"] = true;
 }
 
-<div class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300"
+<div class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19]"
      x-data="accessTiersApp()">
 
     <partial name="/Pages/Shared/_PageHeader.cshtml" />
 
-    <main class="flex-1 grid grid-cols-12 gap-0 overflow-hidden">
-        
-
-        <div class="h-full col-span-4   flex flex-col bg-white dark:bg-slate-800">
+    @* On a phone the list and the form take turns: selectedId is null while nothing is open. *@
+    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 grid-rows-[minmax(0,1fr)] gap-3 px-4 lg:px-8 pt-3 lg:pt-0 pb-3 overflow-hidden">
+        <div class="ui-card lg:col-span-4 min-h-0 flex flex-col overflow-hidden" :class="selectedId !== null && 'max-lg:hidden'">
 
             <partial name="/Pages/Catalog/Shared/_CatalogListFilter.cshtml"
-                     model='new CatalogListFilterViewModel { SearchValue = Model.Search!, FilterUrl = Url.Page("Index", "Items")!, CreateUrl = Url.Page("Index", "Form", new { id = 0 })!, CreateButtonText = "Nuevo Nivel de Acceso" }'/>
+                     model='new CatalogListFilterViewModel { SearchValue = Model.Search!, FilterUrl = Url.Page("Index", "Items")!, CreateUrl = Url.Page("Index", "Form", new { id = 0 })!, CreateButtonText = "Nuevo nivel de acceso" }'/>
 
             <section
-                class=" flex-1 min-h-0  bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-slate-700 flex flex-col z-10 shadow-[4px_0_24px_rgba(0,0,0,0.02)]"
+                class="flex-1 min-h-0 flex flex-col"
                 id="table-container"
                 hx-get="@Url.Page("Index", pageHandler: "Items")"
                 hx-trigger="load, refreshItems from:body"
@@ -39,7 +38,7 @@
             </section>
         </div>
 
-        <section class="col-span-8 bg-gray-50 dark:bg-[#0f1523] flex flex-col relative h-full" id="form-section">
+        <section class="ui-card lg:col-span-8 min-h-0 flex flex-col overflow-hidden" :class="selectedId === null && 'max-lg:hidden'" id="form-section">
             <div id="form-container" class="h-full w-full">
                 <partial name="/Pages/Catalog/Shared/_EmptySelectionBox.cshtml"/>
             </div>

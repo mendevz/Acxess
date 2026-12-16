@@ -1,6 +1,7 @@
 using Acxess.Catalog.Application.Features.AddOns.Commands;
 using Acxess.Catalog.Application.Features.AddOns.DTOs;
 using Acxess.Catalog.Application.Features.AddOns.Queries;
+using Acxess.Catalog.Domain.Constants;
 using Acxess.Shared.ResultManager;
 using Acxess.Web.Pages.Catalog.Shared;
 using MediatR;
@@ -9,6 +10,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace Acxess.Web.Pages.Catalog.AddOns;
 public class IndexModel(IMediator mediator) : BaseCatalogPageModel<AddOnInput,AddOnDto>
 {
+    // "Visible" is what the counter does: it lists by ShowInCheckout; the inscription fee is charged apart.
+    public static bool ShownInCounter(AddOnDto addOn) =>
+        addOn.IsActive && (addOn.ShowInCheckout || addOn.AddOnKey == AddOnDefaults.Inscription.Key);
+
     public async Task<IActionResult> OnGetItemsAsync()
     {
         var query = new GetAddOnsQuery(true);
@@ -47,8 +52,7 @@ public class IndexModel(IMediator mediator) : BaseCatalogPageModel<AddOnInput,Ad
             AddOnKey = item.AddOnKey, 
             Name = item.Name, 
             Price = item.Price, 
-            IsActive = item.IsActive,
-            ShowInCheckout = item.ShowInCheckout ,
+            IsActive = ShownInCounter(item),
             IsVisit = item.IsVisit
         };
 
@@ -72,7 +76,7 @@ public class IndexModel(IMediator mediator) : BaseCatalogPageModel<AddOnInput,Ad
                 Input.AddOnKey,
                 Input.Name, 
                 Input.Price, 
-                Input.ShowInCheckout,
+                Input.IsActive,
                 Input.IsVisit,
                 Input.IsActive
             );
