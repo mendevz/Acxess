@@ -16,7 +16,7 @@
     </div>
             
     <button 
-        @@click="selectedId = 0"
+        @@click="selectedId = 0; loadedId = null"
         hx-get="@Model.CreateUrl"
         hx-target="#form-container"
         class="ui-btn-primary whitespace-nowrap">

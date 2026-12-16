@@ -63,7 +63,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Part 5: Catalogs
 
-- [ ] **T13. Catalog hub.** `Catalog/Index` and `Catalog/Shared/*`.
+- [x] **T13. Catalog hub.** `Catalog/Index` and `Catalog/Shared/*`.
   Check the screen: filter, empty state, branch selector.
 - [ ] **T14. Plans.** `Catalog/SellingPlans/*`.
   Check the screen: create and edit a plan, the preview.
