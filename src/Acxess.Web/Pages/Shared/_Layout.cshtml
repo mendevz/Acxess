@@ -35,9 +35,7 @@
 </head>
 
 <body class="bg-slate-900 h-dvh w-screen overflow-hidden flex flex-col lg:flex-row pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
-      x-data="{ ...layout() }"
-      @@keydown.window.ctrl.k.prevent="toggleSearch()"
-      @@keydown.window.escape="searchOpen = false">
+      x-data="{ ...layout() }">
       @Html.AntiForgeryToken()
 
       <partial name="Shared/_AppNav" />
@@ -50,7 +48,6 @@
         </main>
     </div>
 
-    <partial name="Shared/_Toast" />
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     <script>

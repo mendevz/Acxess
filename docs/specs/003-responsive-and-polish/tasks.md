@@ -74,7 +74,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Part 6: login and cleanup
 
-- [ ] **T17. Login (R11b).** Look rules and the head of T2, on its own layout.
+- [x] **T17. Login (R11b).** Look rules and the head of T2, on its own layout.
   Check the screen: log in, wrong password, the loading state; AC4 for login on a phone.
 - [ ] **T18. Cleanup (R12).** Delete `_Navbar`, `_Sidebar`, `_LateralSlider`, `_Toast` (nothing fires it), the `.active-module`, `.inactive-module` and `.tooltip` blocks (unused since T3), the Ctrl+K handler, and `.form-input-acxess` once every screen uses `.ui-field`.
   Check: AC5 on all of `src/Acxess.Web/Pages`, AC9. AC5 also reaches the 11 px texts of the home and the branch selector: decide with the user.

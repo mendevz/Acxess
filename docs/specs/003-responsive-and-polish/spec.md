@@ -82,7 +82,7 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ### Cleanup
 
-- R12. `_Navbar`, `_Sidebar` and `_LateralSlider` are deleted. `.active-module` is defined once, the tooltips and the dead Ctrl+K handler are removed.
+- R12. `_Navbar`, `_Sidebar` and `_LateralSlider` are deleted. `_Toast`, `.active-module`, `.inactive-module`, the tooltips and the dead Ctrl+K handler are removed too.
 
 ## Acceptance criteria
 
@@ -90,11 +90,11 @@ These rules turn "professional, not made by AI" into something that can be check
 - [ ] AC2. On a phone, from any screen, Catálogos, the theme switch and Cerrar sesión are reached in two taps. Every menu item shows its name.
 - [ ] AC3. On a computer the side menu shows the names and marks the current screen.
 - [ ] AC4. On an iPhone and an Android phone, in the browser and as an installed app, in light and dark mode: no strip of another colour at the top, and the bottom bar is not covered. Screenshots of the four cases go in the PR.
-- [ ] AC5. A search of `src/Acxess.Web/Pages` finds no `uppercase`, `tracking-wide*`, `backdrop-blur`, `gradient` or `text-[` below 12 px, no `animate-` other than the spinner, and `shadow-` only in modals, sheets, dropdowns and the toast.
+- [ ] AC5. A search of `src/Acxess.Web/Pages` finds no `uppercase`, `tracking-wide*`, `backdrop-blur`, `gradient` or `text-[` below 12 px, no `animate-` other than the spinner, and `shadow-` only in modals, sheets, dropdowns and messages that float. Left out (decided 2026-12-16): the 11 px texts of the home and the branch selector, Promotions, the business registration page and commented-out code.
 - [ ] AC6. An owner logs in, registers a member, renews one, edits one, opens a history, and creates and edits a plan with the same fields, in the same order and with the same steps as in the release before.
 - [ ] AC7. Pinch zoom works on a phone, and tapping a field on an iPhone does not zoom the page.
 - [ ] AC8. Every screen of AC1, in dark mode, has no unreadable text and no light box left over.
-- [ ] AC9. The three unused partials no longer exist, `.active-module` is defined once, there are no tooltips or Ctrl+K handler, and `dotnet build` and `dotnet test` pass.
+- [ ] AC9. The unused partials and styles of R12 no longer exist, there is no Ctrl+K handler, and `dotnet build` and `dotnet test` pass.
 - [ ] AC10. With two branches, the member file shows the member's branch; with one branch, it does not.
 - [ ] AC11. A member of branch A with a current membership and past payments is moved to B: in B's list and indicators they count as before, they are gone from A, the file shows the whole history with its plan names, and "Cobrado hoy" of a payment made today moves to B. The current branch of the app is still A.
 - [ ] AC12. A move of a member in a group membership, or to a branch that is not the user's (also when the request is changed by hand), is refused and changes nothing. Integration tests prove it.
