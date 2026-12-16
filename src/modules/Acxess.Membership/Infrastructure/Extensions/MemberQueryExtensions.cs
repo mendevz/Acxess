@@ -71,6 +71,16 @@ public static class MemberQueryExtensions
             )
         );
 
+    // Spec 002, terms. "Vencido": not al corriente, the last membership ended on or after cutoff
+    // (start of the gym's day, 30 days ago). A cancelled membership does not count as ended: it is a correction.
+    public static IQueryable<Member> WhereExpired(this IQueryable<Member> query, DateTime now, DateTime cutoff)
+        => query.WhereHasNotSubscriptionActive(now)
+            .Where(m => m.SubscriptionMemberships.Any(sm => sm.Subscription.EndDate >= cutoff && !sm.Subscription.CancelledAt.HasValue));
+
+    // "Inactivo": nothing ended on or after cutoff, or never had a membership. Calculated, never stored.
+    public static IQueryable<Member> WhereInactive(this IQueryable<Member> query, DateTime cutoff)
+        => query.Where(m => !m.SubscriptionMemberships.Any(sm => sm.Subscription.EndDate >= cutoff && !sm.Subscription.CancelledAt.HasValue));
+
     public static IQueryable<Member> WhereHasNotSubscriptionActive(this IQueryable<Member> query, DateTime today)
         => query.Where(m => 
             !m.SubscriptionMemberships.Any(sm =>
