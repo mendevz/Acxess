@@ -6,7 +6,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## PR 1: frame and menu
 
-- [ ] **T1. Shared classes.** In `input.css`, about eight classes with the exact values of the home (card, buttons, field, section title, list row, status badge). Fields at 16 px below `lg`. Load Inter 500 (used, not loaded today) and drop 300.
+- [x] **T1. Shared classes.** In `input.css`, about eight classes with the exact values of the home (card, buttons, field, section title, list row, status badge). Fields at 16 px below `lg`. Load Inter 500 (used, not loaded today) and drop 300.
   Owner sees: nothing.
   Check: build passes; the home looks the same at 360 px and 1280 px.
 
@@ -14,7 +14,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: no strip; pinch zoom works.
   Check: AC4 and AC7 by the user on an iPhone and an Android phone, browser and installed, light and dark. If the iPhone icon still shows the strip, remove it, add it again and check once more.
 
-- [ ] **T3. Menu (R1, R2, R3).** `Shared/_AppNav.cshtml` as option A of the design canvas: bottom bar and "Más" sheet on the phone, side bar on the computer. Remove the inline `<nav>` and the tooltips.
+- [ ] **T3. Menu (R1, R2, R3).** `Shared/_AppNav.cshtml` as option A of the design canvas: bottom bar and "Más" sheet on the phone, side bar on the computer. Remove the inline `<nav>` and the tooltips. The bottom bar takes the bottom safe area that the content column has since T2.
   Owner sees: names under the icons; Catálogos on the phone inside "Más".
   Check: AC2, AC3.
 
@@ -35,7 +35,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 - [ ] **T7. Member file.** `_MemberDetails` and `_MemberHistory`.
   Check the screen: edit a member, cancel a membership, open the history.
 
-- [ ] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `Shared/_ImageCaptureModal`.
+- [ ] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `Shared/_ImageCaptureModal`. No modal goes under the status bar (safe areas).
   Check the screen: each modal at 360 px with the keyboard open; the photo capture still works.
 
 ## PR 3: the member's branch
@@ -54,7 +54,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## PR 4: Mostrador
 
-- [ ] **T12. Mostrador.** `AddRenewMember/Index`, `_MemberForm`, `_MemberList`, `_RenewalSuggestions`, `_FeedbackMessages`.
+- [ ] **T12. Mostrador.** `AddRenewMember/Index`, `_MemberForm`, `_MemberList`, `_RenewalSuggestions`, `_FeedbackMessages`, and its modals (`_DuplicateWarning`) with the safe areas.
   Check the screen: register a member with photo, renew one, a group plan, a visit, the duplicate warning of spec 002.
 
 ## PR 5: Catalogs
@@ -77,4 +77,4 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Release
 
-- [ ] **T19. Release with spec 002.** The same release as T19 of spec 002. `/code-review` only if the user asks. The user publishes; AC1 to AC13 in production; both specs marked `Done`. `/Inicio` keeps its screenshots until the user says so.
+- [ ] **T19. Release with spec 002.** The same release as T19 of spec 002. `/code-review` only if the user asks. The user publishes; AC1 to AC13 in production (with them, the iPhone and Android check of T2); both specs marked `Done`. `/Inicio` keeps its screenshots until the user says so.

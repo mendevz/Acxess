@@ -35,7 +35,11 @@ Seen on an iPhone, app opened from the home screen icon (screenshot of 2026-12-1
 | The body is `h-screen` (100vh): in the browser, 100vh is taller than the visible area, so the bottom bar can hide | Fixed together; matters for the new bottom bar |
 | `theme-color` follows the system theme, but the app theme is the user's choice: in the browser the bar can have the wrong colour | Fixed together; not what the screenshot shows |
 
-Fix: `viewport-fit=cover`; `h-dvh` instead of `h-screen`; top padding `env(safe-area-inset-top)` on the page header, which is dark on the phone, so the status text is light in both themes; bottom padding `env(safe-area-inset-bottom)` on the bottom bar; one `theme-color` tag that `toggleTheme()` and the start script update. Login gets the same head. An installed iPhone app may keep what it had when it was installed: if the strip stays after the release, the owner removes the icon and adds it again (tested in T2).
+Fix (T2): `viewport-fit=cover`; `h-dvh` instead of `h-screen`; the body is dark (`slate-900`, the menu colour) and padded with `env(safe-area-inset-top)` and the sides, one place for every screen. The content column takes `env(safe-area-inset-bottom)` with the page colour; T3 moves that to the bottom bar. One `theme-color` tag, `#0f172a`, in both themes (the top is dark in both, so no script). Login gets the same head and dark body. Elements pinned to an edge (toast, photo close buttons, branch sheet) add the inset; centred modals are handled with their screens (T8, T12).
+
+The dark body is also the fallback: there are [reports](https://bugs.webkit.org/show_bug.cgi?id=301994) that since iOS 26.1 an installed web app may not draw behind the status bar; then the phone fills that area with the page colour, which is now the menu colour. An installed iPhone app may keep what it had when it was installed: if the strip stays after the release, the owner removes the icon and adds it again.
+
+It can only be checked over HTTPS on a real phone (the login cookie is `Secure`), so AC4 and AC7 are checked after the release (T19).
 
 ## Moving a member (R13 to R16)
 

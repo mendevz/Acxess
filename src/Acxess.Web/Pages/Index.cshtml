@@ -130,7 +130,7 @@
                                                     </button>
                                                     <div x-show="showPhoto" style="display: none;" @@click="showPhoto = false" @@keydown.escape.window="showPhoto = false"
                                                          class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 p-4">
-                                                        <button type="button" aria-label="Cerrar" class="absolute top-4 right-4 w-11 h-11 text-white text-2xl bg-black/50 rounded-full">×</button>
+                                                        <button type="button" aria-label="Cerrar" class="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 w-11 h-11 text-white text-2xl bg-black/50 rounded-full">×</button>
                                                         <img src="@item.PhotoUrl" alt="Foto en grande de @item.FullName" class="max-w-full max-h-[90vh] rounded-lg object-contain" @@click.stop />
                                                     </div>
                                                 }

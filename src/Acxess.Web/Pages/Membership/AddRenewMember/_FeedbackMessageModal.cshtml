@@ -2,7 +2,7 @@
 
 @if (ViewData["ErrorMessage"] != null)
 {
-    <div class="fixed top-4 right-4 z-[100] bg-red-100 dark:bg-red-900/30 border-l-4 border-red-500 dark:border-red-800 text-red-700 dark:text-red-400 p-4 rounded shadow-lg animate-in slide-in-from-right-5"
+    <div class="fixed top-[calc(1rem+env(safe-area-inset-top))] right-4 z-[100] bg-red-100 dark:bg-red-900/30 border-l-4 border-red-500 dark:border-red-800 text-red-700 dark:text-red-400 p-4 rounded shadow-lg animate-in slide-in-from-right-5"
          x-data="{ show: true }" x-show="show">
         <div class="flex justify-between items-start gap-4">
             <div>

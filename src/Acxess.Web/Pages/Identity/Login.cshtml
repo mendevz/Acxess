@@ -8,7 +8,7 @@
 <html lang="es" class="h-full bg-slate-100 dark:bg-[#0b0f19]">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Login - Acxes Portal</title>
     
     <link rel="apple-touch-icon" sizes="180x180" href="~/apple-touch-icon.png">
@@ -16,9 +16,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="~/favicon-16x16.png">
     <link rel="manifest" href="~/manifest.json">
     <link rel="shortcut icon" href="~/favicon.ico">
-    <meta name="theme-color" content="#0f1523">
-    <meta name="theme-color" content="#0f1523" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     
@@ -32,9 +30,9 @@
         }
     </script>
 </head>
-<body class="h-full bg-white dark:bg-[#0b0f19] transition-colors duration-300" x-data="layout()">
+<body class="h-full bg-slate-900 pt-[env(safe-area-inset-top)]" x-data="layout()">
 
-    <div class="flex min-h-full">
+    <div class="flex min-h-full bg-white dark:bg-[#0b0f19]">
 
         <div class="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-white dark:bg-[#0b0f19] z-10">
             <div class="mx-auto w-full max-w-sm lg:w-96">

@@ -11,7 +11,7 @@
         clearTimeout(timer);
         timer = setTimeout(() => show = false, 3000);
     "
-    class="fixed top-5 right-5 z-50 flex flex-col gap-2"
+    class="fixed top-[calc(1.25rem+env(safe-area-inset-top))] right-5 z-50 flex flex-col gap-2"
     style="display: none;" 
     x-show="show"
     x-transition:enter="transition ease-out duration-300"
