@@ -98,6 +98,18 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         html.Should().NotContain("aria-label=\"Sucursal\"");
     }
 
+    [Fact]
+    public async Task The_File_Of_A_Member_Without_Memberships_Opens()
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var ana = (await context.Members.IgnoreQueryFilters().SingleAsync(m => m.FirstName == "Ana")).IdMember;
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={ana}");
+
+        file.Should().Contain("Nuevo / Sin plan").And.Contain("Sin membresía").And.NotContain("Membresía vencida");
+    }
+
     // Spec 003, R13 and AC10.
     [Fact]
     public async Task The_File_Names_The_Branch_Of_The_Member_Only_With_Two_Or_More()

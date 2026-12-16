@@ -125,7 +125,7 @@ public class GetMemberDetailHandler(
             joinedDate: localJoinedDate,
             chainStartDate: localChainStart,
             absoluteEndDate: localAbsoluteEnd,
-            isDisplaySubActive: displaySub!.IsActive,
+            isDisplaySubActive: displaySub?.IsActive ?? false, // a member may have no membership
             isSubscriptionCancelled: isSubscriptionCancelled,
             gracePeriodDaysConfig: Configurations.PRORROGA_DAYS 
         );
