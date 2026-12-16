@@ -98,7 +98,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Check: AC15, AC21.
 - [x] **T18b. Branch selector (R17).** Reuse `_TenantSwitcher.cshtml` and `/Shared/ChangeTenant`; change the form, not the logic.
   Check: AC9, AC20.
-- [ ] **T19. Release 2.** Postponed (decided 2026-12-15): published together with spec 003. `/code-review`, user publishes, AC11 to AC16 and AC19 to AC21 in production, spec marked `Done`.
+- [x] **T19. Release 2.** Postponed (decided 2026-12-15): published together with spec 003. `/code-review`, user publishes, AC11 to AC16 and AC19 to AC21 in production, spec marked `Done`. Done 2026-12-16 as v1.17.0; `/code-review` was not run (not asked for).
 
 ## Outside this spec
 

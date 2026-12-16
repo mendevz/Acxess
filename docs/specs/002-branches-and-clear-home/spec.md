@@ -1,6 +1,6 @@
 # Spec 002: Work with several branches, and a clear home
 
-Status: **Approved** (2026-12-14).
+Status: **Done** (2026-12-16): released as v1.16.0 and v1.17.0 and checked in production by the user. Approved 2026-12-14.
 
 ## Problem
 
@@ -82,28 +82,28 @@ A cancelled membership is a correction: it does not count as ended (decided 2026
 
 Release 1:
 
-- [ ] AC1. With two and with three branches, the home on a phone shows every branch name, and one tap changes all the indicators.
-- [ ] AC2. After choosing the non-default branch, logging out and in again on the same device keeps it.
-- [ ] AC3. With branch A current, the owner finds and renews a member of branch B without switching. The membership and the payment belong to B, at B's price.
-- [ ] AC4. Changing the select in the new member form shows the other branch's plans and keeps the name, phone and photo. The member, membership and payment are saved in the branch shown in the select, even if the current branch changed in another tab.
-- [ ] AC5. From "Vencidos" on the home, the list opens with the expired members of the current branch. "Todas" adds the other branches with a label. Going back to the home, the current branch is the same as before.
-- [ ] AC6. Searching "lopez" finds "López", on the member list and in renewals.
-- [ ] AC7. Registering "José Pérez" when "Jose Perez Soto" exists in another branch does not save: it shows the existing member with a button to renew them. After confirming "Es otra persona", it saves. The server enforces this too, not only the form.
-- [ ] AC8. Integration tests prove that a user cannot list, open, register, renew, edit, delete or restore in a tenant they are not linked to, also when the request is changed by hand.
-- [ ] AC9. A user with one branch sees no branch buttons, select, filter or labels.
-- [ ] AC10. The confirmation after registering and after renewing shows the data in R10, with the branch that is stored in the database.
+- [x] AC1. With two and with three branches, the home on a phone shows every branch name, and one tap changes all the indicators.
+- [x] AC2. After choosing the non-default branch, logging out and in again on the same device keeps it.
+- [x] AC3. With branch A current, the owner finds and renews a member of branch B without switching. The membership and the payment belong to B, at B's price.
+- [x] AC4. Changing the select in the new member form shows the other branch's plans and keeps the name, phone and photo. The member, membership and payment are saved in the branch shown in the select, even if the current branch changed in another tab.
+- [x] AC5. From "Vencidos" on the home, the list opens with the expired members of the current branch. "Todas" adds the other branches with a label. Going back to the home, the current branch is the same as before.
+- [x] AC6. Searching "lopez" finds "López", on the member list and in renewals.
+- [x] AC7. Registering "José Pérez" when "Jose Perez Soto" exists in another branch does not save: it shows the existing member with a button to renew them. After confirming "Es otra persona", it saves. The server enforces this too, not only the form.
+- [x] AC8. Integration tests prove that a user cannot list, open, register, renew, edit, delete or restore in a tenant they are not linked to, also when the request is changed by hand.
+- [x] AC9. A user with one branch sees no branch buttons, select, filter or labels.
+- [x] AC10. The confirmation after registering and after renewing shows the data in R10, with the branch that is stored in the database.
 
 Release 2:
 
-- [ ] AC11. Each indicator shows the same number as the list it opens.
-- [ ] AC12. A member whose membership ended 30 days ago is in "Vencidos"; 31 days ago, in "Inactivos". Days are counted in the gym's time zone.
-- [ ] AC13. An inactive member appears in the renewal search and, once renewed, counts as "Al corriente".
-- [ ] AC14. From the home, an owner reaches the renewal form of a member by typing a name and tapping once.
-- [ ] AC15. The home list follows the order in R14.
-- [ ] AC16. The home has no visit button; the visit mode in "Mostrador" works as before.
-- [ ] AC19. "Cobrado hoy" equals the sum of today's payments of the current branch; a payment of yesterday at 23:30 in the gym's time zone does not count.
-- [ ] AC20. With one branch the selector is only a name. With three branches whose names have more than 30 characters, on a 360 px wide phone, every name can be read whole and one is chosen with two taps.
-- [ ] AC21. On a 360 px phone and on a 1280 px computer the home has no horizontal scroll, no text cut in the middle of a word, and no animation.
+- [x] AC11. Each indicator shows the same number as the list it opens.
+- [x] AC12. A member whose membership ended 30 days ago is in "Vencidos"; 31 days ago, in "Inactivos". Days are counted in the gym's time zone.
+- [x] AC13. An inactive member appears in the renewal search and, once renewed, counts as "Al corriente".
+- [x] AC14. From the home, an owner reaches the renewal form of a member by typing a name and tapping once.
+- [x] AC15. The home list follows the order in R14.
+- [x] AC16. The home has no visit button; the visit mode in "Mostrador" works as before.
+- [x] AC19. "Cobrado hoy" equals the sum of today's payments of the current branch; a payment of yesterday at 23:30 in the gym's time zone does not count.
+- [x] AC20. With one branch the selector is only a name. With three branches whose names have more than 30 characters, on a 360 px wide phone, every name can be read whole and one is chosen with two taps.
+- [x] AC21. On a 360 px phone and on a 1280 px computer the home has no horizontal scroll, no text cut in the middle of a word, and no animation.
 
 ## Data cleanup
 

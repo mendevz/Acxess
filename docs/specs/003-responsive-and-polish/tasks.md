@@ -10,7 +10,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing.
   Check: build passes; the home looks the same at 360 px and 1280 px.
 
-- [ ] **T2. Top of the phone (R5, R6).** *Approved 2026-12-16; the phone check is pending (T19).* Cause confirmed on an iPhone with the installed icon (see the plan). Viewport, `h-dvh`, safe areas and `theme-color`, as in the plan.
+- [x] **T2. Top of the phone (R5, R6).** *Approved 2026-12-16; checked in production after the release.* Cause confirmed on an iPhone with the installed icon (see the plan). Viewport, `h-dvh`, safe areas and `theme-color`, as in the plan.
   Owner sees: no strip; pinch zoom works.
   Check: AC4 and AC7 by the user on an iPhone and an Android phone, browser and installed, light and dark. If the iPhone icon still shows the strip, remove it, add it again and check once more.
 
@@ -81,4 +81,4 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Release
 
-- [ ] **T19. Release with spec 002.** The same release as T19 of spec 002. `/code-review` only if the user asks. The user publishes; AC1 to AC13 in production (with them, the iPhone and Android check of T2); both specs marked `Done`. `/Inicio` keeps its screenshots until the user says so.
+- [x] **T19. Release with spec 002.** The same release as T19 of spec 002. `/code-review` only if the user asks. The user publishes; AC1 to AC13 in production (with them, the iPhone and Android check of T2); both specs marked `Done`. `/Inicio` keeps its screenshots until the user says so.
