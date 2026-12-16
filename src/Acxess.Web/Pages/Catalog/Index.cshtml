@@ -7,7 +7,7 @@
      x-data="{ filter: '' }">
 
     <header class="bg-white dark:bg-slate-800 p-6 pb-4 shrink-0">
-        <div class="flex justify-between items-end">
+        <div class="flex flex-wrap justify-between items-end gap-3">
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">
                     Configuración <span class="text-blue-600 dark:text-blue-400">General</span>
@@ -17,6 +17,10 @@
                 </p>
             </div>
             
+            <div class="ml-auto min-w-0 max-w-xs">
+                <partial name="/Pages/Shared/_TenantSwitcher.cshtml" model="false" />
+            </div>
+
             <div class="relative w-64">
                 <span class="absolute left-3 top-2.5 text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>

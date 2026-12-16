@@ -3,7 +3,7 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Información General";
-    const string greeting = "Bienvenido";
+    var today = DateTime.Now.ToString("dddd d 'de' MMMM", new CultureInfo("es-MX"));
     var mexico = new CultureInfo("es-MX");
     string Money(decimal amount) => amount.ToString(amount % 1 == 0 ? "C0" : "C", mexico);
     var paymentCount = Model.Payments.Payments.Count == 1 ? "1 pago" : $"{Model.Payments.Payments.Count} pagos";
@@ -11,29 +11,13 @@
 
 <div class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300 overflow-y-auto custom-scrollbar">
 
-    <header class="px-4 lg:px-8 pt-6 lg:pt-8 pb-4 shrink-0">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 sm:gap-0">
-            <div>
-                <p class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new CultureInfo("es-MX"))</p>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-white">
-                    @greeting, <span class="text-blue-600 dark:text-blue-400">@(CurrentTenant.Name ?? "Invitado")</span>
-                </h1>
-            </div>
-            @if (CurrentTenant.Branches.Count > 1)
-            {
-                <form method="post" asp-page="/Shared/ChangeTenant" aria-label="Cambiar sucursal" class="flex flex-wrap gap-2">
-                    <input type="hidden" name="returnUrl" value="/" />
-                    @foreach (var branch in CurrentTenant.Branches)
-                    {
-                        var isCurrent = branch.Id == CurrentTenant.Id;
-                        <button type="submit" name="newTenantId" value="@branch.Id"
-                                aria-pressed="@(isCurrent ? "true" : "false")"
-                                class="min-h-11 max-w-full px-4 py-2 rounded-xl border text-sm font-bold text-left transition-colors cursor-pointer @(isCurrent ? "bg-blue-600 border-blue-600 text-white" : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-slate-700 dark:text-gray-200 hover:border-blue-500")">
-                            @branch.Name
-                        </button>
-                    }
-                </form>
-            }
+    <header class="px-4 lg:px-8 pt-4 lg:pt-8 pb-4 lg:pb-0 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 shrink-0 bg-slate-900 lg:bg-transparent">
+        <div>
+            <p class="text-xs lg:text-[13px] text-slate-400 lg:text-slate-600 lg:dark:text-slate-400">@(char.ToUpper(today[0]) + today[1..])</p>
+            <h1 class="text-[22px] lg:text-[28px] font-bold text-white lg:text-slate-800 lg:dark:text-white">Inicio</h1>
+        </div>
+        <div class="min-w-0 lg:max-w-sm">
+            <partial name="Shared/_TenantSwitcher" model="true" />
         </div>
     </header>
 

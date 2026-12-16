@@ -94,7 +94,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Check: AC11, AC19, integration test for the time zone.
 - [x] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
   Check: AC14, AC16.
-- [ ] **T18. "Por renovar" list and the look of the home (R14, R15, R18).** Phone and computer, as option A of the design canvas.
+- [x] **T18. "Por renovar" list and the look of the home (R14, R15, R18).** Phone and computer, as option A of the design canvas.
   Check: AC15, AC21.
 - [ ] **T18b. Branch selector (R17).** Reuse `_TenantSwitcher.cshtml` and `/Shared/ChangeTenant`; change the form, not the logic.
   Check: AC9, AC20.
