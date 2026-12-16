@@ -48,7 +48,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the member's branch in the file.
   Check: AC10; unit or integration test for a plan and an add-on of another branch.
 
-- [ ] **T10. Move command (R14, R15).** `MoveMemberToBranchCommand`, the Billing method in the shared contract, the checks. ADR 0010 (cost: past sales count in the new branch).
+- [x] **T10. Move command (R14, R15).** `MoveMemberToBranchCommand`, the Billing method in the shared contract, the checks. ADR 0010 (cost: past sales count in the new branch).
   Owner sees: nothing yet.
   Check: integration tests of the plan, including the forged branch and a failure halfway; AC12.
 

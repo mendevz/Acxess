@@ -1,5 +1,6 @@
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Domain.Errors;
+using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
 using Acxess.Shared.IntegrationServices;
@@ -33,12 +34,7 @@ public class MoveMemberToBranchHandler(
         if (target == request.IdTenant || currentTenant.Branches.All(b => b.Id != target))
             return Result<string>.Failure(MemberError.BranchNotAllowed);
 
-        // Any group membership, old ones included: a move would cut its history in two.
-        var inGroup = await context.Set<SubscriptionMembers>()
-            .IgnoreQueryFilters()
-            .AnyAsync(sm => (sm.IdMember == id && sm.Subscription.IdMemberOwner != id)
-                || (sm.Subscription.IdMemberOwner == id && sm.IdMember != id), cancellationToken);
-        if (inGroup)
+        if (await context.Set<SubscriptionMembers>().AnyGroupOfAsync(id, cancellationToken))
             return Result<string>.Failure(MemberError.InGroupMembership);
 
         var subscriptionIds = await context.Subscriptions

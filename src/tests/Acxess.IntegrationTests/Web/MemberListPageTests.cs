@@ -147,6 +147,55 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         file.Should().Contain("Plan Norte").And.Contain("Casillero Norte").And.NotContain("De otro dueño");
     }
 
+    // Spec 003, R14, R16, AC11 and AC13: the whole move, as the screens do it.
+    [Fact]
+    public async Task Moves_A_Member_From_The_File_Without_Changing_The_Current_Branch()
+    {
+        using (var scope = factory.Services.CreateScope())
+        {
+            var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+            catalog.SellingPlans.Add(SellingPlan.Create(1, "Plan Norte", 1, 1, DurationSubscriptionUnit.Months, 450m, 1, DateTime.UtcNow));
+            await catalog.SaveChangesAsync();
+        }
+        var browser = SignedIn.Browser(factory);
+        var token = (await browser.GetStringAsync(Page)).Split("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"")[1].Split('"')[0];
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "2");
+        var choose = await GetAsync($"{Page}?handler=MoveBranchModal&id={_beto}", branch: "2");
+        var confirm = await GetAsync($"{Page}?handler=MoveBranchModal&id={_beto}&target=1", branch: "2");
+
+        file.Should().Contain("Cambiar sucursal");
+        choose.Should().Contain("target=1").And.NotContain("target=2").And.NotContain("handler=MoveBranch\"");
+        confirm.Should().Contain("pasará de <strong>Sur</strong> a <strong>Norte</strong> con 1 membresía y 0 pagos.");
+
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{Page}?handler=MoveBranch")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["memberId"] = _beto.ToString(), ["target"] = "1", ["__RequestVerificationToken"] = token
+            })
+        };
+        request.Headers.Add("X-Branch", "2");
+        var moved = await browser.SendAsync(request);
+
+        moved.Headers.GetValues("HX-Redirect").Single().Should().Contain($"MemberId={_beto}").And.Contain("branch=1");
+        moved.Headers.TryGetValues("Set-Cookie", out var cookies);
+        (cookies ?? []).Should().NotContain(c => c.StartsWith("Acxess.Branch"), "the current branch does not change");
+        (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "1"))
+            .Should().Contain("Plan Sur").And.Contain("Sucursal: <span class=\"font-semibold\">Norte</span>");
+        (await GetAsync($"/Membership/AddRenewMember?mode=renew&MemberId={_beto}"))
+            .Should().Contain("Plan Norte").And.NotContain("Plan Sur");
+    }
+
+    [Fact]
+    public async Task With_One_Branch_The_File_Does_Not_Offer_To_Move()
+    {
+        var file = await SignedIn.Browser(factory, """[{"id":2,"name":"Sur"}]""")
+            .GetStringAsync($"{Page}?handler=MemberDetail&id={_beto}&branch=2");
+
+        file.Should().Contain("Beto").And.NotContain("Cambiar sucursal");
+    }
+
     private async Task<string> GetAsync(string url, string? branch = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);

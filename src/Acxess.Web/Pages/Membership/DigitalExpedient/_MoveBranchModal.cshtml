@@ -1,0 +1,79 @@
+@model IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    var member = Model.SelectedMember!;
+    var preview = Model.MovePreview!;
+    var current = CurrentTenant.Branches.FirstOrDefault(b => b.Id == CurrentTenant.Id)?.Name;
+    var target = CurrentTenant.Branches.FirstOrDefault(b => b.Id == Model.MoveTarget && b.Id != CurrentTenant.Id);
+    var confirming = target is not null && !preview.InGroup;
+    var memberships = preview.Memberships == 1 ? "1 membresía" : $"{preview.Memberships} membresías";
+    var payments = preview.Payments == 1 ? "1 pago" : $"{preview.Payments} pagos";
+}
+<div class="ui-modal fixed"
+     x-data="{ isLoading: false }"
+     @@close-modal.window="$el.remove()"
+     @@click.self="$el.remove()">
+
+    <div class="ui-modal-panel max-w-md" hx-headers='{"X-Branch": "@CurrentTenant.Id"}'>
+        <div class="ui-modal-head">
+            <h3 class="ui-section-title">Cambiar sucursal</h3>
+            <button type="button" aria-label="Cerrar" @@click="$el.closest('.fixed').remove()" class="ui-modal-close">
+                <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="p-4 space-y-3 text-sm break-words text-gray-700 dark:text-gray-300">
+            @Html.ValidationSummary(true, null, new { @class = "font-semibold text-red-700 dark:text-red-400" })
+
+            @if (preview.InGroup)
+            {
+                <p class="ui-alert">Este socio tiene o tuvo una membresía en grupo y no se puede cambiar de sucursal.</p>
+            }
+            else if (target is null)
+            {
+                <p><strong>@member.FullName</strong> está en <strong>@current</strong>. ¿A qué sucursal lo quieres cambiar?</p>
+                <div class="space-y-2">
+                    @foreach (var branch in CurrentTenant.Branches.Where(b => b.Id != CurrentTenant.Id))
+                    {
+                        <button type="button"
+                                hx-get="@Url.Page("Index", "MoveBranchModal", new { id = member.IdMember, target = branch.Id })"
+                                hx-target="#modal-container"
+                                hx-swap="innerHTML"
+                                class="ui-btn-secondary w-full">
+                            @branch.Name
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <p><strong>@member.FullName</strong> pasará de <strong>@current</strong> a <strong>@target.Name</strong> con @memberships y @payments.</p>
+                <p>Las ventas pasadas contarán en @target.Name, no en @current. La próxima renovación usará los planes de @target.Name.</p>
+            }
+        </div>
+
+        @if (confirming)
+        {
+            <form hx-post="@Url.Page("Index", "MoveBranch")"
+                  hx-target="#modal-container"
+                  hx-swap="innerHTML"
+                  method="post"
+                  @@submit="isLoading = true"
+                  class="ui-modal-foot">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="memberId" value="@member.IdMember" />
+                <input type="hidden" name="target" value="@target!.Id" />
+                <button type="button" @@click="$el.closest('.fixed').remove()" class="ui-btn-secondary">Cancelar</button>
+                <button type="submit" :disabled="isLoading" class="ui-btn-primary disabled:opacity-70">
+                    <span x-text="isLoading ? 'Cambiando...' : 'Cambiar sucursal'"></span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <div class="ui-modal-foot">
+                <button type="button" @@click="$el.closest('.fixed').remove()" class="ui-btn-secondary">Cerrar</button>
+            </div>
+        }
+    </div>
+</div>

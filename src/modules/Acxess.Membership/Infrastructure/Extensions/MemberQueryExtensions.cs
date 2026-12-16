@@ -106,6 +106,15 @@ public static class MemberQueryExtensions
             || await query.CountAsync(m => !m.IsDeleted && ids.Contains(m.IdMember), cancellationToken) == ids.Count;
     }
 
+    // As owner with companions, or as a companion. Old and cancelled ones count: a move would cut their history.
+    public static Task<bool> AnyGroupOfAsync(
+        this IQueryable<SubscriptionMembers> query,
+        int idMember,
+        CancellationToken cancellationToken)
+        => query.IgnoreQueryFilters()
+            .AnyAsync(sm => (sm.IdMember == idMember && sm.Subscription.IdMemberOwner != idMember)
+                || (sm.Subscription.IdMemberOwner == idMember && sm.IdMember != idMember), cancellationToken);
+
     public static IQueryable<Member> CreatedBetween(
         this IQueryable<Member> query,
         DateTime startUtc,
