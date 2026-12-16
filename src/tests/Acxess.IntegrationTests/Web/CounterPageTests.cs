@@ -104,8 +104,15 @@ public class CounterPageTests(CustomWebApplicationFactory factory) : IAsyncLifet
         var html = WebUtility.HtmlDecode(await Browser().GetStringAsync($"{Page}?mode=renew&MemberId={_inB}&branch=2"));
 
         html.Should().Contain("hx-headers='{\"X-Branch\": \"2\"}'").And.Contain("\"FirstName\":\"Beto\"");
-        // Choosing another branch in the menu must not come back to this member.
-        html.Should().Contain($"name=\"returnUrl\" value=\"{Page}\"");
+    }
+
+    [Fact]
+    public async Task Choosing_A_Branch_Does_Not_Come_Back_To_The_Query()
+    {
+        // The selector is on the home and on the catalogs: a member in the query belongs to the branch being left.
+        var html = WebUtility.HtmlDecode(await Browser().GetStringAsync($"/?memberId={_inB}"));
+
+        html.Should().Contain("name=\"returnUrl\" value=\"/\"");
     }
 
     [Fact]

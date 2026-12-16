@@ -4,7 +4,7 @@ Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 
 One task at a time. Each one needs the user's approval **before** it starts and **after** it is reviewed. Mark `[x]` when its check passes. "Check the screen" means the four steps in [How a task is checked](plan.md#how-a-task-is-checked).
 
-## PR 1: frame and menu
+## Part 1: frame and menu
 
 - [x] **T1. Shared classes.** In `input.css`, about eight classes with the exact values of the home (card, buttons, field, section title, list row, status badge). Fields at 16 px below `lg`. Load Inter 500 (used, not loaded today) and drop 300.
   Owner sees: nothing.
@@ -22,11 +22,11 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the name of the screen at the top.
   Check: every screen shows its name; the home is unchanged.
 
-- [ ] **T5. Shared states (R10).** `_ErrorState`, `_FormFeedback` and `_Toast` follow the look rules.
+- [x] **T5. Shared states (R10).** `_ErrorState`, `_FormFeedback` and `_Toast` follow the look rules.
   Owner sees: the same messages, quieter.
   Check the screen: an error and a saved message. Nothing fires `_Toast`, so it was not restyled (T18 deletes it). Empty lists are restyled with their screens (T6, T13).
 
-## PR 2: Socios
+## Part 2: Socios
 
 - [ ] **T6. Pilot: member list.** `DigitalExpedient/Index` and `_MembersList`, with the shared classes.
   Owner sees: the member list with the look of the home.
@@ -38,7 +38,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 - [ ] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `Shared/_ImageCaptureModal`. No modal goes under the status bar (safe areas).
   Check the screen: each modal at 360 px with the keyboard open; the photo capture still works.
 
-## PR 3: the member's branch
+## Part 3: the member's branch
 
 - [ ] **T9. Branch in the member file (R13), names after a move (R16).** The label with two or more branches. Plan name from the snapshot when the catalog does not have it; add-on names from the user's branches.
   Owner sees: the member's branch in the file.
@@ -52,12 +52,12 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: they can move a member.
   Check: AC11 and AC13 in the browser with test data.
 
-## PR 4: Mostrador
+## Part 4: Mostrador
 
 - [ ] **T12. Mostrador.** `AddRenewMember/Index`, `_MemberForm`, `_MemberList`, `_RenewalSuggestions`, `_FeedbackMessages`, and its modals (`_DuplicateWarning`) with the safe areas.
   Check the screen: register a member with photo, renew one, a group plan, a visit, the duplicate warning of spec 002.
 
-## PR 5: Catalogs
+## Part 5: Catalogs
 
 - [ ] **T13. Catalog hub.** `Catalog/Index` and `Catalog/Shared/*`.
   Check the screen: filter, empty state, branch selector.
@@ -68,7 +68,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 - [ ] **T16. Promotions.** `Catalog/Promotions/*`.
   Check the screen: create and edit a promotion.
 
-## PR 6: login and cleanup
+## Part 6: login and cleanup
 
 - [ ] **T17. Login (R11b).** Look rules and the head of T2, on its own layout.
   Check the screen: log in, wrong password, the loading state; AC4 for login on a phone.

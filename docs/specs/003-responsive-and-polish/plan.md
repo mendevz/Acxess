@@ -90,7 +90,7 @@ Views have no automated tests, so each screen task is checked by hand, with test
 
    What it finds must be `animate-spin` or a shadow on a modal, sheet, dropdown or toast.
 
-`dotnet test Acxess.sln` runs at the end of each pull request.
+`dotnet test Acxess.sln` runs at the end of each part.
 
 ## Risks
 
@@ -101,11 +101,13 @@ Views have no automated tests, so each screen task is checked by hand, with test
 | The top strip can only be proved on a real phone | T2 is checked by the user on iPhone and Android, browser and installed (AC4) |
 | Dark mode left with a light box | Every task checks both modes (AC8) |
 | A move leaves part of the history in the old branch | One transaction; a test makes the second part fail and checks that nothing changed |
-| A big release (spec 002 release 2 plus this spec) | One pull request per area; each can be reverted alone. Going back is publishing the previous version |
+| A big release (spec 002 release 2 plus this spec) | One commit per task; each can be reverted alone. Going back is publishing the previous version |
 
-## Pull requests
+## Pull request
 
-| PR | Tasks |
+One, at the end of the spec (decided 2026-12-16), with one commit per task.
+
+| Part | Tasks |
 |---|---|
 | 1. Frame and menu | T1 to T5 |
 | 2. Socios | T6 to T8 |
