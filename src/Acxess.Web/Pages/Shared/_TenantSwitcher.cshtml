@@ -1,60 +1,56 @@
-@* With one branch there is nothing to switch (spec 002, AC9). *@
-@if (CurrentTenant.Branches.Count <= 1) { return; }
+@* Spec 002, R17. true: dark on the phone, for the header of the home. *@
+@model bool
 @{
-    var currentTenantId = CurrentTenant.Id;
-    var currentTenantName = CurrentTenant.Name ?? "N/A";
-    var availableTenantsJson = User.FindFirst("AvailableTenants")?.Value ?? "[]";
-    // A member or a branch in the URL would send the user back to the branch they are leaving.
-    var keepQuery = !Context.Request.Query.ContainsKey("branch") && !Context.Request.Query.ContainsKey("memberId");
-    var currentUrl = Context.Request.Path + (keepQuery ? Context.Request.QueryString : QueryString.Empty);
+    var card = Model
+        ? "bg-slate-800 border-slate-700 lg:bg-white lg:border-slate-300 lg:dark:bg-slate-800 lg:dark:border-slate-700"
+        : "bg-white border-slate-300 dark:bg-slate-800 dark:border-slate-700";
+    var label = Model ? "text-slate-400 lg:text-slate-600 lg:dark:text-slate-400" : "text-slate-600 dark:text-slate-400";
+    var name = Model ? "text-white lg:text-slate-800 lg:dark:text-white" : "text-slate-800 dark:text-white";
+    var change = Model ? "text-blue-300 lg:text-blue-700 lg:dark:text-blue-300" : "text-blue-700 dark:text-blue-300";
 }
 
-<div x-data='{ open: false, tenants: @Html.Raw(availableTenantsJson) }' 
-     class="relative" 
-     @@click.away="open = false">
-    
-    <button @@click="open = !open" 
-            type="button" 
-            class="menu-item group relative w-8 h-8 md:w-10 md:h-10 rounded-full border border-slate-700 flex items-center justify-center text-blue-500 font-bold text-xs bg-slate-800 hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer">
-        <span>@(currentTenantName.Substring(0,1).ToUpper())</span>
-        <span class="tooltip">@currentTenantName</span>
-    </button>
+@if (CurrentTenant.Branches.Count <= 1)
+{
+    @* With one branch there is nothing to switch (AC9): only the name. *@
+    <div class="min-w-0">
+        <span class="block text-[11px] @label">Sucursal</span>
+        <span class="block text-[15px] font-semibold leading-snug line-clamp-2 @name">@CurrentTenant.Name</span>
+    </div>
+}
+else
+{
+    <div x-data="{ open: false }" class="relative min-w-0" @@keydown.escape.window="open = false">
+        <button type="button" @@click="open = !open" aria-haspopup="dialog" :aria-expanded="open"
+                class="w-full min-h-[52px] flex items-center gap-3 px-3 py-2 rounded-xl border text-left cursor-pointer @card">
+            <span class="flex-1 min-w-0">
+                <span class="block text-[11px] @label">Sucursal</span>
+                <span class="block text-[15px] font-semibold leading-snug line-clamp-2 @name">@CurrentTenant.Name</span>
+            </span>
+            <span class="shrink-0 text-[13px] font-semibold @change">Cambiar</span>
+        </button>
 
-    <div x-show="open"
-         x-transition:enter="transition ease-out duration-100"
-         x-transition:enter-start="transform opacity-0 scale-95"
-         x-transition:enter-end="transform opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-75"
-         x-transition:leave-start="transform opacity-100 scale-100"
-         x-transition:leave-end="transform opacity-0 scale-95"
-         class="absolute z-[60] w-56 rounded-xl shadow-2xl bg-white dark:bg-slate-800 ring-1 ring-black ring-opacity-5 border border-gray-200 dark:border-slate-700 top-full right-0 mt-2 md:top-auto md:bottom-0 md:right-auto md:left-full md:ml-4 md:mt-0"
-         style="display: none;"
-         x-cloak>
-        
-        <div class="py-2 px-2" role="menu">
-            <div class="px-3 py-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100 dark:border-slate-700 mb-2">
-                Cambiar Sucursal
-            </div>
-            
-            <form method="post" asp-page="/Shared/ChangeTenant" id="tenant-form" class="space-y-1">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="returnUrl" value="@currentUrl" />
-                <input type="hidden" name="newTenantId" id="newTenantId" value="" />
-                
-                <template x-for="tenant in tenants" :key="tenant.id">
-                    <button type="button" 
-                            @@click="document.getElementById('newTenantId').value = tenant.id; document.getElementById('tenant-form').submit();"
-                            :class="tenant.id.toString() === '@currentTenantId' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-bold' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'"
-                            class="w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center justify-between group">
-                        
-                        <span x-text="tenant.name"></span>
-                        
-                        <svg x-show="tenant.id.toString() === '@currentTenantId'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
+        <div x-show="open" x-cloak style="display: none;" @@click="open = false" class="fixed inset-0 z-[60] bg-black/50 lg:bg-transparent"></div>
+
+        @* Phone: a sheet from the bottom. Computer: a dropdown. *@
+        <div x-show="open" x-cloak style="display: none;" role="dialog" aria-label="Elegir sucursal"
+             class="fixed inset-x-0 bottom-0 z-[61] max-h-[80vh] overflow-y-auto p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:pb-3 rounded-t-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 lg:absolute lg:inset-x-auto lg:bottom-auto lg:top-full lg:right-0 lg:mt-2 lg:w-80 lg:rounded-xl">
+            <p class="px-2 pb-2 text-base font-semibold text-gray-800 dark:text-white">Elegir sucursal</p>
+            @* returnUrl without the query: a member or an item in it belongs to the branch being left. *@
+            <form method="post" asp-page="/Shared/ChangeTenant" class="space-y-1">
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                @foreach (var branch in CurrentTenant.Branches)
+                {
+                    var isCurrent = branch.Id == CurrentTenant.Id;
+                    <button type="submit" name="newTenantId" value="@branch.Id" aria-current="@(isCurrent ? "true" : "false")"
+                            class="w-full min-h-12 flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm text-left cursor-pointer @(isCurrent ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-bold" : "text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-100 dark:hover:bg-slate-700")">
+                        <span>@branch.Name</span>
+                        @if (isCurrent)
+                        {
+                            <span aria-hidden="true">✓</span>
+                        }
                     </button>
-                </template>
+                }
             </form>
         </div>
     </div>
-</div>
+}

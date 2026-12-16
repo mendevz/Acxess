@@ -32,6 +32,8 @@ public class IndexModel(IMediator mediator) : PageModel
     
     public MemberDetailDto? SelectedMember { get; set; }
     public MemberHistoryDto? InitialMemberHistory { get; set; }
+    public MemberMovePreviewDto? MovePreview { get; set; }
+    public int? MoveTarget { get; set; }
     
     [BindProperty(SupportsGet = true)]
     public string? SearchTerm { get; set; } = string.Empty;
@@ -271,6 +273,32 @@ public class IndexModel(IMediator mediator) : PageModel
         return Partial("_ActionSuccess", "Suscripción cancelada correctamente.");
     }
     
+    // Spec 003, R14: first the other branches, then the confirmation of the chosen one.
+    public async Task<IActionResult> OnGetMoveBranchModalAsync(int id, int? target)
+    {
+        await OnGetMemberDetailAsync(id);
+        if (SelectedMember == null) return Content("");
+
+        MovePreview = (await mediator.Send(new GetMemberMovePreviewQuery(id))).Value;
+        MoveTarget = target;
+        return Partial("_MoveBranchModal", this);
+    }
+
+    public async Task<IActionResult> OnPostMoveBranchAsync(int memberId, int target)
+    {
+        var result = await mediator.Send(new MoveMemberToBranchCommand(memberId, target));
+
+        if (result.IsFailure)
+        {
+            ModelState.AddModelError(string.Empty, result.Error.Description);
+            return await OnGetMoveBranchModalAsync(memberId, target);
+        }
+
+        // R16: the file opens in the new branch. ?branch= does not change the current one (ADR 0009).
+        Response.Headers["HX-Redirect"] = Url.Page("Index", new { MemberId = memberId, branch = target });
+        return Content("");
+    }
+
     public async Task<IActionResult> OnGetDeleteMemberModalAsync(int id)
     {
         await OnGetMemberDetailAsync(id);

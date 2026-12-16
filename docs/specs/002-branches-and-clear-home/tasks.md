@@ -88,15 +88,17 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Release 2: clear home and inactive members
 
-- [ ] **T15. One rule for the member states (R11, R12).** Shared rules, list filters "Por vencer" and "Inactivos".
+- [x] **T15. One rule for the member states (R11, R12).** Shared rules, list filters "Por vencer" and "Inactivos".
   Check: AC12, AC13, integration tests.
-- [ ] **T16. Home indicators (R11).**
-  Check: AC11.
-- [ ] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
+- [x] **T16. Home indicators and "Cobrado hoy" (R11, R16).** Check whether a cancelled membership leaves its payment, and decide with the user if "Cobrado hoy" counts it.
+  Check: AC11, AC19, integration test for the time zone.
+- [x] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
   Check: AC14, AC16.
-- [ ] **T18. "Por renovar" list, and remove what does not help (R14, R15).**
-  Check: AC15.
-- [ ] **T19. Release 2.** `/code-review`, user publishes, AC11 to AC16 in production, spec marked `Done`.
+- [x] **T18. "Por renovar" list and the look of the home (R14, R15, R18).** Phone and computer, as option A of the design canvas.
+  Check: AC15, AC21.
+- [x] **T18b. Branch selector (R17).** Reuse `_TenantSwitcher.cshtml` and `/Shared/ChangeTenant`; change the form, not the logic.
+  Check: AC9, AC20.
+- [ ] **T19. Release 2.** Postponed (decided 2026-12-15): published together with spec 003. `/code-review`, user publishes, AC11 to AC16 and AC19 to AC21 in production, spec marked `Done`.
 
 ## Outside this spec
 

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Acxess.Billing.Domain.Entities;
 using Acxess.Billing.Infrastructure.Persistence;
 using Acxess.Shared.IntegrationServices;
 using Microsoft.EntityFrameworkCore;
@@ -10,11 +11,12 @@ public class BillingIntegrationService(
     BillingModuleContext context,
     ILogger<BillingIntegrationService> logger) : IBillingIntegrationService
 {
-    public async Task<MemberFinancialStatsDto> GetMemberStatsAsync(int memberId, CancellationToken cancellationToken = default)
+    public async Task<MemberFinancialStatsDto> GetMemberStatsAsync(int memberId, IReadOnlyCollection<int> cancelledSubscriptionIds, CancellationToken cancellationToken = default)
     {
         var transactions = await context.MemberTransactions
             .AsNoTracking()
-            .Where(t => t.IdMember == memberId)
+            .Where(t => t.IdMember == memberId
+                && !t.Details.Any(d => d.IdSubscription != null && cancelledSubscriptionIds.Contains(d.IdSubscription.Value)))
             .OrderBy(t => t.TransactionDate)
             .Select(t => new { t.Total, t.TransactionDate })
             .ToListAsync(cancellationToken);
@@ -62,19 +64,37 @@ public class BillingIntegrationService(
         return new MemberFinancialStatsDto(totalSpent, avgTicket, totalTx, behavior, color);
     }
 
-    public async Task<List<MemberTransactionSummaryDto>> GetMemberTransactionsAsync(int memberId, CancellationToken cancellationToken = default)
+    public async Task<List<MemberPaymentDto>> GetMemberPaymentsAsync(int memberId, IReadOnlyCollection<int> subscriptionIds, CancellationToken cancellationToken = default)
     {
         return await context.MemberTransactions
             .AsNoTracking()
-            .Where(t => t.IdMember == memberId)
-            .OrderByDescending(t => t.TransactionDate)
-            .Select(t => new MemberTransactionSummaryDto(
-                t.IdMemberTransaction,
+            .Where(t => t.IdMember == memberId
+                || t.Details.Any(d => d.IdSubscription != null && subscriptionIds.Contains(d.IdSubscription.Value)))
+            .OrderBy(t => t.TransactionDate)
+            .Select(t => new MemberPaymentDto(
                 t.TransactionDate,
                 t.Total,
-                "Pagado",
-                t.Details.Select(d => new ItemTransactionDetail( d.Description, d.TotalLine)).ToList()
+                t.IdMember,
+                t.Member,
+                t.Details.OrderBy(d => d.IdMemberTransactionDetail)
+                    .Select(d => new PaymentLineDto(d.Description, d.IdSubscription)).ToList()
             ))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task MoveMemberPaymentsAsync(int memberId, int targetTenantId, CancellationToken cancellationToken = default)
+    {
+        // The IDs first: once a payment changes branch, the tenant filter no longer finds it.
+        var ids = await context.MemberTransactions
+            .Where(t => t.IdMember == memberId)
+            .Select(t => t.IdMemberTransaction)
+            .ToListAsync(cancellationToken);
+
+        await context.Set<MemberTransactionDetail>()
+            .Where(d => ids.Contains(d.IdMemberTransaction))
+            .ExecuteUpdateAsync(set => set.SetProperty(d => d.IdTenant, targetTenantId), cancellationToken);
+        await context.MemberTransactions
+            .Where(t => ids.Contains(t.IdMemberTransaction))
+            .ExecuteUpdateAsync(set => set.SetProperty(t => t.IdTenant, targetTenantId), cancellationToken);
     }
 }

@@ -17,6 +17,6 @@ public class LoginHandler(
         
         return result.Succeeded 
             ? Result.Success() 
-            : Result.Failure("Login", "Invalid credentials");
+            : Result.Failure("Login", "Usuario o contraseña incorrectos.");
     }
 }

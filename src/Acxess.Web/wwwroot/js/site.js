@@ -1,7 +1,6 @@
 ﻿document.addEventListener('alpine:init', () => {
     Alpine.data('layout', () => ({
-        sidebarOpen: false, 
-        darkMode: localStorage.getItem('theme') === 'dark',
+        darkMode: document.documentElement.classList.contains('dark'), // the head script already chose
         init() {
             // Inicializar tema
             if (this.darkMode) document.documentElement.classList.add('dark');

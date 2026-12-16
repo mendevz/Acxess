@@ -12,7 +12,7 @@ public class LoginInputModel
     [MinLength(2, ErrorMessage = "La longitud del usuario no es válida")]
     public string Username { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El password es necesario")]
+    [Required(ErrorMessage = "La contraseña es obligatoria")]
     [DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;
 }

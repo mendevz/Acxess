@@ -46,19 +46,21 @@ public static class MemberQueryExtensions
                 || possibleSurnames.Any(s => EF.Functions.Collate("|" + m.LastName.Trim() + " ", IgnoreCaseAndAccents).Contains(s))));
     }
 
+    // Spec 002, terms. "Por vencer": al corriente, and the last membership ends today or in the next 7 days.
     public static IQueryable<Member> WhereSubscriptionsExpiringSoon(
         this IQueryable<Member> query,
-        DateTime today,
-        DateTime daysFromNow)
+        DateTime now,
+        DateTime startOfToday)
     {
+        var limit = startOfToday.AddDays(8);
         return query.Where(m =>
             m.SubscriptionMemberships.Any(sm =>
-                sm.Subscription.EndDate >= today
-                && sm.Subscription.EndDate <= daysFromNow
+                sm.Subscription.EndDate >= now
+                && sm.Subscription.EndDate <= limit
                 && !sm.Subscription.CancelledAt.HasValue
             )
             && !m.SubscriptionMemberships.Any(sm =>
-                sm.Subscription.EndDate > daysFromNow
+                sm.Subscription.EndDate > limit
                 && !sm.Subscription.CancelledAt.HasValue
             )
         );
@@ -70,6 +72,21 @@ public static class MemberQueryExtensions
                 sm.Subscription.EndDate >= today && !sm.Subscription.CancelledAt.HasValue
             )
         );
+
+    // "Vencido": not al corriente, the last membership ended in the last 30 days of the gym. A cancelled membership does not count as ended: it is a correction.
+    public static IQueryable<Member> WhereExpired(this IQueryable<Member> query, DateTime now, DateTime startOfToday)
+    {
+        var cutoff = startOfToday.AddDays(-30);
+        return query.WhereHasNotSubscriptionActive(now)
+            .Where(m => m.SubscriptionMemberships.Any(sm => sm.Subscription.EndDate >= cutoff && !sm.Subscription.CancelledAt.HasValue));
+    }
+
+    // "Inactivo": nothing ended in the last 30 days, or never had a membership. Calculated, never stored.
+    public static IQueryable<Member> WhereInactive(this IQueryable<Member> query, DateTime startOfToday)
+    {
+        var cutoff = startOfToday.AddDays(-30);
+        return query.Where(m => !m.SubscriptionMemberships.Any(sm => sm.Subscription.EndDate >= cutoff && !sm.Subscription.CancelledAt.HasValue));
+    }
 
     public static IQueryable<Member> WhereHasNotSubscriptionActive(this IQueryable<Member> query, DateTime today)
         => query.Where(m => 
@@ -88,6 +105,15 @@ public static class MemberQueryExtensions
         return ids.Count == 0
             || await query.CountAsync(m => !m.IsDeleted && ids.Contains(m.IdMember), cancellationToken) == ids.Count;
     }
+
+    // As owner with companions, or as a companion. Old and cancelled ones count: a move would cut their history.
+    public static Task<bool> AnyGroupOfAsync(
+        this IQueryable<SubscriptionMembers> query,
+        int idMember,
+        CancellationToken cancellationToken)
+        => query.IgnoreQueryFilters()
+            .AnyAsync(sm => (sm.IdMember == idMember && sm.Subscription.IdMemberOwner != idMember)
+                || (sm.Subscription.IdMemberOwner == idMember && sm.IdMember != idMember), cancellationToken);
 
     public static IQueryable<Member> CreatedBetween(
         this IQueryable<Member> query,

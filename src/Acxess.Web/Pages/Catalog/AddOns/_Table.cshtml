@@ -1,58 +1,47 @@
-﻿@model Acxess.Web.Pages.Catalog.AddOns.IndexModel
+﻿@using Acxess.Web.Pages.Catalog.AddOns
+@model Acxess.Web.Pages.Catalog.AddOns.IndexModel
 
 
-<div class="h-full flex flex-col bg-white dark:bg-slate-800"
+<div class="h-full flex flex-col overflow-hidden"
     x-data="{ show: false }"
      x-init="$nextTick(() => show = true)"
      x-show="show"
-     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter="transition ease-out duration-150"
      x-transition:enter-start="opacity-0"
      x-transition:enter-end="opacity-100">
 
      @if (Model.Items.Count == 0)
     {
-        <div class="border-b border-gray-50 dark:border-slate-700/50 p-4 transition-all group">
-            <div class="flex justify-center items-center mb-1">
-                <h3 class="text-gray-400 dark:text-gray-500 transition-colors">Sin registros</h3>
-            </div>
-        </div>
+        <p class="p-4 text-center text-sm text-gray-600 dark:text-gray-400">Sin registros</p>
     }
     else
     {
         <div class="flex-1 overflow-y-auto custom-scrollbar min-h-0">
             @foreach (var item in Model.Items)
             {
+                var shown = Acxess.Web.Pages.Catalog.AddOns.IndexModel.ShownInCounter(item);
                 <div 
                     @@click="selectedId = @item.IdAddOn"
                     hx-get="@Url.Page("Index", "Form", new { id = item.IdAddOn })"
                     hx-target="#form-container"
                     @@htmx:before-request="if(loadedId === @item.IdAddOn) $event.preventDefault()"
                     @@htmx:after-on-load="loadedId = @item.IdAddOn"
-                    :class="selectedId === @item.IdAddOn 
-                        ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500' 
-                        : 'hover:bg-gray-50 dark:hover:bg-slate-700/50 border-l-4 border-transparent border-b border-gray-50 dark:border-slate-700/50'"
-                    class="p-4 cursor-pointer transition-all group">
-                    
-                    <div class="flex justify-between items-start mb-1">
-                        <h3 class="font-bold text-gray-800 dark:text-gray-200 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
-                            @item.Name
-                        </h3>
-                        <span class="text-xs font-mono font-bold bg-gray-100 dark:bg-slate-900 text-gray-600 dark:text-gray-400 px-1.5 py-0.5 rounded border border-gray-200 dark:border-slate-600">
-                            $ @item.Price
-                        </span>
-                    </div>
-                    
-                    <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
-                        <span class="@(item.IsActive ? "text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 dark:border-green-900" : "text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-slate-700 dark:border-slate-600") px-2 py-0.5 rounded-full border border-transparent">
-                            @(item.IsActive ? "Visible" : "No Visible")
+:class="selectedId === @item.IdAddOn
+                        ? 'bg-blue-50 dark:bg-blue-900/30'
+                        : 'hover:bg-gray-50 dark:hover:bg-slate-700/50'"
+                    class="ui-row min-h-14 justify-between cursor-pointer">
+                    <h3 class="min-w-0 text-sm font-semibold break-words text-gray-800 dark:text-white">@item.Name</h3>
+                    <div class="shrink-0 text-right">
+                        <span class="block text-sm font-semibold text-gray-800 dark:text-white">$@item.Price</span>
+                        <span class="ui-status @(shown ? "ui-status-ok" : "")">
+                            @(shown ? "Visible" : "No visible")
                         </span>
                     </div>
                 </div>
             }
-
         </div>
-        
-       <div class="p-2 bg-gray-50 dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700 text-xs text-center text-gray-400 dark:text-gray-500 shrink-0 z-20">
+
+       <div class="p-2 border-t border-gray-200 dark:border-slate-700 text-xs text-center text-gray-600 dark:text-gray-400 shrink-0">
             Mostrando @Model.Items.Count registros
         </div>
     }

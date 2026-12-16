@@ -54,6 +54,7 @@ public class GetMemberDetailHandler(
                         s.StartDate, 
                         s.EndDate, 
                         s.IdSellingPlan,
+                        s.SellingPlanName,
                         s.CancelledAt,
                         AddOns = s.AddOns.Select(ao => new { ao.IdAddOn, ao.PriceSnapshot }).ToList(),
                         IsActive = s.IsSubscriptionActive(utcNow)
@@ -93,12 +94,11 @@ public class GetMemberDetailHandler(
         
         if (displaySub != null)
         {
-            var planInfoResult = await catalogService.GetPlanInfoAsync(displaySub.IdSellingPlan, cancellationToken);
-            if (planInfoResult.IsFailure) return Result<MemberDetailDto>.Failure(planInfoResult.Error);
-
-            var planInfo = planInfoResult.Value;
-
-            planName = planInfo is null ? $"Plan #{displaySub.IdSellingPlan}" :  planInfo.Name;
+            // The catalog of the branch does not have the plan of a moved member: the name stored at the sale is used.
+            var planInfo = await catalogService.GetPlanInfoAsync(displaySub.IdSellingPlan, cancellationToken);
+            planName = planInfo.IsSuccess ? planInfo.Value.Name
+                : string.IsNullOrWhiteSpace(displaySub.SellingPlanName) ? $"Plan #{displaySub.IdSellingPlan}"
+                : displaySub.SellingPlanName;
 
             if (displaySub.AddOns.Count != 0)
             {
@@ -125,7 +125,7 @@ public class GetMemberDetailHandler(
             joinedDate: localJoinedDate,
             chainStartDate: localChainStart,
             absoluteEndDate: localAbsoluteEnd,
-            isDisplaySubActive: displaySub!.IsActive,
+            isDisplaySubActive: displaySub?.IsActive ?? false, // a member may have no membership
             isSubscriptionCancelled: isSubscriptionCancelled,
             gracePeriodDaysConfig: Configurations.PRORROGA_DAYS 
         );
@@ -137,7 +137,10 @@ public class GetMemberDetailHandler(
             metrics: metrics
         );
         
-        var billingInfo = await billingService.GetMemberStatsAsync(member.IdMember, cancellationToken);
+        var billingInfo = await billingService.GetMemberStatsAsync(
+            member.IdMember,
+            [.. member.Subscriptions.Where(s => s.CancelledAt.HasValue).Select(s => s.IdSubscription)],
+            cancellationToken);
         var cultureMx = new CultureInfo("es-MX");
         var datePart = cultureMx.TextInfo.ToTitleCase(localJoinedDate.ToString("dd MMM yyyy", cultureMx));
         var activeSub = activeSubscriptions.FirstOrDefault();

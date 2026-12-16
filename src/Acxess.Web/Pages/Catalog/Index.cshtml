@@ -1,92 +1,61 @@
 ﻿@page
 @model Acxess.Web.Pages.Catalog.IndexModel
 @{
-    ViewData["Title"] = "Configuración General";
+    ViewData["Title"] = "Catálogos";
+    ViewData["BranchSelector"] = true;
 }
-<div class="h-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300"
+<div class="h-full flex flex-col bg-gray-100 dark:bg-[#0b0f19]"
      x-data="{ filter: '' }">
 
-    <header class="bg-white dark:bg-slate-800 p-6 pb-4 shrink-0">
-        <div class="flex justify-between items-end">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">
-                    Configuración <span class="text-blue-600 dark:text-blue-400">General</span>
-                </h1>
-                <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">
-                    Selecciona el módulo que deseas administrar o editar.
-                </p>
-            </div>
-            
-            <div class="relative w-64">
-                <span class="absolute left-3 top-2.5 text-gray-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </span>
-                <input type="text" x-model="filter" placeholder="Buscar módulo..." 
-                       class="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 dark:text-gray-200 placeholder-gray-400 transition-all">
-            </div>
+    <partial name="/Pages/Shared/_PageHeader.cshtml" />
+
+    <div class="px-4 lg:px-8 pt-3 lg:pt-0 shrink-0">
+        <div class="relative w-full lg:w-64">
+            <svg aria-hidden="true" class="w-4 h-4 absolute left-3 top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" x-model="filter" placeholder="Buscar módulo..." aria-label="Buscar módulo" class="ui-field pl-9">
         </div>
-    </header>
+    </div>
 
-    <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div class="flex-1 overflow-y-auto px-4 lg:px-8 py-3 custom-scrollbar">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
-            <a href="/Catalog/SellingPLans" 
+            <a href="/Catalog/SellingPLans"
                x-show="'planes membresias suscripciones'.includes(filter.toLowerCase()) || filter === ''"
-               class="group relative bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-200 transform hover:-translate-y-1 cursor-pointer flex flex-col h-48">
-                
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-100 transition-opacity">
-                    <svg class="w-6 h-6 text-gray-400 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+               class="ui-card flex items-center lg:items-start lg:flex-col gap-3 p-4 hover:border-blue-500 dark:hover:border-blue-500">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
-
-                <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <div class="flex-1 min-w-0">
+                    <h3 class="ui-section-title">Planes de venta</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-0.5">Configura planes, mensualidades, anualidades y precios base.</p>
                 </div>
-                
-                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Planes de Venta</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Configura planes, mensualidades, anualidades y precios base.</p>
-                
-                <div class="mt-auto pt-4 flex items-center gap-2">
-                    <span class="text-[10px] font-mono bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-gray-300 px-2 py-0.5 rounded border border-gray-200 dark:border-slate-600">Alta Prioridad</span>
-                </div>
+                <svg aria-hidden="true" class="w-5 h-5 shrink-0 text-gray-400 lg:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </a>
 
-            <a href="/Catalog/AddOns" 
+            <a href="/Catalog/AddOns"
                x-show="'addons complementos extras locker toalla'.includes(filter.toLowerCase()) || filter === ''"
-               class="group relative bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all duration-200 transform hover:-translate-y-1 cursor-pointer flex flex-col h-48">
-                
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-100 transition-opacity">
-                    <svg class="w-6 h-6 text-gray-400 group-hover:text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+               class="ui-card flex items-center lg:items-start lg:flex-col gap-3 p-4 hover:border-blue-500 dark:hover:border-blue-500">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
                 </div>
-
-                <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                <div class="flex-1 min-w-0">
+                    <h3 class="ui-section-title">Complementos</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-0.5">Gestiona complementos adicionales a las suscripciones como lockers, máquinas, etc.</p>
                 </div>
-                
-                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Complementos</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Gestiona complementos adicionales a las subscripciones como lockers, maquinas, etc.</p>
+                <svg aria-hidden="true" class="w-5 h-5 shrink-0 text-gray-400 lg:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </a>
 
-            <a href="/Catalog/AccessTIers" 
-                x-show="'acceso niveles zonas puertas seguridad torniquetes'.includes(filter.toLowerCase()) || filter === ''"
-                class="group relative bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all duration-200 transform hover:-translate-y-1 cursor-pointer flex flex-col h-48">
-                
-                <div class="absolute top-4 right-4 opacity-10 group-hover:opacity-100 transition-opacity">
-                    <svg class="w-6 h-6 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            <a href="/Catalog/AccessTIers"
+               x-show="'acceso niveles zonas puertas seguridad torniquetes'.includes(filter.toLowerCase()) || filter === ''"
+               class="ui-card flex items-center lg:items-start lg:flex-col gap-3 p-4 hover:border-blue-500 dark:hover:border-blue-500">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 flex items-center justify-center">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884.343 1.638.895 2.195A2.993 2.993 0 0012 8c1.657 0 3 1.343 3 3v1a1 1 0 01-1 1H10a1 1 0 01-1-1v-1c0-1.657 1.343-3 3-3zm-1.5 5h3"></path></svg>
                 </div>
-
-                <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 rounded-xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 group-hover:scale-110 transition-transform">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0c0 .884.343 1.638.895 2.195A2.993 2.993 0 0012 8c1.657 0 3 1.343 3 3v1a1 1 0 01-1 1H10a1 1 0 01-1-1v-1c0-1.657 1.343-3 3-3zm-1.5 5h3"></path>
-                    </svg>
+                <div class="flex-1 min-w-0">
+                    <h3 class="ui-section-title">Niveles de acceso</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-0.5">Controla zonas o áreas disponibles de tus instalaciones.</p>
                 </div>
-                
-                <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">Niveles de Acceso</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Controla zonas o áreas disponibles de tus instalaciones</p>
-                
-                <div class="mt-auto pt-4 flex items-center gap-2">
-                    <span class="text-[10px] font-mono bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-gray-300 px-2 py-0.5 rounded border border-gray-200 dark:border-slate-600">Seguridad</span>
-                </div>
+                <svg aria-hidden="true" class="w-5 h-5 shrink-0 text-gray-400 lg:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
             </a>
 
             @* <a href="/Catalog/Promotions"  *@
@@ -132,13 +101,7 @@
             @*     <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-1 group-hover:text-slate-600 dark:group-hover:text-gray-300">Ajustes Generales</h3> *@
             @*     <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Impuestos, datos de la sucursal y tickets de impresión.</p> *@
             @* </a> *@
-
         </div>
-
-    </div>
-
-    <div class="bg-gray-50 dark:bg-slate-900/50 p-4 text-center border-t border-gray-200 dark:border-slate-800 text-xs text-gray-400 dark:text-gray-500">
-        <p>Tip: Usa el buscador superior para filtrar opciones rápidamente.</p>
     </div>
 
 </div>

@@ -1,0 +1,52 @@
+@using System.Globalization
+@using Acxess.Membership.Application.Features.Members.DTOs
+@model IReadOnlyList<HistoryRowDto>
+@{
+    var culture = new CultureInfo("es-MX");
+    string Day(DateTime date) => date.ToString("d MMM yyyy", culture);
+}
+
+<ul>
+    @foreach (var row in Model)
+    {
+        if (row.Gap is not null)
+        {
+            <li class="px-4 py-2 border-t border-slate-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-700/30 text-xs text-gray-600 dark:text-gray-400">
+                @row.Title · @row.Gap
+            </li>
+            continue;
+        }
+
+        <li class="px-4 py-3 border-t border-slate-100 dark:border-slate-700">
+            <div class="flex justify-between items-start gap-3 text-sm font-semibold text-gray-800 dark:text-white">
+                <span class="min-w-0 break-words">@row.Title</span>
+                @if (row.Amount is { } amount)
+                {
+                    <span class="shrink-0 @(row.IsCancelled ? "line-through text-gray-500 dark:text-gray-400" : "")">@amount.ToString("C", culture)</span>
+                }
+            </div>
+            <div class="text-xs text-gray-600 dark:text-gray-400">
+                @if (row is { From: { } from, To: { } to })
+                {
+                    <p>@Day(from) – @Day(to)</p>
+                }
+                @if (row.PaidOn is { } paidOn)
+                {
+                    <p class="break-words">@(string.IsNullOrWhiteSpace(row.PaidBy) ? "Pagó" : $"Pagó {row.PaidBy}") el @Day(paidOn)</p>
+                }
+                else
+                {
+                    <p>Sin pago registrado</p>
+                }
+                @foreach (var extra in row.Extras)
+                {
+                    <p class="break-words">+ @extra</p>
+                }
+                @if (row.IsCancelled)
+                {
+                    <p class="font-semibold break-words text-red-700 dark:text-red-400">Cancelada@(string.IsNullOrWhiteSpace(row.CancellationReason) ? "" : $": {row.CancellationReason}")</p>
+                }
+            </div>
+        </li>
+    }
+</ul>

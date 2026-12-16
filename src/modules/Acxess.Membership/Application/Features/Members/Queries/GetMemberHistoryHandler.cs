@@ -5,7 +5,6 @@ using Acxess.Shared.IntegrationServices;
 using Acxess.Shared.ResultManager;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 
 namespace Acxess.Membership.Application.Features.Members.Queries;
 
@@ -20,97 +19,93 @@ public class GetMemberHistoryHandler(
     IBillingIntegrationService billingService,
     ITimeService timeService): IRequestHandler<GetMemberHistoryQuery, Result<MemberHistoryDto>>
 {
+    private const int RowsInMemberFile = 5;
+    private const int DaysWithoutMembershipToShow = 7; // fewer is a late payment, not an absence
+
     public async Task<Result<MemberHistoryDto>> Handle(GetMemberHistoryQuery request, CancellationToken cancellationToken)
     {
-
-        var utcToday = timeService.GetUtcNow();
-        var takeCount = request.ShowAll ? int.MaxValue : 5;
-        
-        var transactions = await billingService.GetMemberTransactionsAsync(request.IdMember, cancellationToken);
-
-        var subscriptionDates = await context.Subscriptions
+        var subscriptions = await context.Subscriptions
             .AsNoTracking()
             .Where(s => s.SubscriptionMembers.Any(sm => sm.IdMember == request.IdMember))
-            .Select(s => new { s.EndDate, s.StartDate, s.CancelledAt, s.CreatedAt,s.CancellationReason })
-            .OrderByDescending(s => s.CreatedAt)
-            .Take(takeCount)
+            .OrderBy(s => s.StartDate)
+            .Select(s => new { s.IdSubscription, s.SellingPlanName, s.StartDate, s.EndDate, s.CancelledAt, s.CancellationReason })
             .ToListAsync(cancellationToken);
 
+        var subscriptionIds = subscriptions.Select(s => s.IdSubscription).ToList();
+        var payments = await billingService.GetMemberPaymentsAsync(request.IdMember, subscriptionIds, cancellationToken);
+
         var timeZoneId = await timeService.GetTenantTimeZoneIdAsync(request.IdTenant, cancellationToken);
+        DateTime Local(DateTime utc) => timeService.ConvertDateFromZoneId(utc, timeZoneId);
 
-        var timeline = transactions.Select(tx => new TimelineItemDto
+        // Time without a membership, kept on the membership that ended it.
+        var gaps = new Dictionary<int, string>();
+        DateTime? coveredUntil = null;
+        foreach (var subscription in subscriptions.Where(s => s.CancelledAt is null))
         {
-            Title = "Pago Recibido", 
-            Date = timeService.ConvertDateFromZoneId(tx.Date, timeZoneId),
-            Amount = tx.TotalAmount,
-            Type = "Payment",
-            Icon = "check-circle",
-            ColorClass = "green",
-            Details = [.. tx.ItemNames.Select(d => $"{d.Description} - {d.Total.ToString("C", new CultureInfo("es-MX"))}")]
-        })
-        .ToList();
-
-        foreach (var sub in subscriptionDates)
-        {
-            var createdAtLocal = timeService.ConvertDateFromZoneId(sub.CreatedAt,timeZoneId);
-            var endDateAtLocal = timeService.ConvertDateFromZoneId(sub.EndDate, timeZoneId);
-   
-            timeline.Add(new TimelineItemDto
-            {
-                Title = "Membresía Activada", 
-                Date = createdAtLocal,
-                Amount = null,
-                Type = "SubscriptionStart", 
-                ColorClass = "blue",
-                Details = [] 
-            });
-
-
-            if (sub.CancelledAt.HasValue)
-            {
-                var canceledAtLocal =  timeService.ConvertDateFromZoneId(sub.CancelledAt.Value, timeZoneId);
-
-                timeline.Add(new TimelineItemDto
-                {
-                    Title = "Membresía Cancelada",
-                    Date = canceledAtLocal,
-                    Amount = null,
-                    Type = "Expiration", 
-                    ColorClass = "red",
-                    Details = [sub.CancellationReason ?? "Sin motivo especificado"]
-                });
-            }
-            else if (sub.EndDate < utcToday)
-            {
-
-                bool hasSeamlessRenewal = subscriptionDates.Any(otherSub =>
-                    otherSub.StartDate <= sub.EndDate 
-                    && otherSub.EndDate > sub.EndDate
-                );
-
-                if (!hasSeamlessRenewal)
-                {
-                    timeline.Add(new TimelineItemDto
-                    {
-                        Title = "Membresía Vencida",
-                        Date = endDateAtLocal,
-                        Amount = null,
-                        Type = "Expiration",
-                        ColorClass = "red",
-                        Details = []
-                    });
-                }
-            }
+            var (from, to) = (Local(subscription.StartDate).Date, Local(subscription.EndDate).Date);
+            if (coveredUntil is { } end && (from - end).Days > DaysWithoutMembershipToShow)
+                gaps[subscription.IdSubscription] = Length(end, from);
+            if (coveredUntil is null || to > coveredUntil) coveredUntil = to;
         }
-        
-        var finalItems = timeline
-            .OrderByDescending(x => x.Date)
-            .Take(takeCount)
+
+        var memberships = subscriptions.Select(subscription =>
+        {
+            var paid = payments
+                .Where(p => p.Lines.Any(l => l.IdSubscription == subscription.IdSubscription))
+                .ToList();
+            var payer = paid.FirstOrDefault(p => p.IdMember != request.IdMember)?.PayerName;
+
+            return (Sort: subscription.StartDate, Gap: gaps.GetValueOrDefault(subscription.IdSubscription), Row: new HistoryRowDto
+            {
+                Title = string.IsNullOrWhiteSpace(subscription.SellingPlanName) ? "Membresía" : subscription.SellingPlanName,
+                Amount = paid.Count == 0 ? null : paid.Sum(p => p.Total),
+                From = Local(subscription.StartDate),
+                To = Local(subscription.EndDate),
+                PaidOn = paid.Count == 0 ? null : Local(paid[0].Date),
+                PaidBy = payer,
+                Extras = [.. paid.SelectMany(p => p.Lines).Where(l => l.IdSubscription is null).Select(l => l.Description)],
+                IsCancelled = subscription.CancelledAt.HasValue,
+                CancellationReason = subscription.CancellationReason
+            });
+        });
+
+        var loosePayments = payments
+            .Where(p => !p.Lines.Any(l => l.IdSubscription is { } id && subscriptionIds.Contains(id)))
+            .Select(p => (Sort: p.Date, Gap: (string?)null, Row: new HistoryRowDto
+            {
+                Title = "Pago",
+                Amount = p.Total,
+                PaidOn = Local(p.Date),
+                Extras = [.. p.Lines.Select(l => l.Description)]
+            }));
+
+        var entries = memberships.Concat(loosePayments)
+            .OrderByDescending(e => e.Sort)
+            .Take(request.ShowAll ? int.MaxValue : RowsInMemberFile)
             .ToList();
-        
-        return new MemberHistoryDto { 
-            MemberId = request.IdMember, 
-            Items = finalItems 
+
+        var rows = new List<HistoryRowDto>();
+        for (var i = 0; i < entries.Count; i++)
+        {
+            rows.Add(entries[i].Row);
+            // A gap goes between two rows: the older one has to be on screen.
+            if (entries[i].Gap is { } gap && i < entries.Count - 1)
+                rows.Add(new HistoryRowDto { Title = "Sin membresía", Gap = gap });
+        }
+
+        return new MemberHistoryDto { MemberId = request.IdMember, Rows = rows };
+    }
+
+    private static string Length(DateTime from, DateTime to)
+    {
+        var months = 0;
+        while (from.AddMonths(months + 1) <= to) months++;
+
+        return months switch
+        {
+            0 => $"{(to - from).Days} días",
+            1 => "1 mes",
+            _ => $"{months} meses"
         };
     }
 }

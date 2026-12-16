@@ -14,7 +14,6 @@ public class AddOnInput
 
     [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser mayor a 0")]
     public decimal  Price { get; set; }
-    public bool ShowInCheckout {get; set;}
 
     public bool IsActive {get; set;} = true;
     public bool IsVisit {get; set;} = true;

@@ -15,4 +15,12 @@ public static class MemberError
     public static readonly Error PossibleDuplicate = Error.Conflict(
         "Membership.Member.PossibleDuplicate",
         "Ya existe un socio con ese nombre y apellido.");
+
+    public static readonly Error BranchNotAllowed = Error.Conflict(
+        "Membership.Member.BranchNotAllowed",
+        "Elige otra de tus sucursales.");
+
+    public static readonly Error InGroupMembership = Error.Conflict(
+        "Membership.Member.InGroupMembership",
+        "Este socio tiene o tuvo una membresía en grupo y no se puede cambiar de sucursal.");
 }

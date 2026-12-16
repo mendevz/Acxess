@@ -98,6 +98,104 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         html.Should().NotContain("aria-label=\"Sucursal\"");
     }
 
+    [Fact]
+    public async Task The_File_Of_A_Member_Without_Memberships_Opens()
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var ana = (await context.Members.IgnoreQueryFilters().SingleAsync(m => m.FirstName == "Ana")).IdMember;
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={ana}");
+
+        file.Should().Contain("Nuevo / Sin plan").And.Contain("Sin membresía").And.NotContain("Membresía vencida");
+    }
+
+    // Spec 003, R13 and AC10.
+    [Fact]
+    public async Task The_File_Names_The_Branch_Of_The_Member_Only_With_Two_Or_More()
+    {
+        var two = await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "2");
+
+        var one = await SignedIn.Browser(factory, """[{"id":2,"name":"Sur"}]""")
+            .GetStringAsync($"{Page}?handler=MemberDetail&id={_beto}&branch=2");
+
+        two.Should().Contain("Sucursal: <span class=\"font-semibold\">Sur</span>");
+        WebUtility.HtmlDecode(one).Should().Contain("Beto").And.NotContain("Sucursal:");
+    }
+
+    // Spec 003, R16: a moved member keeps the names of what was bought in the other branch.
+    [Fact]
+    public async Task The_File_Keeps_The_Names_Of_A_Plan_And_An_AddOn_Of_Another_Branch()
+    {
+        using var scope = factory.Services.CreateScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+        var plan = SellingPlan.Create(1, "Plan Norte", 1, 1, DurationSubscriptionUnit.Months, 450m, 1, DateTime.UtcNow);
+        var locker = AddOn.Create(1, "LOCKER", "Casillero Norte", 50m, true);
+        var foreign = AddOn.Create(3, "OTHER", "De otro dueño", 50m, true);
+        catalog.SellingPlans.Add(plan);
+        catalog.AddOns.AddRange(locker, foreign);
+        await catalog.SaveChangesAsync();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var moved = Member.Create(2, "Mario", "Movido", 1, DateTime.UtcNow);
+        moved.Subscribe(plan.IdSellingPlan, "Plan Norte", 450m, 1, 1, DurationSubscriptionUnit.Months, [],
+            [new(locker.IdAddOn, "LOCKER", "Casillero Norte", 50m), new(foreign.IdAddOn, "OTHER", "De otro dueño", 50m)], DateTime.UtcNow);
+        context.Members.Add(moved);
+        await context.SaveChangesAsync();
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={moved.IdMember}", branch: "2");
+
+        file.Should().Contain("Plan Norte").And.Contain("Casillero Norte").And.NotContain("De otro dueño");
+    }
+
+    // Spec 003, R14, R16, AC11 and AC13: the whole move, as the screens do it.
+    [Fact]
+    public async Task Moves_A_Member_From_The_File_Without_Changing_The_Current_Branch()
+    {
+        using (var scope = factory.Services.CreateScope())
+        {
+            var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+            catalog.SellingPlans.Add(SellingPlan.Create(1, "Plan Norte", 1, 1, DurationSubscriptionUnit.Months, 450m, 1, DateTime.UtcNow));
+            await catalog.SaveChangesAsync();
+        }
+        var browser = SignedIn.Browser(factory);
+        var token = (await browser.GetStringAsync(Page)).Split("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"")[1].Split('"')[0];
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "2");
+        var choose = await GetAsync($"{Page}?handler=MoveBranchModal&id={_beto}", branch: "2");
+        var confirm = await GetAsync($"{Page}?handler=MoveBranchModal&id={_beto}&target=1", branch: "2");
+
+        file.Should().Contain("Cambiar sucursal");
+        choose.Should().Contain("target=1").And.NotContain("target=2").And.NotContain("handler=MoveBranch\"");
+        confirm.Should().Contain("pasará de <strong>Sur</strong> a <strong>Norte</strong> con 1 membresía y 0 pagos.");
+
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{Page}?handler=MoveBranch")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["memberId"] = _beto.ToString(), ["target"] = "1", ["__RequestVerificationToken"] = token
+            })
+        };
+        request.Headers.Add("X-Branch", "2");
+        var moved = await browser.SendAsync(request);
+
+        moved.Headers.GetValues("HX-Redirect").Single().Should().Contain($"MemberId={_beto}").And.Contain("branch=1");
+        moved.Headers.TryGetValues("Set-Cookie", out var cookies);
+        (cookies ?? []).Should().NotContain(c => c.StartsWith("Acxess.Branch"), "the current branch does not change");
+        (await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "1"))
+            .Should().Contain("Plan Sur").And.Contain("Sucursal: <span class=\"font-semibold\">Norte</span>");
+        (await GetAsync($"/Membership/AddRenewMember?mode=renew&MemberId={_beto}"))
+            .Should().Contain("Plan Norte").And.NotContain("Plan Sur");
+    }
+
+    [Fact]
+    public async Task With_One_Branch_The_File_Does_Not_Offer_To_Move()
+    {
+        var file = await SignedIn.Browser(factory, """[{"id":2,"name":"Sur"}]""")
+            .GetStringAsync($"{Page}?handler=MemberDetail&id={_beto}&branch=2");
+
+        file.Should().Contain("Beto").And.NotContain("Cambiar sucursal");
+    }
+
     private async Task<string> GetAsync(string url, string? branch = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);

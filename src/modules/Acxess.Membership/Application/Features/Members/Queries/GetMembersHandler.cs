@@ -1,4 +1,4 @@
-using Acxess.Membership.Application.Features.Members.DTOs;
+﻿using Acxess.Membership.Application.Features.Members.DTOs;
 using Acxess.Membership.Infrastructure.Extensions;
 using Acxess.Membership.Infrastructure.Persistence;
 using Acxess.Shared.Abstractions;
@@ -38,38 +38,26 @@ public class GetMembersHandler(
         if (!string.IsNullOrWhiteSpace(searchTerm))
             baseGetMembersQuery = baseGetMembersQuery.WhereMatches(searchTerm);
         
-        var statsMembers = await  baseGetMembersQuery
-            .GroupBy(_ => 1)
-            .Select(m => new
-            {
-                TotalMembers = m.Count(),
-                DeletedMembers = m.Count(member => member.IsDeleted),
-                ActiveMembers = m.Count(member => 
-                    !member.IsDeleted 
-                    && member.SubscriptionMemberships.Any(sm =>
-                        sm.Subscription.EndDate >= utcNow
-                        && !sm.Subscription.CancelledAt.HasValue
-                    )
-                )
-            }).SingleOrDefaultAsync(cancellationToken) ?? new { TotalMembers = 0, DeletedMembers = 0, ActiveMembers = 0 };
+        // shortcut: with "Todas" every branch uses the current branch's time zone, upgrade when a branch is in another zone.
+        var startOfToday = await timeService.GetStartOfTodayUtcAsync(request.IdTenant, cancellationToken);
 
-        var expiredMembers = (statsMembers.TotalMembers - statsMembers.DeletedMembers) - statsMembers.ActiveMembers;
+        var total = await baseGetMembersQuery.CountAsync(cancellationToken);
+        var deleted = await baseGetMembersQuery.CountAsync(m => m.IsDeleted, cancellationToken);
+        var live = baseGetMembersQuery.Where(m => !m.IsDeleted);
+        var active = live.WhereHasSubscriptionActive(utcNow);
+        var expiring = live.WhereSubscriptionsExpiringSoon(utcNow, startOfToday);
+        var expired = live.WhereExpired(utcNow, startOfToday);
+        var inactive = live.WhereInactive(startOfToday);
 
         var query = request.StatusFilter?.ToLower() switch
         {
-            "active" => baseGetMembersQuery
-                .Where(m => !m.IsDeleted)
-                .WhereHasSubscriptionActive(utcNow),
-
-            "expired" => baseGetMembersQuery
-                .Where(m => !m.IsDeleted)
-                .WhereHasNotSubscriptionActive(utcNow),
-
+            "active" => active,
+            "expiring" => expiring,
+            "expired" => expired,
+            "inactive" => inactive,
             "deleted" => baseGetMembersQuery.Where(m => m.IsDeleted),
-
-            _ => baseGetMembersQuery.Where(m => !m.IsDeleted)
+            _ => live
         };
-        
 
         var skip = (request.PageNumber - 1) * pageSize;
 
@@ -109,15 +97,17 @@ public class GetMembersHandler(
         
         logger.LogInformation(
             "Query completed. Returns {Count}  out of a total {Total}", 
-            memberItems.Count, statsMembers.TotalMembers);
+            memberItems.Count, total);
 
         return new MembersResponse(
-            statsMembers.TotalMembers, 
+            total, 
             memberItems.Count, 
             memberItems,
-            statsMembers.ActiveMembers,
-            expiredMembers,
-            statsMembers.DeletedMembers
+            await active.CountAsync(cancellationToken),
+            await expired.CountAsync(cancellationToken),
+            deleted,
+            await expiring.CountAsync(cancellationToken),
+            await inactive.CountAsync(cancellationToken)
         );
     }
     

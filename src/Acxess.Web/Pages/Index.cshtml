@@ -2,315 +2,185 @@
 @using System.Globalization
 @model IndexModel
 @{
-    ViewData["Title"] = "Información General";
-    const string greeting = "Bienvenido";
+    ViewData["Title"] = "Inicio";
+    var today = DateTime.Now.ToString("dddd d 'de' MMMM", new CultureInfo("es-MX"));
+    var mexico = new CultureInfo("es-MX");
+    string Money(decimal amount) => amount.ToString(amount % 1 == 0 ? "C0" : "C", mexico);
+    ViewData["Overline"] = char.ToUpper(today[0]) + today[1..];
+    ViewData["BranchSelector"] = true;
+    var paymentCount = Model.Payments.Payments.Count == 1 ? "1 pago" : $"{Model.Payments.Payments.Count} pagos";
 }
 
 <div class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300 overflow-y-auto custom-scrollbar">
 
-    <header class="px-4 lg:px-8 pt-6 lg:pt-8 pb-4 shrink-0">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 sm:gap-0">
-            <div>
-                <p class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">@DateTime.Now.ToString("dddd, dd MMMM yyyy", new CultureInfo("es-MX"))</p>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-800 dark:text-white">
-                    @greeting, <span class="text-blue-600 dark:text-blue-400">@(CurrentTenant.Name ?? "Invitado")</span>
-                </h1>
+    <partial name="/Pages/Shared/_PageHeader.cshtml" />
+
+    <div class="px-4 lg:px-8 pt-2 lg:pt-0 lg:-mt-2 shrink-0">
+        <div class="flex gap-2 lg:gap-3">
+            <div class="relative min-w-0 flex-1">
+                <svg aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                @* 16px on the phone: with less, iOS zooms the page when the field gets the focus. *@
+                <input type="search" name="SearchMember" aria-label="Buscar socio" placeholder="Buscar socio" autocomplete="off"
+                       hx-get="/Membership/AddRenewMember?handler=Member&fromHome=true"
+                       hx-trigger="input changed delay:500ms, search"
+                       hx-target="#home-results"
+                       hx-swap="innerHTML"
+                       class="w-full min-h-11 pl-9 pr-3 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-base lg:text-sm placeholder:text-sm text-gray-900 dark:text-white">
             </div>
-            @if (CurrentTenant.Branches.Count > 1)
-            {
-                <form method="post" asp-page="/Shared/ChangeTenant" aria-label="Cambiar sucursal" class="flex flex-wrap gap-2">
-                    <input type="hidden" name="returnUrl" value="/" />
-                    @foreach (var branch in CurrentTenant.Branches)
-                    {
-                        var isCurrent = branch.Id == CurrentTenant.Id;
-                        <button type="submit" name="newTenantId" value="@branch.Id"
-                                aria-pressed="@(isCurrent ? "true" : "false")"
-                                class="min-h-11 max-w-full px-4 py-2 rounded-xl border text-sm font-bold text-left transition-colors cursor-pointer @(isCurrent ? "bg-blue-600 border-blue-600 text-white" : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-slate-700 dark:text-gray-200 hover:border-blue-500")">
-                            @branch.Name
-                        </button>
-                    }
-                </form>
-            }
+            <a href="/Membership/AddRenewMember" class="min-h-11 shrink-0 whitespace-nowrap flex items-center justify-center gap-1.5 px-3.5 lg:px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.5" d="M12 5v14M5 12h14"></path></svg>
+                Nuevo socio
+            </a>
         </div>
-    </header>
+        <div id="home-results" aria-live="polite"></div>
+    </div>
 
-    <section class="px-4 lg:px-8 py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 shrink-0">
-        
-      @*   <div class="bg-white dark:bg-slate-800 p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-28 lg:h-32 relative overflow-hidden group">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-indigo-50 dark:bg-indigo-900/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
-            <div>
-                <p class="text-[10px] lg:text-xs font-bold text-gray-400 uppercase tracking-wider">Total SOCIOS</p>
-                <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.TotalMembers </h3>
-            </div>
-            <div class="flex items-center text-[10px] lg:text-xs font-medium text-gray-400">
-                <span class="text-indigo-500 font-bold mr-1">@Model.Stats.ActiveMembers</span>Al corriente
-            </div>
-        </div> *@
-
-        <a href="/Membership/DigitalExpedient?StatusFilter=all" class="bg-white dark:bg-slate-800 p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-28 lg:h-32 relative overflow-hidden group block cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500 transition-colors">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-indigo-50 dark:bg-indigo-900/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
-
-            <div class="absolute top-4 right-4 bg-white dark:bg-slate-700 rounded-full p-1.5 text-indigo-500 dark:text-indigo-400 shadow-sm border border-gray-100 dark:border-slate-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/50 z-10 flex items-center justify-center">
-                <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                </svg>
-            </div>
-
-            <div class="relative z-10">
-                <p class="text-[10px] lg:text-xs font-bold text-gray-400 uppercase tracking-wider">Total SOCIOS</p>
-                <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.TotalMembers</h3>
-            </div>
-            <div class="flex items-center text-[10px] lg:text-xs font-medium text-gray-400 relative z-10">
-                <span class="text-indigo-500 font-bold mr-1">@Model.Stats.ActiveMembers</span>Al corriente
-            </div>
-        </a>
-
-@*         <div class="bg-white dark:bg-slate-800 p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-28 lg:h-32 relative overflow-hidden group">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-purple-50 dark:bg-purple-900/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
-            <div>
-                <p class="text-[10px] lg:text-xs font-bold text-gray-400 uppercase tracking-wider">Vencidos</p>
-                <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ExpiredMembers</h3>
-            </div>
-            <div class="flex items-center text-[10px] lg:text-xs font-medium text-purple-500">
-                No han renovado
-            </div>
-        </div> *@
-        <a href="/Membership/DigitalExpedient?StatusFilter=expired" class="bg-white dark:bg-slate-800 p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-28 lg:h-32 relative overflow-hidden group block cursor-pointer hover:border-purple-300 dark:hover:border-purple-500 transition-colors">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-purple-50 dark:bg-purple-900/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
-
-            <div class="absolute top-4 right-4 bg-white dark:bg-slate-700 rounded-full p-1.5 text-purple-500 dark:text-purple-400 shadow-sm border border-gray-100 dark:border-slate-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-purple-50 dark:group-hover:bg-purple-900/50 z-10 flex items-center justify-center">
-                <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                </svg>
-            </div>
-
-            <div class="relative z-10">
-                <p class="text-[10px] lg:text-xs font-bold text-gray-400 uppercase tracking-wider">Vencidos</p>
-                <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ExpiredMembers</h3>
-            </div>
-            <div class="flex items-center text-[10px] lg:text-xs font-medium text-purple-500 relative z-10">
-                No han renovado
-            </div>
-        </a>
-        <div class="bg-white dark:bg-slate-800 p-5 lg:p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-28 lg:h-32 relative overflow-hidden group cursor-pointer hover:border-orange-300 transition-colors">
-            <div class="absolute right-0 top-0 w-24 h-24 bg-orange-50 dark:bg-orange-900/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
-            <div>
-                <p class="text-[10px] lg:text-xs font-bold text-orange-500 uppercase tracking-wider flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span> Por Vencer
-                </p>
-                <h3 class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ExpiringSoon</h3>
-            </div>
-            <div class="flex items-center text-[10px] lg:text-xs font-medium text-gray-400">
-                Próximos 2 días
-            </div>
+    <section class="px-4 lg:px-8 pt-4 grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-3 shrink-0">
+        <div class="grid grid-cols-3 divide-x divide-gray-200 dark:divide-slate-700 bg-white dark:bg-slate-800 rounded-[14px] border border-gray-200 dark:border-slate-700 lg:contents">
+            <a href="/Membership/DigitalExpedient?StatusFilter=active" class="p-3 lg:px-[18px] lg:py-4 lg:bg-white lg:dark:bg-slate-800 lg:rounded-[14px] lg:border lg:border-gray-200 lg:dark:border-slate-700 lg:hover:border-blue-500 transition-colors">
+                <p class="text-xs font-semibold text-green-700 dark:text-green-400">Al corriente</p>
+                <p class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ActiveMembers</p>
+                <p class="text-[11px] lg:text-xs text-gray-500 dark:text-gray-400">con membresía</p>
+            </a>
+            <a href="/Membership/DigitalExpedient?StatusFilter=expiring" class="p-3 lg:px-[18px] lg:py-4 lg:bg-white lg:dark:bg-slate-800 lg:rounded-[14px] lg:border lg:border-gray-200 lg:dark:border-slate-700 lg:hover:border-blue-500 transition-colors">
+                <p class="text-xs font-semibold text-amber-700 dark:text-amber-400">Por vencer</p>
+                <p class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ExpiringSoon</p>
+                <p class="text-[11px] lg:text-xs text-gray-500 dark:text-gray-400">próx. 7 días</p>
+            </a>
+            <a href="/Membership/DigitalExpedient?StatusFilter=expired" class="p-3 lg:px-[18px] lg:py-4 lg:bg-white lg:dark:bg-slate-800 lg:rounded-[14px] lg:border lg:border-gray-200 lg:dark:border-slate-700 lg:hover:border-blue-500 transition-colors">
+                <p class="text-xs font-semibold text-red-700 dark:text-red-400">Vencidos</p>
+                <p class="text-2xl lg:text-3xl font-bold text-slate-800 dark:text-white mt-1">@Model.Stats.ExpiredMembers</p>
+                <p class="text-[11px] lg:text-xs text-gray-500 dark:text-gray-400">últimos 30 días</p>
+            </a>
+        </div>
+        <div class="px-3.5 py-3 lg:px-[18px] lg:py-4 bg-white dark:bg-slate-800 rounded-[14px] border border-gray-200 dark:border-slate-700">
+            <p class="text-xs text-gray-600 dark:text-gray-400">Cobrado hoy<span class="lg:hidden"> en esta sucursal</span></p>
+            <p class="text-lg lg:text-3xl font-bold text-slate-800 dark:text-white mt-0.5 lg:mt-1">@Money(Model.Payments.Total) <span class="lg:hidden text-[13px] font-medium text-gray-600 dark:text-gray-400">· @paymentCount</span></p>
+            <p class="hidden lg:block text-xs text-gray-500 dark:text-gray-400">@paymentCount en esta sucursal</p>
         </div>
     </section>
 
-    <main class="px-4 lg:px-8 pb-8 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+    <main class="px-4 lg:px-8 pt-4 lg:pt-5 pb-8 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 content-start items-start">
 
-        <div class="lg:col-span-2 flex flex-col gap-6">
-            
-            <div>
-                <h2 class="text-xs sm:text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Accesos Directos</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    
-                    <a href="/Membership/AddRenewMember" class="group bg-blue-600 hover:bg-blue-500 dark:bg-blue-700 rounded-xl p-4 lg:p-5 shadow-lg text-white flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-white/20 rounded-lg shrink-0" >
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-                        </div>
-                        <div>
-                            <span class="block font-bold text-base lg:text-lg">Nuevo Socio</span>
-                            <span class="text-blue-100 text-[10px] lg:text-xs hidden sm:block">Registrar expediente</span>
-                        </div>
-                    </a>
+        @* Phone: the title is outside the card. Computer: the card holds the title too. *@
+        <section aria-labelledby="to-renew-title" class="lg:col-span-2 lg:bg-white lg:dark:bg-slate-800 lg:border lg:border-gray-200 lg:dark:border-slate-700 lg:rounded-[14px] lg:overflow-hidden">
+            <h2 id="to-renew-title" class="text-[17px] font-bold text-gray-800 dark:text-white mb-2.5 lg:mb-0 lg:px-4 lg:pt-4 lg:pb-1">Por renovar</h2>
 
-                    <a href="/Membership/AddRenewMember?mode=renew" class="group bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 lg:p-5 shadow-sm flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-gray-600 dark:text-white shrink-0">
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <div>
-                            <span class="block font-bold text-gray-800 dark:text-white text-base lg:text-lg">Renovar </span>
-                            <span class="text-gray-400 text-[10px] lg:text-xs hidden sm:block">Actualizar subscripción</span>
-                        </div>
-                    </a>
+            <div class="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-[14px] overflow-hidden divide-y divide-gray-200 dark:divide-slate-700 lg:bg-transparent lg:border-0 lg:rounded-none">
+                @foreach (var group in new[]
+                {
+                    (Sign: 0, Title: "Vencen hoy", Empty: "Nadie vence hoy.", Color: "lg:text-red-700 lg:dark:text-red-400"),
+                    (Sign: -1, Title: "Vencieron esta semana", Empty: "Nadie venció en los últimos 7 días.", Color: "lg:text-red-700 lg:dark:text-red-400"),
+                    (Sign: 1, Title: "Vencen en los próximos 7 días", Empty: "Nadie vence en los próximos 7 días.", Color: "lg:text-amber-700 lg:dark:text-amber-400")
+                })
+                {
+                    var items = Model.Stats.ToRenew.Where(i => Math.Sign(i.DaysLeft) == group.Sign).ToList();
 
-                    <a href="/Membership/AddRenewMember?mode=visit" class=" group bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 lg:p-5 shadow-sm flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-gray-600 dark:text-white shrink-0">
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                    <div>
+                        <div class="flex justify-between items-baseline px-3.5 lg:px-4 pt-2.5 lg:pt-3.5 pb-1.5 bg-slate-50 dark:bg-slate-900/50 lg:bg-transparent lg:dark:bg-transparent border-b border-gray-200 dark:border-slate-700 lg:border-0">
+                            <h3 class="text-xs lg:text-[13px] font-semibold text-slate-700 dark:text-gray-300 @group.Color">@group.Title<span class="hidden lg:inline"> · @items.Count</span></h3>
+                            <span class="lg:hidden text-xs text-gray-600 dark:text-gray-400">@items.Count</span>
                         </div>
-                        <div>
-                            <span class="block font-bold text-gray-800 dark:text-white text-base lg:text-lg">Visita</span>
-                            <span class="text-gray-400 text-[10px] lg:text-xs hidden sm:block">Cobro de pase por día</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
 
-            <div class="flex-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-4 lg:p-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold text-gray-800 dark:text-white text-sm lg:text-base">Próximos a Vencer / Vencidos</h3>
-                </div>
-
-                <div id="tabla-vencidos-dashboard">
-                 
-                 
-            
-                    <div class="overflow-x-auto custom-scrollbar pb-2">
-                        <table class="w-full text-sm text-left">
-                            <thead class="text-[10px] lg:text-xs text-gray-400 uppercase bg-gray-50 dark:bg-slate-900/50">
-                                <tr>
-                                    <th class="px-3 lg:px-4 py-2 rounded-l-lg whitespace-nowrap">Socio</th>
-                                    <th class="px-3 lg:px-4 py-2 whitespace-nowrap">Vence</th>
-                                    <th class="px-3 lg:px-4 py-2 whitespace-nowrap">Plan</th>
-                                    <th class="px-3 lg:px-4 py-2 rounded-r-lg text-right whitespace-nowrap">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-slate-700">
-                            @foreach (var item in Model.Stats.TopExpiringMembers)
-                            {
-                                string dayLabel;
-                                string colorClass;
-    
-                                switch (item.DaysLeft)
+                        @if (items.Count == 0)
+                        {
+                            <p class="px-3.5 lg:px-4 py-3 text-sm text-gray-500 dark:text-gray-400">@group.Empty</p>
+                        }
+                        else
+                        {
+                            <table class="w-full text-sm text-left">
+                                <thead class="hidden lg:table-header-group text-xs text-slate-600 dark:text-gray-400 bg-slate-50 dark:bg-slate-900/50">
+                                    <tr class="border-b border-gray-200 dark:border-slate-700">
+                                        <th scope="col" class="px-4 py-2 font-semibold">Socio</th>
+                                        <th scope="col" class="px-4 py-2 font-semibold w-[22%]">Plan</th>
+                                        <th scope="col" class="px-4 py-2 font-semibold w-[18%]">@(group.Sign < 0 ? "Venció" : "Vence")</th>
+                                        <th scope="col" class="px-4 py-2 font-semibold w-[16%] text-right">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                                @foreach (var item in items)
                                 {
-                                    case < 0:
+                                    var when = item.DaysLeft switch
                                     {
-                                        var absDays = Math.Abs(item.DaysLeft);
-                                        dayLabel = absDays == 1 ? "Venció ayer" : $"Venció hace {absDays} días";
-                                        colorClass = "text-red-700 dark:text-red-400"; 
-                                        break;
-                                    }
-                                    case 0:
-                                        dayLabel = "Hoy";
-                                        colorClass = "text-red-500 font-black";
-                                        break;
-                                    case 1:
-                                        dayLabel = "Mañana";
-                                        colorClass = "text-orange-500";
-                                        break;
-                                    default:
-                                        dayLabel = $"En {item.DaysLeft} días";
-                                        colorClass = "text-orange-400";
-                                        break;
-                                }
-    
-                                // Inyectamos Alpine en la fila para controlar el Lightbox de este socio
-                                <tr x-data="{ showLightbox: false }" class="hover:bg-gray-50 dark:hover:bg-slate-700/30 transition text-xs lg:text-sm">
-                                
-                                    <td class="px-3 lg:px-4 py-3 font-medium text-gray-800 dark:text-white whitespace-nowrap">
-                                        <div class="flex items-center gap-3">
-                                            <div @@click="@(string.IsNullOrEmpty(item.PhotoUrl) ? "" : "showLightbox = true")" 
-                                                 class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 font-bold text-[10px] border border-slate-300 dark:border-slate-600 shrink-0 @(!string.IsNullOrEmpty(item.PhotoUrl) ? "cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all" : "")">
-                                                @if (!string.IsNullOrEmpty(item.PhotoUrl))
+                                        0 => "Hoy",
+                                        1 => "Mañana",
+                                        -1 => "Hace 1 día",
+                                        < 0 => $"Hace {-item.DaysLeft} días",
+                                        _ => $"En {item.DaysLeft} días"
+                                    };
+                                    var whenColor = item.DaysLeft <= 0 ? "text-red-700 dark:text-red-400" : "text-amber-700 dark:text-amber-400";
+
+                                    <tr x-data="{ showPhoto: false }">
+                                        <td class="px-3.5 lg:px-4 py-1.5">
+                                            <div class="flex items-center gap-2.5">
+                                                @if (string.IsNullOrEmpty(item.PhotoUrl))
                                                 {
-                                                    <img src="@item.PhotoUrl" alt="Foto de @item.FullName" class="w-full h-full object-cover rounded-full aspect-square">
+                                                    <span class="w-11 h-11 flex items-center justify-center shrink-0"><span class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 font-semibold text-xs">@item.Initials</span></span>
                                                 }
                                                 else
                                                 {
-                                                    <span>@item.Initials</span>
+                                                    <button type="button" @@click="showPhoto = true" aria-label="Ver foto de @item.FullName" class="w-11 h-11 shrink-0 flex items-center justify-center cursor-pointer">
+                                                        <img src="@item.PhotoUrl" alt="" class="w-9 h-9 object-cover rounded-full">
+                                                    </button>
+                                                    <div x-show="showPhoto" style="display: none;" @@click="showPhoto = false" @@keydown.escape.window="showPhoto = false"
+                                                         class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 p-4">
+                                                        <button type="button" aria-label="Cerrar" class="absolute top-[calc(1rem+env(safe-area-inset-top))] right-4 w-11 h-11 text-white text-2xl bg-black/50 rounded-full">×</button>
+                                                        <img src="@item.PhotoUrl" alt="Foto en grande de @item.FullName" class="max-w-full max-h-[90vh] rounded-lg object-contain" @@click.stop />
+                                                    </div>
                                                 }
-                                            </div>
-                                        
-                                            <span>@item.FullName</span>
-                                        </div>
-    
-                                        @if (!string.IsNullOrEmpty(item.PhotoUrl))
-                                        {
-                                            <div x-show="showLightbox" style="display: none;" 
-                                                 class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in zoom-in duration-200"
-                                                 @@click="showLightbox = false"
-                                                 @@keydown.escape.window="showLightbox = false">
-                                            
-                                                <button type="button" class="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/50 hover:text-white transition-colors bg-black/50 rounded-full p-2">
-                                                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                                </button>
-    
-                                                <img src="@item.PhotoUrl" alt="Foto en grande de @item.FullName" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl object-contain border border-slate-700" @@click.stop />
-                                            </div>
-                                        }
-                                    </td>
-    
-                                    <td class="px-3 lg:px-4 py-3 @colorClass font-bold whitespace-nowrap">@dayLabel</td>
-                                    <td class="px-3 lg:px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap">@item.PlanName</td>
-                                        <td class="px-3 lg:px-4 py-3 text-right whitespace-nowrap">
-                                            <div class="flex items-center justify-end gap-2 lg:gap-3">
-
-                                                <a href="@Url.Page("/Membership/DigitalExpedient/Index", new { memberId = item.Id })"
-                                                   class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                                                   title="Ver Expediente">
-                                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                                <a href="@Url.Page("/Membership/DigitalExpedient/Index", new { memberId = item.Id })" class="min-h-11 min-w-0 flex flex-col justify-center">
+                                                    <span class="font-semibold text-gray-800 dark:text-white">@item.FullName</span>
+                                                    <span class="lg:hidden text-xs text-gray-600 dark:text-gray-400">@item.PlanName · <span class="font-semibold @whenColor">@when</span></span>
                                                 </a>
-
-                                                <a href="/Membership/AddRenewMember?MemberId=@item.Id&mode=renew"
-                                                   class="text-[10px] lg:text-xs bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-1 rounded hover:bg-blue-100 transition"
-                                                   title="Renovar Suscripción">
-                                                    Renovar
-                                                </a>
-
-                                                <button hx-get="@Url.Page("/Membership/DigitalExpedient/Index", "DeleteMemberModal", new { id = item.Id })"
-                                                        hx-target="#modal-container"
-                                                        hx-swap="innerHTML"
-                                                        class="text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                                                        title="Eliminar Socio">
-                                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                                </button>
-
                                             </div>
                                         </td>
-                                </tr>
-                            }
-                            </tbody>
-                        </table>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-
-        <div class="bg-gray-50 dark:bg-slate-800/50 rounded-2xl p-4 lg:p-6 border border-gray-200 dark:border-slate-700 flex flex-col h-full min-h-[300px]">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-xs lg:text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actividad Reciente</h2>
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                </span>
-            </div>
-
-            <div class="flex-1 overflow-y-auto space-y-4 lg:space-y-6 custom-scrollbar pr-2">
-                @foreach (var activity in Model.RecentActivity)
-                {
-                    <div class="flex gap-3 lg:gap-4">
-                        <div class="flex-shrink-0">
-                            <div class="w-6 h-6 lg:w-8 lg:h-8 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600 dark:text-green-400">
-                                <svg class="w-3 h-3 lg:w-4 lg:h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div>
-                            <p class="text-xs lg:text-sm font-medium text-gray-800 dark:text-white">
-                                @activity.Title 
-                                @if(activity.Total > 0) { <span class="text-green-600 font-bold ml-1">+$@activity.Total.ToString("N0")</span> }
-                            </p>
-                            <p class="text-[10px] lg:text-xs text-gray-500 dark:text-gray-400 mt-0.5">@activity.Ticket</p>
-                            <span class="text-[9px] lg:text-[10px] text-gray-400">@activity.Date.ToString("dd/MMM • HH:mm")</span>
-                        </div>
+                                        <td class="hidden lg:table-cell px-4 py-1.5 text-slate-600 dark:text-gray-400">@item.PlanName</td>
+                                        <td class="hidden lg:table-cell px-4 py-1.5 font-semibold @whenColor">@when</td>
+                                        <td class="pr-3.5 lg:px-4 py-1.5 text-right">
+                                            <a href="/Membership/AddRenewMember?MemberId=@item.Id&mode=renew" class="group min-h-11 inline-flex items-center">
+                                                <span class="h-9 px-3 inline-flex items-center rounded-[10px] border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-[13px] font-semibold group-hover:bg-blue-100">Renovar</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        }
                     </div>
                 }
             </div>
+        </section>
+
+        <div class="hidden lg:flex flex-col gap-5">
+            <section aria-labelledby="payments-title" class="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-[14px] overflow-hidden">
+                <h2 id="payments-title" class="text-[17px] font-bold text-gray-800 dark:text-white px-4 pt-4 pb-3">Pagos de hoy</h2>
+                <ul class="max-h-96 overflow-y-auto custom-scrollbar">
+                    @foreach (var payment in Model.Payments.Payments)
+                    {
+                        <li class="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 dark:border-slate-700">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-gray-800 dark:text-white">@payment.Member</p>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">@payment.Concept · @payment.LocalTime.ToString("HH:mm")</p>
+                            </div>
+                            <span class="text-sm font-semibold text-slate-800 dark:text-white shrink-0">@Money(payment.Total)</span>
+                        </li>
+                    }
+                    @if (Model.Payments.Payments.Count == 0)
+                    {
+                        <li class="px-4 py-3 border-t border-slate-100 dark:border-slate-700 text-sm text-gray-500 dark:text-gray-400">Aún no hay pagos hoy.</li>
+                    }
+                </ul>
+            </section>
+
+            @if (Model.Stats.InactiveMembers > 0)
+            {
+                <a href="/Membership/DigitalExpedient?StatusFilter=inactive" class="block p-4 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-[14px] hover:border-blue-500">
+                    <span class="block text-sm font-semibold text-gray-800 dark:text-white">@(Model.Stats.InactiveMembers == 1 ? "1 socio inactivo" : $"{Model.Stats.InactiveMembers} socios inactivos")</span>
+                    <span class="block mt-1 text-xs text-gray-600 dark:text-gray-400">Más de 30 días sin renovar. Ya no cuentan como vencidos; la búsqueda los sigue encontrando.</span>
+                </a>
+            }
         </div>
 
     </main>
 
-</div>
-
-<div id="modal-container"></div>
-
-<div style="display: none;"
-     hx-get=""
-     hx-trigger="reloadMembersList from:body"
-     hx-target="#tabla-vencidos-dashboard"
-     hx-select="#tabla-vencidos-dashboard"
-     hx-swap="outerHTML">
 </div>

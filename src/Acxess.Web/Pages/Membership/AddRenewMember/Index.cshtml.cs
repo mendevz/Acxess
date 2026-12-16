@@ -25,6 +25,8 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
     [BindProperty] public ProcessOrderRequest OrderRequest { get; set; } = new();
     [BindProperty(SupportsGet = true)] public string? SearchMember { get; set; } = string.Empty;
     [BindProperty(SupportsGet = true)] public int? MemberId { get; set; }
+    // The home asks for the same search: there every result just opens the renewal.
+    [BindProperty(SupportsGet = true)] public bool FromHome { get; set; }
     
     public List<SellingPlanDto> PlanItems { get; private set; } = [];
     public List<AddOnDto> AddOnsItems { get; private set; } = [];
@@ -263,7 +265,7 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
         if (dto.IsRenewal)
         {
             notaVigenciaHtml = $@"            
-            <div id='nota-vigencia' hx-swap-oob='true' class='text-[11px] text-blue-600/80 dark:text-blue-400 mt-2 italic border-t border-blue-200 dark:border-blue-800 pt-2 leading-tight'>                
+            <div id='nota-vigencia' hx-swap-oob='true' class='text-xs text-blue-600/80 dark:text-blue-400 mt-2 italic border-t border-blue-200 dark:border-blue-800 pt-2 leading-tight'>                
                 * Los días del nuevo plan cuentan desde el <span class='font-bold'>{startStr}</span>, fin de su membresía anterior.            
             </div>";
         }

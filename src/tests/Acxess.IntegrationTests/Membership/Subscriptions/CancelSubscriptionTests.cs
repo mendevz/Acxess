@@ -132,7 +132,7 @@ public class CancelSubscriptionTests(CustomWebApplicationFactory factory) : IAsy
             .ReturnsAsync((int id, CancellationToken _) => Result<PlanIntegrationDto>.Success(
                 new PlanIntegrationDto(id, $"Plan {id}", 450m, 1, DurationSubscriptionUnit.Months, 1)));
         var billing = new Mock<IBillingIntegrationService>();
-        billing.Setup(b => b.GetMemberStatsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        billing.Setup(b => b.GetMemberStatsAsync(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberFinancialStatsDto(0, 0, 0, "", ""));
         var clock = new Mock<ITimeService>();
         clock.Setup(t => t.GetUtcNow()).Returns(Now);

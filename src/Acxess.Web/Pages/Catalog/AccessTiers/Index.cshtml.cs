@@ -41,6 +41,7 @@ public class IndexModel(IMediator sender) : BaseCatalogPageModel<AccessTierInput
 
         Input = new AccessTierInput()
         {
+            IdAccessTier = (int)id,
             Description = result.Value.Description,
             Name = result.Value.Name,
             IsActive = result.Value.IsActive

@@ -35,7 +35,7 @@
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Nombre de la Promoción</label>
                     <input type="text" asp-for="Name" 
                            x-model="form.Name"
-                           class="form-input-acxess" 
+                           class="ui-field" 
                            placeholder="Ej. Verano 2026">
                     <span asp-validation-for="Name" class="text-xs text-red-500 font-bold mt-1 block"></span>
                 </div>
@@ -64,7 +64,7 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Valor del Descuento</label>
                         <div class="relative">
                             <input type="number" asp-for="Discount" x-model="form.Discount"
-                                   class="form-input-acxess !pl-9 font-mono font-bold" placeholder="0.00">
+                                   class="ui-field !pl-9 font-mono font-bold" placeholder="0.00">
                             <span class="absolute left-3 top-2.5 text-gray-400 group-focus-within:text-blue-500 transition-colors" x-text="discountSymbol"></span>
                         </div>
                         <span asp-validation-for="Discount" class="text-xs text-red-500 font-bold mt-1 block"></span>
@@ -114,7 +114,7 @@
                                    asp-format="{0:yyyy-MM-dd}"
                                    x-model="form.AvailableFrom"
                                    type="date" 
-                                   class="form-input-acxess dark:[color-scheme:dark]" />
+                                   class="ui-field dark:[color-scheme:dark]" />
                         </div>
     
                         <div>
@@ -123,7 +123,7 @@
                                    asp-format="{0:yyyy-MM-dd}"
                                    x-model="form.AvailableTo"
                                    type="date" 
-                                   class="form-input-acxess dark:[color-scheme:dark]" />
+                                   class="ui-field dark:[color-scheme:dark]" />
                         </div>
                     </div>
                 </div>

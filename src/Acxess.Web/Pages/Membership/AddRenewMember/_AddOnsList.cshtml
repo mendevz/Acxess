@@ -4,7 +4,7 @@
          addOn.AddOnKey != AddOnDefaults.Inscription.Key 
          && addOn.AddOnKey != AddOnDefaults.Visit.Key) > 0)
 {
-    <h4 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Complementos</h4>
+    <h4 class="ui-section-title mb-2">Complementos</h4>
 }
 @foreach (var addOn in Model.AddOnsItems.Where(addOn => addOn.AddOnKey != AddOnDefaults.Inscription.Key))
 {
@@ -14,19 +14,19 @@
     <div 
         x-show="mode === 'visit' || !@isVisitFlag" 
         x-transition
-        x-init='if(@isVisitFlag) { registerVisitAddon(@Html.Raw(addOnJson)); }'> <label class="flex items-center justify-between p-2.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700 transition">
-            <div class="flex items-center gap-2">
+        x-init='if(@isVisitFlag) { registerVisitAddon(@Html.Raw(addOnJson)); }'> <label class="flex items-center justify-between gap-3 min-h-11 px-3 py-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700">
+            <div class="flex items-center gap-2 min-w-0">
                 <input
                     type="checkbox"
-                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 bg-gray-100 dark:bg-slate-900 border-gray-300 dark:border-slate-500"
+                    class="w-5 h-5 shrink-0 text-blue-600 rounded focus:ring-blue-500 bg-gray-100 dark:bg-slate-900 border-gray-300 dark:border-slate-500"
                     @@change='$el.checked
                     ? addSystemAddon(@Html.Raw(addOnJson)) 
                     : removeSystemAddon(@addOn.IdAddOn)'
                     :checked="cartAddons.some(x => x.IdAddOn === @addOn.IdAddOn)">
 
-                <span class="text-sm text-gray-700 dark:text-gray-200">@addOn.Name</span>
+                <span class="text-sm break-words text-gray-800 dark:text-white">@addOn.Name</span>
             </div>
-            <span class="text-xs font-bold text-gray-500">+$@addOn.Price</span>
+            <span class="shrink-0 text-sm font-semibold text-gray-700 dark:text-gray-300">+$@addOn.Price</span>
         </label>
     </div>
 }

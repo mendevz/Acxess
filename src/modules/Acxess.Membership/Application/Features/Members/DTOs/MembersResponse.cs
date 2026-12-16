@@ -6,4 +6,6 @@ public record MembersResponse (
     IEnumerable<MemberItem> Members,
     int ActiveCount,
     int ExpiredCount,
-    int DeletedCount);
+    int DeletedCount,
+    int ExpiringCount,
+    int InactiveCount);
