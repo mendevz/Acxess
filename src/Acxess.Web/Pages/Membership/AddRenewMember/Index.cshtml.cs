@@ -25,6 +25,8 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
     [BindProperty] public ProcessOrderRequest OrderRequest { get; set; } = new();
     [BindProperty(SupportsGet = true)] public string? SearchMember { get; set; } = string.Empty;
     [BindProperty(SupportsGet = true)] public int? MemberId { get; set; }
+    // The home asks for the same search: there every result just opens the renewal.
+    [BindProperty(SupportsGet = true)] public bool FromHome { get; set; }
     
     public List<SellingPlanDto> PlanItems { get; private set; } = [];
     public List<AddOnDto> AddOnsItems { get; private set; } = [];

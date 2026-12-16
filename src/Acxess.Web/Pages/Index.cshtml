@@ -35,6 +35,19 @@
         </div>
     </header>
 
+    <div class="px-4 lg:px-8 pt-2 shrink-0">
+        <div class="flex flex-col sm:flex-row gap-3">
+            <input type="search" name="SearchMember" aria-label="Buscar socio" placeholder="Buscar socio" autocomplete="off"
+                   hx-get="/Membership/AddRenewMember?handler=Member&fromHome=true"
+                   hx-trigger="input changed delay:500ms, search"
+                   hx-target="#home-results"
+                   hx-swap="innerHTML"
+                   class="min-h-11 flex-1 p-3 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-base text-gray-900 dark:text-white">
+            <a href="/Membership/AddRenewMember" class="min-h-11 flex items-center justify-center px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Nuevo socio</a>
+        </div>
+        <div id="home-results" aria-live="polite"></div>
+    </div>
+
     <section class="px-4 lg:px-8 py-4 grid grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-6 shrink-0">
         <a href="/Membership/DigitalExpedient?StatusFilter=active" class="min-h-11 bg-white dark:bg-slate-800 p-3 lg:p-5 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 hover:border-blue-500 transition-colors">
             <p class="text-xs font-bold text-green-700 dark:text-green-400">Al corriente</p>
@@ -62,42 +75,6 @@
 
         <div class="lg:col-span-2 flex flex-col gap-6">
             
-            <div>
-                <h2 class="text-xs sm:text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Accesos Directos</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    
-                    <a href="/Membership/AddRenewMember" class="group bg-blue-600 hover:bg-blue-500 dark:bg-blue-700 rounded-xl p-4 lg:p-5 shadow-lg text-white flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-white/20 rounded-lg shrink-0" >
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-                        </div>
-                        <div>
-                            <span class="block font-bold text-base lg:text-lg">Nuevo Socio</span>
-                            <span class="text-blue-100 text-[10px] lg:text-xs hidden sm:block">Registrar expediente</span>
-                        </div>
-                    </a>
-
-                    <a href="/Membership/AddRenewMember?mode=renew" class="group bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 lg:p-5 shadow-sm flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-gray-600 dark:text-white shrink-0">
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        </div>
-                        <div>
-                            <span class="block font-bold text-gray-800 dark:text-white text-base lg:text-lg">Renovar </span>
-                            <span class="text-gray-400 text-[10px] lg:text-xs hidden sm:block">Actualizar subscripción</span>
-                        </div>
-                    </a>
-
-                    <a href="/Membership/AddRenewMember?mode=visit" class=" group bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl p-4 lg:p-5 shadow-sm flex sm:flex-col items-center sm:items-start justify-start sm:justify-between gap-4 sm:gap-0 h-auto sm:h-32 transition-all transform hover:-translate-y-1">
-                        <div class="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-gray-600 dark:text-white shrink-0">
-                            <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
-                        </div>
-                        <div>
-                            <span class="block font-bold text-gray-800 dark:text-white text-base lg:text-lg">Visita</span>
-                            <span class="text-gray-400 text-[10px] lg:text-xs hidden sm:block">Cobro de pase por día</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
             <div class="flex-1 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700 p-4 lg:p-6">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="font-bold text-gray-800 dark:text-white text-sm lg:text-base">Próximos a Vencer / Vencidos</h3>

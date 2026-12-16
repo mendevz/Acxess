@@ -7,7 +7,7 @@
             var isCurrentBranch = member.IdTenant == CurrentTenant.Id;
             var branchName = CurrentTenant.Branches.Count > 1 ? CurrentTenant.Branches.FirstOrDefault(b => b.Id == member.IdTenant)?.Name : null;
             // Another branch has other plans and prices: the page opens again in it.
-            var select = isCurrentBranch ? $"selectMember({System.Text.Json.JsonSerializer.Serialize(member)})" : null;
+            var select = isCurrentBranch && !Model.FromHome ? $"selectMember({System.Text.Json.JsonSerializer.Serialize(member)})" : null;
             <a href="@Url.Page("Index", null, new { mode = "renew", MemberId = member.Id, branch = member.IdTenant })"
                 x-on:click.prevent="@select"
                 class="p-3 hover:bg-gray-50 dark:hover:bg-slate-800 cursor-pointer border-b border-gray-100 dark:border-slate-700 flex justify-between items-center group">
@@ -39,26 +39,32 @@
                     </div>
                 </div>
 
-                @if (member.IsSubscriptionActive)
-                {
-                    <span class="text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded h-fit flex items-center gap-1 shrink-0">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                        Activo
-                    </span>
-                }
-                else
-                {
-                    <span class="text-red-600 dark:text-red-400 font-bold text-xs bg-red-100 dark:bg-red-900/30 px-2 py-1 rounded h-fit flex items-center gap-1 shrink-0">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="12"></line>
-                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
-                        Vencido
-                    </span>
-                }
+                <div class="flex items-center gap-2 shrink-0">
+                    @if (member.IsSubscriptionActive)
+                    {
+                        <span class="text-emerald-600 dark:text-emerald-400 font-bold text-xs bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1 rounded h-fit flex items-center gap-1 shrink-0">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            Activo
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-red-600 dark:text-red-400 font-bold text-xs bg-red-100 dark:bg-red-900/30 px-2 py-1 rounded h-fit flex items-center gap-1 shrink-0">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            Vencido
+                        </span>
+                    }
+                    @if (Model.FromHome)
+                    {
+                        <span class="min-h-11 flex items-center px-3 rounded-lg bg-blue-600 text-white text-sm font-bold">Renovar</span>
+                    }
+                </div>
             </a>
         }
         @if (Model.HasMoreMembers)
@@ -66,4 +72,8 @@
             <p class="p-3 text-xs text-gray-500 dark:text-gray-400">Hay más resultados. Escribe también el apellido o el número de socio.</p>
         }
     </div>
+}
+else if (Model.FromHome && !string.IsNullOrWhiteSpace(Model.SearchMember))
+{
+    <p class="mt-2 p-3 text-sm text-gray-500 dark:text-gray-400">No encontramos a nadie con ese nombre o número.</p>
 }

@@ -90,7 +90,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 - [x] **T15. One rule for the member states (R11, R12).** Shared rules, list filters "Por vencer" and "Inactivos".
   Check: AC12, AC13, integration tests.
-- [ ] **T16. Home indicators and "Cobrado hoy" (R11, R16).** Check whether a cancelled membership leaves its payment, and decide with the user if "Cobrado hoy" counts it.
+- [x] **T16. Home indicators and "Cobrado hoy" (R11, R16).** Check whether a cancelled membership leaves its payment, and decide with the user if "Cobrado hoy" counts it.
   Check: AC11, AC19, integration test for the time zone.
 - [ ] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
   Check: AC14, AC16.
