@@ -58,7 +58,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Part 4: Mostrador
 
-- [ ] **T12. Mostrador.** `AddRenewMember/Index`, `_MemberForm`, `_MemberList`, `_RenewalSuggestions`, `_FeedbackMessages`, and its modals (`_DuplicateWarning`) with the safe areas.
+- [x] **T12. Mostrador.** `AddRenewMember/Index`, `_MemberForm`, `_MemberList`, `_RenewalSuggestions`, `_FeedbackMessages`, and its modals (`_DuplicateWarning`) with the safe areas.
   Check the screen: register a member with photo, renew one, a group plan, a visit, the duplicate warning of spec 002.
 
 ## Part 5: Catalogs

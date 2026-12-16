@@ -39,7 +39,7 @@ public class BaseCatalogPageModel<TInput, TDto>() : PageModel
     }
     
     protected IActionResult ErrorState(string message) => Partial("_ErrorState", message);
-    protected IActionResult NoSelectedItem() => Partial("/Pages/Catalog/Shared/_NoSelectedItem.cshtml");
+    protected IActionResult NoSelectedItem() => Partial("/Pages/Catalog/Shared/_EmptySelectionBox.cshtml");
 
     protected void TriggerHtmxRefresh(string triggerName = "refreshItems")
     {
