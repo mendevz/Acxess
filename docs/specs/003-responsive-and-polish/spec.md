@@ -1,6 +1,6 @@
 # Spec 003: Responsive app with one clean look
 
-Status: **Approved** (2026-12-16). The activity history (R17 to R19, AC14, AC15) was added the same day and approved.
+Status: **Done** (2026-12-16): released as v1.17.0 and checked in production by the user. Approved 2026-12-16. The activity history (R17 to R19, AC14, AC15) was added the same day and approved.
 
 ## Problem
 
@@ -86,22 +86,22 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ## Acceptance criteria
 
-- [ ] AC1. On a 360 px phone and on a 1280 px computer, login, the home, Mostrador, Socios (with its modals) and the four catalog screens have no horizontal scroll, no text cut in the middle of a word and no hidden button.
-- [ ] AC2. On a phone, from any screen, Catálogos, the theme switch and Cerrar sesión are reached in two taps. Every menu item shows its name.
-- [ ] AC3. On a computer the side menu shows the names and marks the current screen.
-- [ ] AC4. On an iPhone and an Android phone, in the browser and as an installed app, in light and dark mode: no strip of another colour at the top, and the bottom bar is not covered. Screenshots of the four cases go in the PR.
-- [ ] AC5. A search of `src/Acxess.Web/Pages` finds no `uppercase`, `tracking-wide*`, `backdrop-blur`, `gradient` or `text-[` below 12 px, no `animate-` other than the spinner, and `shadow-` only in modals, sheets, dropdowns and messages that float. Left out (decided 2026-12-16): the 11 px texts of the home and the branch selector, Promotions, the business registration page and commented-out code.
-- [ ] AC6. An owner logs in, registers a member, renews one, edits one, opens a history, and creates and edits a plan with the same fields, in the same order and with the same steps as in the release before.
-- [ ] AC7. Pinch zoom works on a phone, and tapping a field on an iPhone does not zoom the page.
-- [ ] AC8. Every screen of AC1, in dark mode, has no unreadable text and no light box left over.
-- [ ] AC9. The unused partials and styles of R12 no longer exist, there is no Ctrl+K handler, and `dotnet build` and `dotnet test` pass.
-- [ ] AC10. With two branches, the member file shows the member's branch; with one branch, it does not.
-- [ ] AC11. A member of branch A with a current membership and past payments is moved to B: in B's list and indicators they count as before, they are gone from A, the file shows the whole history with its plan names, and "Cobrado hoy" of a payment made today moves to B. The current branch of the app is still A.
-- [ ] AC12. A move of a member in a group membership, or to a branch that is not the user's (also when the request is changed by hand), is refused and changes nothing. Integration tests prove it.
-- [ ] AC13. After the move, renewing the member offers B's plans and saves in B.
+- [x] AC1. On a 360 px phone and on a 1280 px computer, login, the home, Mostrador, Socios (with its modals) and the four catalog screens have no horizontal scroll, no text cut in the middle of a word and no hidden button.
+- [x] AC2. On a phone, from any screen, Catálogos, the theme switch and Cerrar sesión are reached in two taps. Every menu item shows its name.
+- [x] AC3. On a computer the side menu shows the names and marks the current screen.
+- [x] AC4. On an iPhone and an Android phone, in the browser and as an installed app, in light and dark mode: no strip of another colour at the top, and the bottom bar is not covered. Screenshots of the four cases go in the PR.
+- [x] AC5. A search of `src/Acxess.Web/Pages` finds no `uppercase`, `tracking-wide*`, `backdrop-blur`, `gradient` or `text-[` below 12 px, no `animate-` other than the spinner, and `shadow-` only in modals, sheets, dropdowns and messages that float. Left out (decided 2026-12-16): the 11 px texts of the home and the branch selector, Promotions, the business registration page and commented-out code.
+- [x] AC6. An owner logs in, registers a member, renews one, edits one, opens a history, and creates and edits a plan with the same fields, in the same order and with the same steps as in the release before.
+- [x] AC7. Pinch zoom works on a phone, and tapping a field on an iPhone does not zoom the page.
+- [x] AC8. Every screen of AC1, in dark mode, has no unreadable text and no light box left over.
+- [x] AC9. The unused partials and styles of R12 no longer exist, there is no Ctrl+K handler, and `dotnet build` and `dotnet test` pass.
+- [x] AC10. With two branches, the member file shows the member's branch; with one branch, it does not.
+- [x] AC11. A member of branch A with a current membership and past payments is moved to B: in B's list and indicators they count as before, they are gone from A, the file shows the whole history with its plan names, and "Cobrado hoy" of a payment made today moves to B. The current branch of the app is still A.
+- [x] AC12. A move of a member in a group membership, or to a branch that is not the user's (also when the request is changed by hand), is refused and changes nothing. Integration tests prove it.
+- [x] AC13. After the move, renewing the member offers B's plans and saves in B.
 
-- [ ] AC14. A member with three renewals shows three rows, each with its plan, amount, period and payment date; no event appears twice and no row mentions access.
-- [ ] AC15. A cancelled membership, a gap of more than 7 days, a membership without payment and a group companion each show as R17 and R18 say. Integration tests prove it.
+- [x] AC14. A member with three renewals shows three rows, each with its plan, amount, period and payment date; no event appears twice and no row mentions access.
+- [x] AC15. A cancelled membership, a gap of more than 7 days, a membership without payment and a group companion each show as R17 and R18 say. Integration tests prove it.
 
 ## Constraints
 
