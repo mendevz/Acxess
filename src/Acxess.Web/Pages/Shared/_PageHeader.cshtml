@@ -1,0 +1,32 @@
+@*
+    Spec 003, R4: the header of the home, for every screen. Dark band on the phone, title on the page from lg.
+    Read from ViewData: Title, and optionally Overline (small line above), BackUrl and BranchSelector (true).
+*@
+@{
+    var overline = ViewData["Overline"] as string;
+    var backUrl = ViewData["BackUrl"] as string;
+}
+
+<header class="px-4 lg:px-8 pt-4 lg:pt-8 pb-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 shrink-0 bg-slate-900 lg:bg-transparent">
+    <div class="flex items-center gap-2 min-w-0">
+        @if (backUrl is not null)
+        {
+            <a href="@backUrl" aria-label="Volver" class="-ml-2 w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-white lg:text-slate-600 lg:dark:text-slate-300 lg:hover:bg-gray-200 lg:dark:hover:bg-slate-800">
+                <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            </a>
+        }
+        <div class="min-w-0">
+            @if (!string.IsNullOrEmpty(overline))
+            {
+                <p class="text-xs lg:text-[13px] text-slate-400 lg:text-slate-600 lg:dark:text-slate-400">@overline</p>
+            }
+            <h1 class="text-[22px] lg:text-[28px] font-bold text-white lg:text-slate-800 lg:dark:text-white">@ViewData["Title"]</h1>
+        </div>
+    </div>
+    @if (ViewData["BranchSelector"] is true)
+    {
+        <div class="min-w-0 lg:max-w-sm">
+            <partial name="/Pages/Shared/_TenantSwitcher.cshtml" model="true" />
+        </div>
+    }
+</header>

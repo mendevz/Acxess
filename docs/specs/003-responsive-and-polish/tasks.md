@@ -14,7 +14,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: no strip; pinch zoom works.
   Check: AC4 and AC7 by the user on an iPhone and an Android phone, browser and installed, light and dark. If the iPhone icon still shows the strip, remove it, add it again and check once more.
 
-- [ ] **T3. Menu (R1, R2, R3).** `Shared/_AppNav.cshtml` as option A of the design canvas: bottom bar and "Más" sheet on the phone, side bar on the computer. Remove the inline `<nav>` and the tooltips. The bottom bar takes the bottom safe area that the content column has since T2.
+- [x] **T3. Menu (R1, R2, R3).** `Shared/_AppNav.cshtml` as option A of the design canvas: bottom bar and "Más" sheet on the phone, side bar on the computer. Remove the inline `<nav>` and the tooltips. The bottom bar takes the bottom safe area that the content column has since T2.
   Owner sees: names under the icons; Catálogos on the phone inside "Más".
   Check: AC2, AC3.
 

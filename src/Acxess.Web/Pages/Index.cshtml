@@ -2,26 +2,20 @@
 @using System.Globalization
 @model IndexModel
 @{
-    ViewData["Title"] = "Información General";
+    ViewData["Title"] = "Inicio";
     var today = DateTime.Now.ToString("dddd d 'de' MMMM", new CultureInfo("es-MX"));
     var mexico = new CultureInfo("es-MX");
     string Money(decimal amount) => amount.ToString(amount % 1 == 0 ? "C0" : "C", mexico);
+    ViewData["Overline"] = char.ToUpper(today[0]) + today[1..];
+    ViewData["BranchSelector"] = true;
     var paymentCount = Model.Payments.Payments.Count == 1 ? "1 pago" : $"{Model.Payments.Payments.Count} pagos";
 }
 
 <div class="h-full w-full flex flex-col bg-gray-100 dark:bg-[#0b0f19] transition-colors duration-300 overflow-y-auto custom-scrollbar">
 
-    <header class="px-4 lg:px-8 pt-4 lg:pt-8 pb-4 lg:pb-0 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 shrink-0 bg-slate-900 lg:bg-transparent">
-        <div>
-            <p class="text-xs lg:text-[13px] text-slate-400 lg:text-slate-600 lg:dark:text-slate-400">@(char.ToUpper(today[0]) + today[1..])</p>
-            <h1 class="text-[22px] lg:text-[28px] font-bold text-white lg:text-slate-800 lg:dark:text-white">Inicio</h1>
-        </div>
-        <div class="min-w-0 lg:max-w-sm">
-            <partial name="Shared/_TenantSwitcher" model="true" />
-        </div>
-    </header>
+    <partial name="/Pages/Shared/_PageHeader.cshtml" />
 
-    <div class="px-4 lg:px-8 pt-2 shrink-0">
+    <div class="px-4 lg:px-8 pt-2 lg:pt-0 lg:-mt-2 shrink-0">
         <div class="flex gap-2 lg:gap-3">
             <div class="relative min-w-0 flex-1">
                 <svg aria-hidden="true" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
