@@ -21,32 +21,24 @@ public class GetDashboardStatsHandler(
     {
         var utcNow = timeService.GetUtcNow();
         var timeZoneId = await timeService.GetTenantTimeZoneIdAsync(request.IdTenant, cancellationToken);
-
-        var localToday = await timeService.GetLocalNowAsync(request.IdTenant, cancellationToken);
-
-        var startOfLocalTodayAsUtc = timeService.ConvertDateFromZoneId(localToday, timeZoneId); 
-        var startOfLocalTomorrowAsUtc = startOfLocalTodayAsUtc.AddDays(1);
+        var localToday = await timeService.GetLocalTodayAsync(request.IdTenant, cancellationToken);
+        var startOfToday = await timeService.GetStartOfTodayUtcAsync(request.IdTenant, cancellationToken);
 
         var expirationWarningThreshold = utcNow.AddDays(2);
-        var recentExpirationThreshold = utcNow.AddDays(-8);
-
 
         var membersBaseQuery = context.Members.AsNoTracking().Where(m => !m.IsDeleted);
 
-        var newMembersToday = await membersBaseQuery
-            .CreatedBetween(startOfLocalTodayAsUtc, startOfLocalTomorrowAsUtc)
-            .CountAsync(cancellationToken);
-
-        var totalMembers = await membersBaseQuery.CountAsync(cancellationToken);
-
+        // Spec 002, R11: the same rules as the member list, so both numbers match.
         var activeMembers = await membersBaseQuery
             .WhereHasSubscriptionActive(utcNow)
             .CountAsync(cancellationToken);
 
-        var expiredMembers = totalMembers - activeMembers;
-
         var expiringSoon = await membersBaseQuery
-            .WhereSubscriptionsExpiringSoon(utcNow, expirationWarningThreshold)
+            .WhereSubscriptionsExpiringSoon(utcNow, startOfToday)
+            .CountAsync(cancellationToken);
+
+        var expiredMembers = await membersBaseQuery
+            .WhereExpired(utcNow, startOfToday)
             .CountAsync(cancellationToken);
 
         var topExpiringQuery = await membersBaseQuery
@@ -96,13 +88,10 @@ public class GetDashboardStatsHandler(
 
         return Result<DashboardStatsDto>.Success(new DashboardStatsDto
         {
-            NewMembersToday = newMembersToday,
-            TotalMembers = totalMembers,
             ActiveMembers = activeMembers,
             ExpiredMembers = expiredMembers,
             ExpiringSoon = expiringSoon,
-            TopExpiringMembers = topExpiring,
-            GrowthPercentage = 0
+            TopExpiringMembers = topExpiring
         });
     }
 }

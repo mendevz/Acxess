@@ -1,5 +1,6 @@
 using System.Globalization;
 using Acxess.IntegrationTests.Setup;
+using Acxess.Membership.Application.Features.Dashboard.Queries;
 using Acxess.Membership.Application.Features.Members.Queries;
 using Acxess.Membership.Domain.Entities;
 using Acxess.Membership.Infrastructure.Persistence;
@@ -67,19 +68,35 @@ public class MemberStatesTests(CustomWebApplicationFactory factory) : IAsyncLife
         result.Value.Select(m => m.FirstName).Should().Equal("Ended31DaysAgo");
     }
 
-    private async Task<Acxess.Membership.Application.Features.Members.DTOs.MembersResponse> GetAsync(string filter)
+    // AC11: the home and the list count the same.
+    [Fact]
+    public async Task The_Home_Indicators_Match_The_List()
+    {
+        using var scope = factory.Services.CreateScope();
+        var handler = new GetDashboardStatsHandler(scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(), Clock());
+
+        var home = (await handler.Handle(new GetDashboardStatsQuery { IdTenant = 1 }, CancellationToken.None)).Value;
+
+        (home.ActiveMembers, home.ExpiringSoon, home.ExpiredMembers).Should().Be((4, 2, 2));
+    }
+
+    private static ITimeService Clock()
     {
         var clock = new Mock<ITimeService>();
         clock.Setup(t => t.GetUtcNow()).Returns(Now);
         clock.Setup(t => t.GetLocalTodayAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new DateTime(2026, 6, 15));
         clock.Setup(t => t.GetTenantTimeZoneIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync("America/Mexico_City");
+        return clock.Object;
+    }
 
+    private async Task<Acxess.Membership.Application.Features.Members.DTOs.MembersResponse> GetAsync(string filter)
+    {
         using var scope = factory.Services.CreateScope();
         var handler = new GetMembersHandler(
             scope.ServiceProvider.GetRequiredService<MembershipModuleContext>(),
             scope.ServiceProvider.GetRequiredService<ICurrentTenant>(),
             NullLogger<GetMembersHandler>.Instance,
-            clock.Object);
+            Clock());
         var result = await handler.Handle(new GetMembersQuery(null, 1, 50, filter) { IdTenant = 1 }, CancellationToken.None);
         return result.Value;
     }

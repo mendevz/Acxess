@@ -38,21 +38,16 @@ public class GetMembersHandler(
         if (!string.IsNullOrWhiteSpace(searchTerm))
             baseGetMembersQuery = baseGetMembersQuery.WhereMatches(searchTerm);
         
-        // Spec 002, terms: days are the gym's days, so the cut-offs start at its local midnight.
-        var localToday = await timeService.GetLocalTodayAsync(request.IdTenant, cancellationToken);
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(await timeService.GetTenantTimeZoneIdAsync(request.IdTenant, cancellationToken));
         // shortcut: with "Todas" every branch uses the current branch's time zone, upgrade when a branch is in another zone.
-        var startOfToday = TimeZoneInfo.ConvertTimeToUtc(localToday, zone);
-        var expiringLimit = startOfToday.AddDays(8);
-        var expiredCutoff = startOfToday.AddDays(-30);
+        var startOfToday = await timeService.GetStartOfTodayUtcAsync(request.IdTenant, cancellationToken);
 
         var total = await baseGetMembersQuery.CountAsync(cancellationToken);
         var deleted = await baseGetMembersQuery.CountAsync(m => m.IsDeleted, cancellationToken);
         var live = baseGetMembersQuery.Where(m => !m.IsDeleted);
         var active = live.WhereHasSubscriptionActive(utcNow);
-        var expiring = live.WhereSubscriptionsExpiringSoon(utcNow, expiringLimit);
-        var expired = live.WhereExpired(utcNow, expiredCutoff);
-        var inactive = live.WhereInactive(expiredCutoff);
+        var expiring = live.WhereSubscriptionsExpiringSoon(utcNow, startOfToday);
+        var expired = live.WhereExpired(utcNow, startOfToday);
+        var inactive = live.WhereInactive(startOfToday);
 
         var query = request.StatusFilter?.ToLower() switch
         {
