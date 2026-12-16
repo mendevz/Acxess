@@ -1,6 +1,6 @@
 # Spec 003: Responsive app with one clean look
 
-Status: **Approved** (2026-12-16).
+Status: **Approved** (2026-12-16). The activity history (R17 to R19, AC14, AC15) was added the same day and is **pending approval**.
 
 ## Problem
 
@@ -12,6 +12,7 @@ Owners work from a phone most of the time. Spec 002 gave the home a clean look (
 - **Two looks in one app.** The home is flat and quiet. The other screens use `shadow-` 85 times in 34 files, uppercase or letter-spaced labels 41 times, `backdrop-blur` in 10 files, animations in 17 files and text of 9 to 11 px in 18 files. That mix is what makes a screen look generated.
 - **Login.** It has its own layout and the same mix: shadows, blur and the same zoom block.
 - **The member's branch.** The member file does not say which branch the member belongs to, and a member registered in the wrong branch, or who changes branch, cannot be moved. Spec 002 left the move out; the owner now needs it (decided 2026-12-16).
+- **Activity history.** The member file lists events, not memberships: a renewal appears twice ("Pago Recibido" and "Membresía Activada"), the five rows shown cover two or three renewals, no row says what period was paid, and the date is the day it was captured, not the day it starts. Two rows said the system gave or removed access; the app has no access control (removed in T7).
 - **Dead code.** `_Navbar`, `_Sidebar` and `_LateralSlider` are not used anywhere. The `.active-module` and `.tooltip` styles are defined twice. The tooltips announce Ctrl+1 to Ctrl+4, which were never built, and Ctrl+K calls a function that does not exist.
 
 ## Goals
@@ -20,11 +21,12 @@ Owners work from a phone most of the time. Spec 002 gave the home a clean look (
 2. The whole app looks like the home: one product, professional and quiet.
 3. Owners find everything where it was. Nothing they already know changes place or meaning.
 4. The owner sees the branch of a member and can move the member to another of their branches.
+5. From the member file the owner can answer what the member paid, until when it covered them and whether they stopped coming.
 
 ## Non-goals
 
 - Redesigning flows: the same steps, fields and field order on every screen.
-- New features, new screens or new data.
+- New features, new screens or new data, except the member's branch and the activity history (added 2026-12-16). No database changes for the history.
 - A new colour palette or logo. The colours of the home and dark mode stay.
 - The public pages (`/Inicio`, `/Privacidad`) and their screenshots.
 - A UI component library or any new dependency.
@@ -71,6 +73,12 @@ These rules turn "professional, not made by AI" into something that can be check
 - R15. The move is refused, with the reason, when the member is in a group membership (as owner or as companion), or when the target branch is not one of the user's. The server enforces it, not only the screen.
 - R16. After a move the member file shows the new branch and the full history, with the names of plans and add-ons from the old branch. The current branch of the app does not change. The next renewal uses the plans of the new branch.
 
+### The member's history
+
+- R17. The history has one row per membership of the member, newest first: plan name, amount paid, period (first and last date), date of payment, and the add-ons sold with it. A cancelled one says "Cancelada" and its reason, and its amount is crossed out. One without a payment says "Sin pago registrado". A group membership paid by another member says who paid.
+- R18. Between two memberships that are not cancelled, more than 7 days without one shows as a row "Sin membresía" with the time (days under one month, months from there).
+- R19. The member file shows the 5 newest memberships; "Ver historial completo" shows all, with the same rows. A payment of the member that belongs to no membership still appears, as its own row.
+
 ### Cleanup
 
 - R12. `_Navbar`, `_Sidebar` and `_LateralSlider` are deleted. `.active-module` is defined once, the tooltips and the dead Ctrl+K handler are removed.
@@ -91,6 +99,9 @@ These rules turn "professional, not made by AI" into something that can be check
 - [ ] AC12. A move of a member in a group membership, or to a branch that is not the user's (also when the request is changed by hand), is refused and changes nothing. Integration tests prove it.
 - [ ] AC13. After the move, renewing the member offers B's plans and saves in B.
 
+- [ ] AC14. A member with three renewals shows three rows, each with its plan, amount, period and payment date; no event appears twice and no row mentions access.
+- [ ] AC15. A cancelled membership, a gap of more than 7 days, a membership without payment and a group companion each show as R17 and R18 say. Integration tests prove it.
+
 ## Constraints
 
 - **Pilot first.** The look rules are applied to one screen (Socios) and the user approves it on a phone before the rest.
@@ -100,4 +111,6 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ## Open questions
 
-None. Decided 2026-12-16: login is included with only the look rules; owners open the app from the home screen icon (iPhone); moving a member moves their whole history, the same rule as the cleanup of spec 002.
+- **Total gastado.** It counts the payments of cancelled memberships; "Cobrado hoy" does not (spec 002: a cancelled membership is a correction). Should the member file stop counting them too? Proposed: yes, in T7b.
+
+Decided 2026-12-16: login is included with only the look rules; owners open the app from the home screen icon (iPhone); moving a member moves their whole history, the same rule as the cleanup of spec 002.

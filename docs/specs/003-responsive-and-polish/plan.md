@@ -58,6 +58,19 @@ The same rule as the cleanup script of spec 002 (`infrastructure/scripts/cleanup
 
 Tests (integration, two tenants): a move with a current membership and payments; refused for a group membership; refused for a foreign branch, also forged; nothing changes when one part fails.
 
+## Activity history (R17 to R19)
+
+No migration: every payment line already stores its membership (`MemberTransactionDetail.IdSubscription`).
+
+| Piece | Change |
+|---|---|
+| `GetMemberHistoryHandler` | Returns memberships (through `SubscriptionMembers`, so companions are included) instead of events, and computes the gaps |
+| `IBillingIntegrationService` | Payments looked up by membership, not by payer, with the payer's name; plus the member's payments without a membership. Replaces `GetMemberTransactionsAsync` if nothing else calls it |
+| `_MemberHistory` and `_MemberHistoryModal` | Share one partial for the rows |
+| Tests | Integration tests of the query for AC14 and AC15 |
+
+Plan and add-on names come from the snapshots already stored, so the history of a moved member (R16) needs no catalog lookup. Dates are shown in the gym's time zone and in `es-MX` (the app sets no culture). T7b goes before T8, so the history modal is restyled once.
+
 ## Screens
 
 One screen per task. The rule in every one: change classes and wrappers, **never** `id`, `name`, `hx-*`, `x-*` or `asp-*` attributes, the order of fields, or the text of buttons. That keeps HTMX, Alpine and the forms working and the owner's habits intact.

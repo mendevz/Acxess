@@ -32,8 +32,12 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: the member list with the look of the home.
   Check the screen; **the user approves the look on their phone before T7.** What they change here is applied to all later tasks.
 
-- [ ] **T7. Member file.** `_MemberDetails` and `_MemberHistory`.
+- [x] **T7. Member file.** `_MemberDetails` and `_MemberHistory`.
   Check the screen: edit a member, cancel a membership, open the history.
+
+- [ ] **T7b. Activity history (R17 to R19, AC14, AC15).** *Pending approval of the requirements.* One row per membership in the member file and in the full history, with integration tests.
+  Owner sees: what was paid, which period it covered and the time without a membership.
+  Check: tests; a member with renewals, a cancelled membership and a gap, at 360 px and 1280 px.
 
 - [ ] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `Shared/_ImageCaptureModal`. No modal goes under the status bar (safe areas).
   Check the screen: each modal at 360 px with the keyboard open; the photo capture still works.
