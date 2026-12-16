@@ -80,12 +80,40 @@ public class MemberStatesTests(CustomWebApplicationFactory factory) : IAsyncLife
         (home.ActiveMembers, home.ExpiringSoon, home.ExpiredMembers).Should().Be((4, 2, 2));
     }
 
+    // AC15: today, then the last 7 days (most recent first), then the next 7 (soonest first).
+    [Fact]
+    public async Task The_Home_List_Follows_The_Order_To_Renew()
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var renewed = WithEnd("Renewed", "2026-06-14T20:00");
+        renewed.Subscribe(1, "Mensualidad", 450m, 1, 1, DurationSubscriptionUnit.Months, [], [], Now);
+        context.Members.AddRange(
+            renewed,
+            WithEnd("Ended7DaysAgo", "2026-06-08T06:00"),
+            WithEnd("Ended8DaysAgo", "2026-06-08T05:00"),
+            WithEnd("Ended1DayAgo", "2026-06-14T20:00"),
+            WithEnd("EndsTomorrow", "2026-06-16T20:00"));
+        await context.SaveChangesAsync();
+
+        var home = (await new GetDashboardStatsHandler(context, Clock())
+            .Handle(new GetDashboardStatsQuery { IdTenant = 1 }, CancellationToken.None)).Value;
+
+        home.ToRenew.Select(m => (m.FullName.Split(' ')[0], m.DaysLeft)).Should().Equal(
+            ("EndedThisMorning", 0), ("EndsToday", 0),
+            ("Ended1DayAgo", -1), ("Ended7DaysAgo", -7),
+            ("EndsTomorrow", 1), ("EndsInSevenDays", 7));
+        home.InactiveMembers.Should().Be(3);
+    }
+
     private static ITimeService Clock()
     {
         var clock = new Mock<ITimeService>();
         clock.Setup(t => t.GetUtcNow()).Returns(Now);
         clock.Setup(t => t.GetLocalTodayAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(new DateTime(2026, 6, 15));
         clock.Setup(t => t.GetTenantTimeZoneIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync("America/Mexico_City");
+        clock.Setup(t => t.ConvertDateFromZoneId(It.IsAny<DateTime>(), It.IsAny<string>()))
+            .Returns((DateTime utc, string _) => utc.AddHours(-6));
         return clock.Object;
     }
 

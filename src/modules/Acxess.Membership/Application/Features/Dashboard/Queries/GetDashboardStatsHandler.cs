@@ -24,8 +24,6 @@ public class GetDashboardStatsHandler(
         var localToday = await timeService.GetLocalTodayAsync(request.IdTenant, cancellationToken);
         var startOfToday = await timeService.GetStartOfTodayUtcAsync(request.IdTenant, cancellationToken);
 
-        var expirationWarningThreshold = utcNow.AddDays(2);
-
         var membersBaseQuery = context.Members.AsNoTracking().Where(m => !m.IsDeleted);
 
         // Spec 002, R11: the same rules as the member list, so both numbers match.
@@ -41,49 +39,48 @@ public class GetDashboardStatsHandler(
             .WhereExpired(utcNow, startOfToday)
             .CountAsync(cancellationToken);
 
-        var topExpiringQuery = await membersBaseQuery
-            .Select(m => new 
+        var inactiveMembers = await membersBaseQuery
+            .WhereInactive(startOfToday)
+            .CountAsync(cancellationToken);
+
+        // Spec 002, R14: the last membership of each one ends from 7 days ago to 7 days ahead.
+        var from = startOfToday.AddDays(-7);
+        var to = startOfToday.AddDays(8);
+
+        var lastMemberships = await membersBaseQuery
+            .Select(m => new
             {
-                Member = m,
-                RelevantSub = m.SubscriptionMemberships
+                m.IdMember,
+                m.FirstName,
+                m.LastName,
+                m.PhotoUrl,
+                Last = m.SubscriptionMemberships
                     .Select(sm => sm.Subscription)
-                    .Where(s =>
-                        (s.CancelledAt.HasValue && s.CancelledAt <= expirationWarningThreshold) ||
-                        (!s.CancelledAt.HasValue && s.EndDate <= expirationWarningThreshold)
-                    )
-                    .OrderByDescending(s => s.CancelledAt ?? s.EndDate)
-                    .FirstOrDefault(),
-                HasFutureSub = m.SubscriptionMemberships
-                    .Select(s => s.Subscription)
-                    .Any(s => s.EndDate > expirationWarningThreshold && !s.CancelledAt.HasValue)
+                    .Where(s => !s.CancelledAt.HasValue)
+                    .OrderByDescending(s => s.EndDate)
+                    .Select(s => new { s.EndDate, s.SellingPlanName })
+                    .FirstOrDefault()
             })
-            .Where(x => x.RelevantSub != null && !x.HasFutureSub)
-            .OrderByDescending(x => x.RelevantSub!.CancelledAt ?? x.RelevantSub!.EndDate)
-            .Take(20)
+            .Where(x => x.Last!.EndDate >= from && x.Last.EndDate < to)
             .ToListAsync(cancellationToken);
 
-        var topExpiring = topExpiringQuery
-            .Select(x => 
+        var toRenew = lastMemberships
+            .Select(x => new
             {
-                var isCanceled = x.RelevantSub!.CancelledAt.HasValue;
-                var referenceDateUtc = isCanceled ? x.RelevantSub!.CancelledAt!.Value : x.RelevantSub!.EndDate;
-
-                var referenceDateLocal = timeService.ConvertDateFromZoneId(referenceDateUtc, timeZoneId);
-
-                var daysDiff = (referenceDateLocal.Date - localToday.Date).Days;
-
-                var namePlan = MembershipDisplayFormatters.GetSellingPlanName(x.RelevantSub.SellingPlanName, isCanceled);
-
-                return new ExpiringMemberItem(
-                    x.Member.IdMember,
-                    $"{x.Member.FirstName} {x.Member.LastName}",
-                    namePlan,
-                    referenceDateLocal,
-                    daysDiff,
-                    MembershipDisplayFormatters.GetInitials(x.Member.FirstName, x.Member.LastName),
-                    x.Member.PhotoUrl
-                );
+                x.Last!.EndDate,
+                Item = new ExpiringMemberItem(
+                    x.IdMember,
+                    $"{x.FirstName} {x.LastName}",
+                    x.Last.SellingPlanName,
+                    (timeService.ConvertDateFromZoneId(x.Last.EndDate, timeZoneId).Date - localToday.Date).Days,
+                    MembershipDisplayFormatters.GetInitials(x.FirstName, x.LastName),
+                    x.PhotoUrl)
             })
+            // Today by name, then the expired (most recent first), then the next ones (soonest first).
+            .OrderBy(x => x.Item.DaysLeft == 0 ? 0 : x.Item.DaysLeft < 0 ? 1 : 2)
+            .ThenBy(x => x.Item.DaysLeft == 0 ? 0 : x.Item.DaysLeft < 0 ? -x.EndDate.Ticks : x.EndDate.Ticks)
+            .ThenBy(x => x.Item.FullName)
+            .Select(x => x.Item)
             .ToList();
 
         return Result<DashboardStatsDto>.Success(new DashboardStatsDto
@@ -91,7 +88,8 @@ public class GetDashboardStatsHandler(
             ActiveMembers = activeMembers,
             ExpiredMembers = expiredMembers,
             ExpiringSoon = expiringSoon,
-            TopExpiringMembers = topExpiring
+            InactiveMembers = inactiveMembers,
+            ToRenew = toRenew
         });
     }
 }

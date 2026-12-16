@@ -92,7 +92,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Check: AC12, AC13, integration tests.
 - [x] **T16. Home indicators and "Cobrado hoy" (R11, R16).** Check whether a cancelled membership leaves its payment, and decide with the user if "Cobrado hoy" counts it.
   Check: AC11, AC19, integration test for the time zone.
-- [ ] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
+- [x] **T17. Member search on the home (R13).** Replaces "Renovar" and "Visita".
   Check: AC14, AC16.
 - [ ] **T18. "Por renovar" list and the look of the home (R14, R15, R18).** Phone and computer, as option A of the design canvas.
   Check: AC15, AC21.
