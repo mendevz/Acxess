@@ -2,8 +2,10 @@ namespace Acxess.Shared.IntegrationServices;
 
 public interface IBillingIntegrationService
 {
-    Task<MemberFinancialStatsDto> GetMemberStatsAsync(int memberId, CancellationToken cancellationToken = default);
-    Task<List<MemberTransactionSummaryDto>> GetMemberTransactionsAsync(int memberId, CancellationToken cancellationToken = default);
+    // Cancelled memberships are corrections: their payments do not count.
+    Task<MemberFinancialStatsDto> GetMemberStatsAsync(int memberId, IReadOnlyCollection<int> cancelledSubscriptionIds, CancellationToken cancellationToken = default);
+    // What the member paid, plus what others paid for the given memberships (groups).
+    Task<List<MemberPaymentDto>> GetMemberPaymentsAsync(int memberId, IReadOnlyCollection<int> subscriptionIds, CancellationToken cancellationToken = default);
 }
 
 public record MemberFinancialStatsDto(
@@ -14,12 +16,12 @@ public record MemberFinancialStatsDto(
     string PaymentBehaviorColor 
 );
 
-public record MemberTransactionSummaryDto(
-    int TransactionId,
+public record MemberPaymentDto(
     DateTime Date,
-    decimal TotalAmount,
-    string Status,
-    List<ItemTransactionDetail> ItemNames 
+    decimal Total,
+    int? IdMember,
+    string? PayerName,
+    List<PaymentLineDto> Lines
 );
 
-public record ItemTransactionDetail(string Description, decimal Total);
+public record PaymentLineDto(string Description, int? IdSubscription);

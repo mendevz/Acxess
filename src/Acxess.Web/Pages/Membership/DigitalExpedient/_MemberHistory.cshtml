@@ -1,45 +1,16 @@
-@using System.Globalization
 @using Acxess.Membership.Application.Features.Members.DTOs
 @model MemberHistoryDto
 
 <h3 class="ui-section-title px-4 pt-4 pb-3 shrink-0">Historial de actividad</h3>
 
 <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-    @if (!Model.Items.Any())
+    @if (!Model.Rows.Any())
     {
         <p class="px-4 py-3 border-t border-slate-100 dark:border-slate-700 text-sm text-gray-500 dark:text-gray-400">Sin actividad reciente</p>
     }
     else
     {
-        <ul>
-            @foreach (var item in Model.Items)
-            {
-                <li class="px-4 py-3 border-t border-slate-100 dark:border-slate-700">
-                    <div class="flex justify-between items-start gap-3">
-                        <span class="text-sm font-semibold break-words text-gray-800 dark:text-white">@item.Title</span>
-                        <span class="text-xs shrink-0 text-gray-600 dark:text-gray-400">@item.Date.ToString("dd MMM", new CultureInfo("es-ES"))</span>
-                    </div>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">@item.Date.ToString("hh:mm tt")</p>
-
-                    @if (item.Details.Any())
-                    {
-                        <div class="mt-1 text-xs text-gray-700 dark:text-gray-300 space-y-0.5">
-                            @foreach (var detail in item.Details)
-                            {
-                                <p class="break-words">@detail</p>
-                            }
-                            @if (item.Amount.HasValue)
-                            {
-                                <p class="flex justify-between pt-1 text-sm font-semibold text-gray-800 dark:text-white">
-                                    <span>Total</span>
-                                    <span>@item.Amount.Value.ToString("C", new CultureInfo("es-MX"))</span>
-                                </p>
-                            }
-                        </div>
-                    }
-                </li>
-            }
-        </ul>
+        <partial name="_MemberHistoryRows" model="Model.Rows" />
     }
 </div>
 

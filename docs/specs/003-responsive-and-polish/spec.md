@@ -1,6 +1,6 @@
 # Spec 003: Responsive app with one clean look
 
-Status: **Approved** (2026-12-16). The activity history (R17 to R19, AC14, AC15) was added the same day and is **pending approval**.
+Status: **Approved** (2026-12-16). The activity history (R17 to R19, AC14, AC15) was added the same day and approved.
 
 ## Problem
 
@@ -78,6 +78,7 @@ These rules turn "professional, not made by AI" into something that can be check
 - R17. The history has one row per membership of the member, newest first: plan name, amount paid, period (first and last date), date of payment, and the add-ons sold with it. A cancelled one says "Cancelada" and its reason, and its amount is crossed out. One without a payment says "Sin pago registrado". A group membership paid by another member says who paid.
 - R18. Between two memberships that are not cancelled, more than 7 days without one shows as a row "Sin membresía" with the time (days under one month, months from there).
 - R19. The member file shows the 5 newest memberships; "Ver historial completo" shows all, with the same rows. A payment of the member that belongs to no membership still appears, as its own row.
+- R20. "Total gastado" and "Hábito de pago" do not count the payments of cancelled memberships, like "Cobrado hoy".
 
 ### Cleanup
 
@@ -111,6 +112,4 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ## Open questions
 
-- **Total gastado.** It counts the payments of cancelled memberships; "Cobrado hoy" does not (spec 002: a cancelled membership is a correction). Should the member file stop counting them too? Proposed: yes, in T7b.
-
-Decided 2026-12-16: login is included with only the look rules; owners open the app from the home screen icon (iPhone); moving a member moves their whole history, the same rule as the cleanup of spec 002.
+None. Decided 2026-12-16: login is included with only the look rules; owners open the app from the home screen icon (iPhone); moving a member moves their whole history, the same rule as the cleanup of spec 002.

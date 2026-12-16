@@ -137,7 +137,10 @@ public class GetMemberDetailHandler(
             metrics: metrics
         );
         
-        var billingInfo = await billingService.GetMemberStatsAsync(member.IdMember, cancellationToken);
+        var billingInfo = await billingService.GetMemberStatsAsync(
+            member.IdMember,
+            [.. member.Subscriptions.Where(s => s.CancelledAt.HasValue).Select(s => s.IdSubscription)],
+            cancellationToken);
         var cultureMx = new CultureInfo("es-MX");
         var datePart = cultureMx.TextInfo.ToTitleCase(localJoinedDate.ToString("dd MMM yyyy", cultureMx));
         var activeSub = activeSubscriptions.FirstOrDefault();

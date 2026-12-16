@@ -2,17 +2,21 @@ namespace Acxess.Membership.Application.Features.Members.DTOs;
 
 public record MemberHistoryDto
 {
-    public int MemberId { get; set; }
-    public List<TimelineItemDto> Items { get; init; } = [];
+    public int MemberId { get; init; }
+    public List<HistoryRowDto> Rows { get; init; } = [];
 }
 
-public record TimelineItemDto
+// A membership (From and To), a time without one (Gap) or a payment that belongs to none. Dates are local.
+public record HistoryRowDto
 {
-    public string Title { get; init; } = string.Empty; 
-    public DateTime Date { get; init; }
-    public decimal? Amount { get; init; } 
-    public string Type { get; init; } = "Info"; 
-    public string Icon { get; init; } = "activity"; 
-    public string ColorClass { get; init; } = "gray";
-    public List<string> Details { get; init; } = []; 
+    public string Title { get; init; } = string.Empty;
+    public decimal? Amount { get; init; }
+    public DateTime? From { get; init; }
+    public DateTime? To { get; init; }
+    public DateTime? PaidOn { get; init; }
+    public string? PaidBy { get; init; }
+    public List<string> Extras { get; init; } = [];
+    public bool IsCancelled { get; init; }
+    public string? CancellationReason { get; init; }
+    public string? Gap { get; init; }
 }
