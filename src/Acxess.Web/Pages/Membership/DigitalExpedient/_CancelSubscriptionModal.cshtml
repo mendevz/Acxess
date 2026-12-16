@@ -1,23 +1,20 @@
 @model Acxess.Web.Pages.Membership.DigitalExpedient.IndexModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-<div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+<div class="ui-modal fixed"
      x-data="{ isLoading: false }"
      @@close-modal.window="$el.remove()" 
      @@click.self="$el.remove()">
 
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-md animate-in fade-in zoom-in duration-200 overflow-hidden border border-gray-100 dark:border-slate-700">
+    <div class="ui-modal-panel max-w-md">
         
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 flex justify-between items-center bg-red-50 dark:bg-red-900/20">
-            <h3 class="font-bold text-red-700 dark:text-red-400 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                Cancelar Suscripción
-            </h3>
-            <button @@click="$el.closest('.fixed').remove()" class="text-red-400 hover:text-red-600 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="ui-modal-head">
+            <h3 class="ui-section-title !text-red-700 dark:!text-red-400">Cancelar suscripción</h3>
+            <button type="button" aria-label="Cerrar" @@click="$el.closest('.fixed').remove()" class="ui-modal-close">
+                <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
 
-        <div id="modal-content">
+                <div id="modal-content">
             <form hx-headers='{"X-Branch": "@CurrentTenant.Id"}' hx-post="@Url.Page("Index", "CancelSubscription")"
                   hx-target="#modal-container"
                   hx-swap="innerHTML"
@@ -29,25 +26,25 @@
                 <input type="hidden" name="SubscriptionId" value="@Model.SelectedMember?.CurrentSubscriptionId" />
                 <input type="hidden" name="MemberId" value="@Model.SelectedMember?.IdMember" />
 
-                <div class="p-6 space-y-4">
+                <div class="p-4 space-y-4">
                     @* true: only the error of this action, not the ones of the other forms of the page. *@
-                    @Html.ValidationSummary(true, null, new { @class = "text-sm font-medium text-red-600 dark:text-red-400" })
-                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                    @Html.ValidationSummary(true, null, new { @class = "text-sm font-semibold text-red-700 dark:text-red-400" })
+                    <p class="text-sm text-gray-700 dark:text-gray-300">
                         ¿Estás seguro de cancelar la suscripción actual? Esta acción detendrá el acceso del socio inmediatamente.
                     </p>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Motivo de cancelación</label>
+                        <label class="ui-label">Motivo de cancelación</label>
                         <textarea name="Reason" rows="3" required maxlength="200"
-                                  class="w-full rounded-lg border-gray-300 dark:border-slate-600 dark:bg-slate-700/50 text-sm focus:ring-red-500 focus:border-red-500 p-2.5 placeholder-gray-400"
+                                  class="ui-field"
                                   placeholder="Ej. Solicitud del cliente, Error de captura..."></textarea>
                     </div>
                 </div>
 
-                <div class="px-6 py-4 bg-gray-50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-slate-700 flex justify-end gap-2">
-                    <button type="button" @@click="$el.closest('.fixed').remove()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Volver</button>
-                    <button type="submit" :disabled="isLoading" class="px-4 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center gap-2 disabled:opacity-70">
-                        <span x-text="isLoading ? 'Procesando...' : 'Confirmar Cancelación'"></span>
+                <div class="ui-modal-foot">
+                    <button type="button" @@click="$el.closest('.fixed').remove()" class="ui-btn-secondary">Volver</button>
+                    <button type="submit" :disabled="isLoading" class="ui-btn-danger disabled:opacity-70">
+                        <span x-text="isLoading ? 'Procesando...' : 'Confirmar cancelación'"></span>
                     </button>
                 </div>
             </form>

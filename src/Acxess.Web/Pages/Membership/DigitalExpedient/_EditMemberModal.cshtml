@@ -1,20 +1,17 @@
 @model Acxess.Web.Pages.Membership.DigitalExpedient.IndexModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
-<div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+<div class="ui-modal fixed"
      x-data="{ isLoading: false }"
      @@close-modal.window="$el.remove()" 
      @@click.self="$el.remove()">
 
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
+    <div class="ui-modal-panel max-w-lg">
         
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-slate-700 flex justify-between items-center bg-gray-50 dark:bg-slate-800/50">
-            <h3 class="font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                Editar Información
-            </h3>
-            <button @@click="$el.closest('.fixed').remove()" class="text-gray-400 hover:text-gray-600">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <div class="ui-modal-head">
+            <h3 class="ui-section-title">Editar información</h3>
+            <button type="button" aria-label="Cerrar" @@click="$el.closest('.fixed').remove()" class="ui-modal-close">
+                <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
 
@@ -28,11 +25,11 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="EditMemberInput.Id" />
 
-                <div class="p-6 space-y-4">
+                <div class="p-4 space-y-4">
                     
                     @if (!ViewData.ModelState.IsValid)
                     {
-                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-3 rounded-lg text-xs font-medium">
+                        <div class="ui-alert">
                             <ul class="list-disc list-inside">
                                 @foreach (var entry in ViewData.ModelState)
                                 {
@@ -50,35 +47,35 @@
                         </div>
                     }
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Nombre <span class="text-red-500">*</span></label>
-                            <input asp-for="EditMemberInput.FirstName" class="form-input-acxess" />
-                            <span asp-validation-for="EditMemberInput.FirstName" class="text-xs text-red-500"></span>
+                            <label class="ui-label">Nombre <span class="text-red-500">*</span></label>
+                            <input asp-for="EditMemberInput.FirstName" class="ui-field" />
+                            <span asp-validation-for="EditMemberInput.FirstName" class="text-xs text-red-700 dark:text-red-400"></span>
                         </div>
                         
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Apellido <span class="text-red-500">*</span></label>
-                            <input asp-for="EditMemberInput.LastName" class="form-input-acxess" />
-                            <span asp-validation-for="EditMemberInput.LastName" class="text-xs text-red-500"></span>
+                            <label class="ui-label">Apellido <span class="text-red-500">*</span></label>
+                            <input asp-for="EditMemberInput.LastName" class="ui-field" />
+                            <span asp-validation-for="EditMemberInput.LastName" class="text-xs text-red-700 dark:text-red-400"></span>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Teléfono</label>
-                        <input asp-for="EditMemberInput.Phone" type="tel" class="form-input-acxess" />
+                        <label class="ui-label">Teléfono</label>
+                        <input asp-for="EditMemberInput.Phone" type="tel" class="ui-field" />
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Correo Electrónico</label>
-                        <input asp-for="EditMemberInput.Email" type="email" class="form-input-acxess" />
+                        <label class="ui-label">Correo electrónico</label>
+                        <input asp-for="EditMemberInput.Email" type="email" class="ui-field" />
                     </div>
                 </div>
 
-                <div class="px-6 py-4 bg-gray-50 dark:bg-slate-800/50 border-t border-gray-100 dark:border-slate-700 flex justify-end gap-2">
-                    <button type="button" @@click="$el.closest('.fixed').remove()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Cancelar</button>
-                    <button type="submit" :disabled="isLoading" class="px-4 py-2 text-sm font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-70">
-                        <span x-text="isLoading ? 'Guardando...' : 'Guardar Cambios'"></span>
+                <div class="ui-modal-foot">
+                    <button type="button" @@click="$el.closest('.fixed').remove()" class="ui-btn-secondary">Cancelar</button>
+                    <button type="submit" :disabled="isLoading" class="ui-btn-primary disabled:opacity-70">
+                        <span x-text="isLoading ? 'Guardando...' : 'Guardar cambios'"></span>
                     </button>
                 </div>
             </form>

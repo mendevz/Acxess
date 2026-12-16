@@ -73,6 +73,19 @@ body { font-family: 'Inter', sans-serif; }
 
     .ui-field { @apply w-full min-h-11 px-3 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-sm text-gray-900 dark:text-white; }
 
+    .ui-btn-danger { @apply min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 lg:px-5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold cursor-pointer; }
+
+    .ui-label { @apply block mb-1 text-sm font-semibold text-gray-700 dark:text-gray-300; }
+    .ui-alert { @apply p-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 text-sm text-red-700 dark:text-red-300; }
+
+    /* Modals. The view keeps the class "fixed": the close buttons look for it. Top-aligned on a phone so the keyboard does not cover the buttons. */
+    .ui-modal { @apply inset-0 z-[100] flex items-start sm:items-center justify-center bg-black/60 px-4; padding-top: calc(1rem + env(safe-area-inset-top)); padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+    .ui-modal-panel { @apply w-full max-h-full overflow-y-auto bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-[14px] shadow-xl; }
+    .ui-modal-head { @apply sticky top-0 z-10 flex items-center justify-between gap-3 pl-4 pr-2 py-1.5 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700; }
+    .ui-modal-close { @apply shrink-0 w-11 h-11 flex items-center justify-center rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer; }
+    .ui-modal-foot { @apply sticky bottom-0 flex gap-2 sm:justify-end p-3 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-slate-700; }
+    .ui-modal-foot > * { @apply grow sm:grow-0; }
+
     .ui-row { @apply flex items-center gap-2.5 px-3.5 lg:px-4 py-1.5 border-b border-slate-100 dark:border-slate-700 last:border-b-0; }
 
     .ui-status { @apply text-xs font-semibold text-gray-600 dark:text-gray-400; }
