@@ -83,6 +83,13 @@
             <p class="text-sm break-words text-gray-600 dark:text-gray-400">
                 ID: @m.IdMember@(string.IsNullOrWhiteSpace(m.Phone) ? "" : $" · {m.Phone}")
             </p>
+            @if (CurrentTenant.Branches.Count > 1)
+            {
+                @* The file is always read in the branch of the member, so it is the current one of the request. *@
+                <p class="text-sm break-words text-gray-600 dark:text-gray-400">
+                    Sucursal: <span class="font-semibold">@CurrentTenant.Branches.FirstOrDefault(b => b.Id == CurrentTenant.Id)?.Name</span>
+                </p>
+            }
             @if (!string.IsNullOrWhiteSpace(m.Email))
             {
                 <p class="text-sm break-all text-gray-600 dark:text-gray-400">@m.Email</p>

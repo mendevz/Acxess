@@ -98,6 +98,43 @@ public class MemberListPageTests(CustomWebApplicationFactory factory) : IAsyncLi
         html.Should().NotContain("aria-label=\"Sucursal\"");
     }
 
+    // Spec 003, R13 and AC10.
+    [Fact]
+    public async Task The_File_Names_The_Branch_Of_The_Member_Only_With_Two_Or_More()
+    {
+        var two = await GetAsync($"{Page}?handler=MemberDetail&id={_beto}", branch: "2");
+
+        var one = await SignedIn.Browser(factory, """[{"id":2,"name":"Sur"}]""")
+            .GetStringAsync($"{Page}?handler=MemberDetail&id={_beto}&branch=2");
+
+        two.Should().Contain("Sucursal: <span class=\"font-semibold\">Sur</span>");
+        WebUtility.HtmlDecode(one).Should().Contain("Beto").And.NotContain("Sucursal:");
+    }
+
+    // Spec 003, R16: a moved member keeps the names of what was bought in the other branch.
+    [Fact]
+    public async Task The_File_Keeps_The_Names_Of_A_Plan_And_An_AddOn_Of_Another_Branch()
+    {
+        using var scope = factory.Services.CreateScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<CatalogModuleContext>();
+        var plan = SellingPlan.Create(1, "Plan Norte", 1, 1, DurationSubscriptionUnit.Months, 450m, 1, DateTime.UtcNow);
+        var locker = AddOn.Create(1, "LOCKER", "Casillero Norte", 50m, true);
+        var foreign = AddOn.Create(3, "OTHER", "De otro dueño", 50m, true);
+        catalog.SellingPlans.Add(plan);
+        catalog.AddOns.AddRange(locker, foreign);
+        await catalog.SaveChangesAsync();
+        var context = scope.ServiceProvider.GetRequiredService<MembershipModuleContext>();
+        var moved = Member.Create(2, "Mario", "Movido", 1, DateTime.UtcNow);
+        moved.Subscribe(plan.IdSellingPlan, "Plan Norte", 450m, 1, 1, DurationSubscriptionUnit.Months, [],
+            [new(locker.IdAddOn, "LOCKER", "Casillero Norte", 50m), new(foreign.IdAddOn, "OTHER", "De otro dueño", 50m)], DateTime.UtcNow);
+        context.Members.Add(moved);
+        await context.SaveChangesAsync();
+
+        var file = await GetAsync($"{Page}?handler=MemberDetail&id={moved.IdMember}", branch: "2");
+
+        file.Should().Contain("Plan Norte").And.Contain("Casillero Norte").And.NotContain("De otro dueño");
+    }
+
     private async Task<string> GetAsync(string url, string? branch = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, url);

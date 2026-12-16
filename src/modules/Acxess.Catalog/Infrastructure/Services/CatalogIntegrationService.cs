@@ -1,6 +1,7 @@
 using Acxess.Catalog.Domain.Constants;
 using Acxess.Catalog.Domain.Errors;
 using Acxess.Catalog.Infrastructure.Persistence;
+using Acxess.Shared.Abstractions;
 using Acxess.Shared.IntegrationServices;
 using Acxess.Shared.ResultManager;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ namespace Acxess.Catalog.Infrastructure.Services;
 
 public class CatalogIntegrationService(
     CatalogModuleContext context,
+    ICurrentTenant currentTenant,
     ILogger<CatalogIntegrationService> logger) : ICatalogIntegrationService
 {
     public async Task<Result<PlanIntegrationDto>> GetPlanInfoAsync(int planId, CancellationToken ct = default)
@@ -58,9 +60,12 @@ public class CatalogIntegrationService(
 
     public async Task<List<string>> GetAddOnNamesAsync(List<int> addOnIds, CancellationToken ct = default)
     {
+        // All the branches of the user: a moved member keeps the add-ons sold in the old one (spec 003, R16).
+        var branchIds = currentTenant.Branches.Select(b => b.Id).ToList();
         var query = context.AddOns
+            .IgnoreQueryFilters()
             .AsNoTracking()
-            .Where(a => addOnIds.Contains(a.IdAddOn));
+            .Where(a => addOnIds.Contains(a.IdAddOn) && branchIds.Contains(a.IdTenant));
        
         query = query.Where(a => a.AddOnKey != AddOnDefaults.Inscription.Key);
         

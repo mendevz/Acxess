@@ -39,7 +39,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: what was paid, which period it covered and the time without a membership.
   Check: tests; a member with renewals, a cancelled membership and a gap, at 360 px and 1280 px.
 
-- [ ] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `_CancelSubscriptionModal`, `_DeleteMemberModal`, `_ActionSuccess`, `Shared/_ImageCaptureModal`. No modal goes under the status bar (safe areas).
+- [x] **T8. Member modals (R9).** `_EditMemberModal`, `_MemberHistoryModal`, `_AssignCouponModal`, `_CancelSubscriptionModal`, `_DeleteMemberModal`, `_ActionSuccess`, `Shared/_ImageCaptureModal`. No modal goes under the status bar (safe areas).
   Check the screen: each modal at 360 px with the keyboard open; the photo capture still works.
 
 ## Part 3: the member's branch
