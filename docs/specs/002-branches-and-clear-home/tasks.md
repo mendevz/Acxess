@@ -96,9 +96,9 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Check: AC14, AC16.
 - [x] **T18. "Por renovar" list and the look of the home (R14, R15, R18).** Phone and computer, as option A of the design canvas.
   Check: AC15, AC21.
-- [ ] **T18b. Branch selector (R17).** Reuse `_TenantSwitcher.cshtml` and `/Shared/ChangeTenant`; change the form, not the logic.
+- [x] **T18b. Branch selector (R17).** Reuse `_TenantSwitcher.cshtml` and `/Shared/ChangeTenant`; change the form, not the logic.
   Check: AC9, AC20.
-- [ ] **T19. Release 2.** `/code-review`, user publishes, AC11 to AC16 and AC19 to AC21 in production, spec marked `Done`.
+- [ ] **T19. Release 2.** Postponed (decided 2026-12-15): published together with spec 003. `/code-review`, user publishes, AC11 to AC16 and AC19 to AC21 in production, spec marked `Done`.
 
 ## Outside this spec
 
