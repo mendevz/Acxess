@@ -84,7 +84,7 @@ One screen per task. The rule in every one: change classes and wrappers, **never
 | Catalog hub | `Catalog/Index`, `Catalog/Shared/*` | Responsive hub and shared filter and empty states |
 | Plans | `Catalog/SellingPlans/*` | List as rows on the phone, form in one column |
 | Access tiers, add-ons | `Catalog/AccessTiers/*`, `Catalog/AddOns/*` | Tables become rows on the phone |
-| Promotions | `Catalog/Promotions/*` | Same |
+| Promotions | `Catalog/Promotions/*` | Skipped (2026-12-16): no screen links to it |
 | Login | `Identity/Login` | Look rules, frame fix of T2; its own layout stays |
 | Shared states | `Shared/_ErrorState`, `_FormFeedback`, `_Toast` | R10: one look, done before the screens so they reuse it |
 

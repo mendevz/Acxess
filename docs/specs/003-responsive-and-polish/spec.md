@@ -59,7 +59,7 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ### Screens
 
-- R7. **Catalogs** (list and the forms of plans, access tiers, add-ons and promotions) work on a phone: lists become rows that fit the width, forms use one column, and the save and cancel buttons can be reached. Same fields, same order.
+- R7. **Catalogs** (list and the forms of plans, access tiers and add-ons) work on a phone: lists become rows that fit the width, forms use one column, and the save and cancel buttons can be reached. Same fields, same order. Promotions is left as it is: no screen links to it (decided 2026-12-16).
 - R8. **Mostrador and Socios** (with the member file, its history and its modals) follow the look rules and fit a phone. Same flows, same fields.
 - R9. On a phone a modal fits the screen, scrolls inside, and its main button can be reached without zooming.
 - R10. Empty, loading and error states look the same on every screen, reusing `_ErrorState`, `_FormFeedback` and `_Toast`.
@@ -86,7 +86,7 @@ These rules turn "professional, not made by AI" into something that can be check
 
 ## Acceptance criteria
 
-- [ ] AC1. On a 360 px phone and on a 1280 px computer, login, the home, Mostrador, Socios (with its modals) and the five catalog screens have no horizontal scroll, no text cut in the middle of a word and no hidden button.
+- [ ] AC1. On a 360 px phone and on a 1280 px computer, login, the home, Mostrador, Socios (with its modals) and the four catalog screens have no horizontal scroll, no text cut in the middle of a word and no hidden button.
 - [ ] AC2. On a phone, from any screen, Catálogos, the theme switch and Cerrar sesión are reached in two taps. Every menu item shows its name.
 - [ ] AC3. On a computer the side menu shows the names and marks the current screen.
 - [ ] AC4. On an iPhone and an Android phone, in the browser and as an installed app, in light and dark mode: no strip of another colour at the top, and the bottom bar is not covered. Screenshots of the four cases go in the PR.
