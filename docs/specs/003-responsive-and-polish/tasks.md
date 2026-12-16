@@ -18,13 +18,13 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: names under the icons; Catálogos on the phone inside "Más".
   Check: AC2, AC3.
 
-- [ ] **T4. Screen title (R4).** `Shared/_PageHeader.cshtml` with the home header markup; each screen sets `ViewData["Title"]`.
+- [x] **T4. Screen title (R4).** `Shared/_PageHeader.cshtml` with the home header markup; each screen sets `ViewData["Title"]`.
   Owner sees: the name of the screen at the top.
   Check: every screen shows its name; the home is unchanged.
 
 - [ ] **T5. Shared states (R10).** `_ErrorState`, `_FormFeedback` and `_Toast` follow the look rules.
   Owner sees: the same messages, quieter.
-  Check the screen: an error, a saved message and an empty list.
+  Check the screen: an error and a saved message. Nothing fires `_Toast`, so it was not restyled (T18 deletes it). Empty lists are restyled with their screens (T6, T13).
 
 ## PR 2: Socios
 
@@ -72,7 +72,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 - [ ] **T17. Login (R11b).** Look rules and the head of T2, on its own layout.
   Check the screen: log in, wrong password, the loading state; AC4 for login on a phone.
-- [ ] **T18. Cleanup (R12).** Delete `_Navbar`, `_Sidebar`, `_LateralSlider`, the `.active-module`, `.inactive-module` and `.tooltip` blocks (unused since T3), the Ctrl+K handler, and `.form-input-acxess` once every screen uses `.ui-field`.
+- [ ] **T18. Cleanup (R12).** Delete `_Navbar`, `_Sidebar`, `_LateralSlider`, `_Toast` (nothing fires it), the `.active-module`, `.inactive-module` and `.tooltip` blocks (unused since T3), the Ctrl+K handler, and `.form-input-acxess` once every screen uses `.ui-field`.
   Check: AC5 on all of `src/Acxess.Web/Pages`, AC9. AC5 also reaches the 11 px texts of the home and the branch selector: decide with the user.
 
 ## Release
