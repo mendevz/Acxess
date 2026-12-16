@@ -1,43 +1,43 @@
-<div class="dark:bg-slate-800/50">
-    <div class="flex flex-col gap-2" >
-        <span id="branch-name" class="text-gray-400 font-normal text-xs text-center">@(CurrentTenant.Name ?? "Invitado")</span>
-        <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-2 text-center">
-            Modo de Operación
+<div class="space-y-2">
+    <div class="flex flex-col gap-1" >
+        <span id="branch-name" class="text-sm font-semibold text-gray-800 dark:text-white">@(CurrentTenant.Name ?? "Invitado")</span>
+        <label class="ui-label !mb-0">
+            Modo de operación
         </label>
     </div>
-    <div class="flex bg-slate-200 dark:bg-slate-800 p-1 rounded-lg">
+    <div class="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
         
         <button 
             type="button" 
             @@click="setMode('new')"
-            :class="mode === 'new' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
-            class="flex-1 py-2 rounded-md transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            :class="mode === 'new' ? 'bg-white dark:bg-slate-700 border-gray-300 dark:border-slate-600 text-blue-700 dark:text-blue-300' : 'border-transparent text-gray-600 dark:text-gray-400'"
+            class="flex-1 min-h-12 rounded-[10px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            <span class="text-[10px] sm:text-sm font-bold">NUEVO</span>
+            <span class="text-xs font-semibold">Nuevo</span>
         </button>
 
         <button 
             type="button" 
             @@click="setMode('renew')"
-            :class="mode === 'renew' ? 'bg-white dark:bg-slate-600 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
-            class="flex-1 py-2 rounded-md transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            :class="mode === 'renew' ? 'bg-white dark:bg-slate-700 border-gray-300 dark:border-slate-600 text-blue-700 dark:text-blue-300' : 'border-transparent text-gray-600 dark:text-gray-400'"
+            class="flex-1 min-h-12 rounded-[10px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
-            <span class="text-[10px] sm:text-sm font-bold">RENOVAR</span>
+            <span class="text-xs font-semibold">Renovar</span>
         </button>
         
         <button 
             type="button" 
             @@click="setMode('visit')"
-            :class="mode === 'visit' ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
-            class="flex-1 py-2 rounded-md transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            :class="mode === 'visit' ? 'bg-white dark:bg-slate-700 border-gray-300 dark:border-slate-600 text-blue-700 dark:text-blue-300' : 'border-transparent text-gray-600 dark:text-gray-400'"
+            class="flex-1 min-h-12 rounded-[10px] border flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
             </svg>
-            <span class="text-[10px] sm:text-sm font-bold">VISITA</span>
+            <span class="text-xs font-semibold">Visita</span>
         </button>
     </div>
 </div>

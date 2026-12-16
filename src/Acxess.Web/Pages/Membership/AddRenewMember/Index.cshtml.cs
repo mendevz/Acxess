@@ -265,7 +265,7 @@ public class IndexModel(IMediator mediator, ICurrentTenant currentTenant) : Page
         if (dto.IsRenewal)
         {
             notaVigenciaHtml = $@"            
-            <div id='nota-vigencia' hx-swap-oob='true' class='text-[11px] text-blue-600/80 dark:text-blue-400 mt-2 italic border-t border-blue-200 dark:border-blue-800 pt-2 leading-tight'>                
+            <div id='nota-vigencia' hx-swap-oob='true' class='text-xs text-blue-600/80 dark:text-blue-400 mt-2 italic border-t border-blue-200 dark:border-blue-800 pt-2 leading-tight'>                
                 * Los días del nuevo plan cuentan desde el <span class='font-bold'>{startStr}</span>, fin de su membresía anterior.            
             </div>";
         }

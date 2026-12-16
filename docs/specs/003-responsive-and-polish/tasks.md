@@ -52,7 +52,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing yet.
   Check: integration tests of the plan, including the forged branch and a failure halfway; AC12.
 
-- [ ] **T11. "Cambiar sucursal" in the file (R14, R16).** Branch list (pattern of the branch selector), confirmation with the numbers, reload in the new branch. Check the renewal page with a plan of another branch.
+- [x] **T11. "Cambiar sucursal" in the file (R14, R16).** Branch list (pattern of the branch selector), confirmation with the numbers, reload in the new branch. Check the renewal page with a plan of another branch.
   Owner sees: they can move a member.
   Check: AC11 and AC13 in the browser with test data.
 
