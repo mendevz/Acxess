@@ -12,7 +12,7 @@
 
     <partial name="/Pages/Shared/_PageHeader.cshtml" />
 
-    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-y-auto lg:overflow-hidden">
+    <main :class="{ 'max-lg:content-start': selectedMemberId }" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] gap-0 overflow-y-auto lg:overflow-hidden">
 
         @{
             var members = Model.MembersResponse;
@@ -92,7 +92,7 @@
         </section>
 
         <section id="member-detail-container" 
-                 class="lg:col-span-5 xl:col-span-6 bg-gray-50 dark:bg-[#0f1523] flex flex-col overflow-y-visible lg:overflow-y-auto custom-scrollbar relative" 
+                 class="lg:col-span-5 xl:col-span-6 lg:min-h-0 space-y-3 px-4 lg:px-3 pt-3 lg:pt-0 pb-3 lg:overflow-y-auto custom-scrollbar" 
                  x-show="selectedMemberId" x-cloak>
             @if (Model.SelectedMember != null)
             {
@@ -107,7 +107,7 @@
         </section>
         
         <section id="member-history-container" 
-                 class="lg:col-span-3 bg-white dark:bg-slate-800 lg:border-l border-t lg:border-t-0 border-gray-200 dark:border-slate-700 flex flex-col z-10 lg:h-full" 
+                 class="ui-card lg:col-span-3 lg:min-h-0 mx-4 mb-3 lg:ml-0 lg:mr-8 flex flex-col lg:overflow-hidden" 
                  x-show="selectedMemberId" x-cloak>
             @if (Model.InitialMemberHistory != null)
             {

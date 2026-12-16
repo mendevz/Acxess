@@ -28,7 +28,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Part 2: Socios
 
-- [ ] **T6. Pilot: member list.** `DigitalExpedient/Index` and `_MembersList`, with the shared classes.
+- [x] **T6. Pilot: member list.** `DigitalExpedient/Index` and `_MembersList`, with the shared classes.
   Owner sees: the member list with the look of the home.
   Check the screen; **the user approves the look on their phone before T7.** What they change here is applied to all later tasks.
 
