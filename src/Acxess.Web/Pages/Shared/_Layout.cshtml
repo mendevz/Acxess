@@ -1,27 +1,7 @@
-﻿@using System.Reflection
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @using Acxess.Identity.Domain.Entities
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
-@{
-    var appVersion = Assembly
-        .GetExecutingAssembly()
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
-        ?.InformationalVersion ?? "1.0.0-dev";
-    
-    appVersion = appVersion.Split('+')[0];
-    
-    string GetNavLinkClass(string path, bool exact = false)
-    {
-        var currentPath = Context.Request.Path.Value?.ToLower() ?? "/";
-        var targetPath = path.ToLower();
-        var  isActive = exact ? currentPath == targetPath : currentPath.StartsWith(targetPath) && targetPath != "/";
-
-        return isActive 
-            ? "active-module" 
-            : "inactive-module";
-    }
-}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -54,58 +34,15 @@
     </script>
 </head>
 
-<body class="bg-slate-900 h-dvh w-screen overflow-hidden flex flex-col md:flex-row pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+<body class="bg-slate-900 h-dvh w-screen overflow-hidden flex flex-col lg:flex-row pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
       x-data="{ ...layout() }"
       @@keydown.window.ctrl.k.prevent="toggleSearch()"
       @@keydown.window.escape="searchOpen = false">
       @Html.AntiForgeryToken()
 
-      <nav class="w-full h-16 md:w-20 md:h-full bg-slate-900 flex flex-row md:flex-col items-center justify-between px-2 md:px-0 md:py-6 z-50  shrink-0 order-first border-t border-slate-800 md:border-t-0">
+      <partial name="Shared/_AppNav" />
 
-        <div class="flex flex-row md:flex-col w-full md:w-full h-full md:h-auto items-center justify-evenly md:justify-start md:gap-2">
-            
-            <a href="/" class="menu-item group relative flex-1 md:flex-none w-full h-full md:h-12 flex items-center justify-center cursor-pointer transition-all @GetNavLinkClass("/", true)" >
-                <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                <span class="tooltip">Información General <span class="text-gray-400 text-[10px] ml-1">Ctrl+1</span></span>
-            </a>
-
-            <a href="/Membership/AddRenewMember" class="menu-item group relative flex-1 md:flex-none w-full h-full md:h-12 flex items-center justify-center cursor-pointer transition-all @GetNavLinkClass("/Membership/AddRenewMember")">
-                <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                <span class="tooltip">Mostrador Rápido<span class="text-gray-400 text-[10px] ml-1">Ctrl+2</span></span>
-            </a>
-
-            <a href="/Membership/DigitalExpedient" class="menu-item group relative flex-1 md:flex-none w-full h-full md:h-12 flex items-center justify-center cursor-pointer transition-all @GetNavLinkClass("/Membership/DigitalExpedient")">
-                <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                <span class="tooltip">Socios<span class="text-gray-400 text-[10px] ml-1">Ctrl+3</span></span>
-            </a>
-
-            <a href="/Catalog" class="hidden md:flex menu-item group relative md:flex-none w-full h-full md:h-12 items-center justify-center cursor-pointer transition-all @GetNavLinkClass("/Catalog")">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
-                <span class="tooltip">Catálogos <span class="text-gray-400 text-[10px] ml-1">Ctrl+4</span></span>
-            </a>
-            
-        </div>
-
-        <div class="flex flex-row md:flex-col items-center justify-end md:justify-center h-full md:h-auto w-auto md:w-full md:mt-auto gap-3 md:gap-4 shrink-0 px-2 md:px-0">
-    
-            <button type="button" @@click="toggleTheme()" class="flex items-center justify-center text-slate-500 hover:text-blue-400 transition-colors">
-                <svg x-show="darkMode" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                <svg x-show="!darkMode" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
-            </button>
-
-            <form asp-area="" asp-page="/Identity/LogOut" method="post" class="flex items-center">
-                <button type="submit" class="text-slate-500 hover:text-red-500 transition-colors">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                </button>
-            </form>
-            
-            <div class="hidden md:flex w-full items-center justify-center mt-auto pb-2">
-                <span class="text-[9px] text-slate-600 font-mono select-all" title="Versión del sistema">@(appVersion)</span>
-            </div>
-        </div>
-      </nav>
-
-    <div class="flex-1 flex flex-col h-full overflow-hidden relative pb-[env(safe-area-inset-bottom)] bg-gray-100 dark:bg-[#0b0f19]">
+    <div class="flex-1 flex flex-col h-full overflow-hidden relative lg:pb-[env(safe-area-inset-bottom)] bg-gray-100 dark:bg-[#0b0f19]">
         <main class="flex-1 overflow-hidden">
             <div class="h-full w-full flex text-gray-400 bg-slate-300 dark:bg-[#0b0f19]">
                 @RenderBody()

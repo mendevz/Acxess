@@ -10,7 +10,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
   Owner sees: nothing.
   Check: build passes; the home looks the same at 360 px and 1280 px.
 
-- [ ] **T2. Top of the phone (R5, R6).** Cause confirmed on an iPhone with the installed icon (see the plan). Viewport, `h-dvh`, safe areas and `theme-color`, as in the plan.
+- [ ] **T2. Top of the phone (R5, R6).** *Approved 2026-12-16; the phone check is pending (T19).* Cause confirmed on an iPhone with the installed icon (see the plan). Viewport, `h-dvh`, safe areas and `theme-color`, as in the plan.
   Owner sees: no strip; pinch zoom works.
   Check: AC4 and AC7 by the user on an iPhone and an Android phone, browser and installed, light and dark. If the iPhone icon still shows the strip, remove it, add it again and check once more.
 
@@ -72,8 +72,8 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 - [ ] **T17. Login (R11b).** Look rules and the head of T2, on its own layout.
   Check the screen: log in, wrong password, the loading state; AC4 for login on a phone.
-- [ ] **T18. Cleanup (R12).** Delete `_Navbar`, `_Sidebar`, `_LateralSlider`, the second `.active-module` and `.tooltip` blocks, the Ctrl+K handler, and `.form-input-acxess` once every screen uses `.ui-field`.
-  Check: AC5 on all of `src/Acxess.Web/Pages`, AC9.
+- [ ] **T18. Cleanup (R12).** Delete `_Navbar`, `_Sidebar`, `_LateralSlider`, the `.active-module`, `.inactive-module` and `.tooltip` blocks (unused since T3), the Ctrl+K handler, and `.form-input-acxess` once every screen uses `.ui-field`.
+  Check: AC5 on all of `src/Acxess.Web/Pages`, AC9. AC5 also reaches the 11 px texts of the home and the branch selector: decide with the user.
 
 ## Release
 
