@@ -1,4 +1,5 @@
 using System.Globalization;
+using Acxess.Billing.Domain.Entities;
 using Acxess.Billing.Infrastructure.Persistence;
 using Acxess.Shared.IntegrationServices;
 using Microsoft.EntityFrameworkCore;
@@ -79,5 +80,21 @@ public class BillingIntegrationService(
                     .Select(d => new PaymentLineDto(d.Description, d.IdSubscription)).ToList()
             ))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task MoveMemberPaymentsAsync(int memberId, int targetTenantId, CancellationToken cancellationToken = default)
+    {
+        // The IDs first: once a payment changes branch, the tenant filter no longer finds it.
+        var ids = await context.MemberTransactions
+            .Where(t => t.IdMember == memberId)
+            .Select(t => t.IdMemberTransaction)
+            .ToListAsync(cancellationToken);
+
+        await context.Set<MemberTransactionDetail>()
+            .Where(d => ids.Contains(d.IdMemberTransaction))
+            .ExecuteUpdateAsync(set => set.SetProperty(d => d.IdTenant, targetTenantId), cancellationToken);
+        await context.MemberTransactions
+            .Where(t => ids.Contains(t.IdMemberTransaction))
+            .ExecuteUpdateAsync(set => set.SetProperty(t => t.IdTenant, targetTenantId), cancellationToken);
     }
 }

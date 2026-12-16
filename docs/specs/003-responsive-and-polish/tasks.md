@@ -44,7 +44,7 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 ## Part 3: the member's branch
 
-- [ ] **T9. Branch in the member file (R13), names after a move (R16).** The label with two or more branches. Plan name from the snapshot when the catalog does not have it; add-on names from the user's branches.
+- [x] **T9. Branch in the member file (R13), names after a move (R16).** The label with two or more branches. Plan name from the snapshot when the catalog does not have it; add-on names from the user's branches.
   Owner sees: the member's branch in the file.
   Check: AC10; unit or integration test for a plan and an add-on of another branch.
 
