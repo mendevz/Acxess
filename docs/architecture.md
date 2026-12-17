@@ -57,7 +57,7 @@ The same Docker image runs in two containers ([`docker-compose.prod.yml`](../src
 | `acxess-migrator` | Starts with `--migrate-only`: applies the migrations of every module and runs the seeders, then stops. |
 | `acxess-web` | Starts only after the migrator ends with success (`RUN_MIGRATIONS=false`). Serves the app. |
 
-**Background job.** `DailyExpirationReportWorker` (Membership) runs inside `acxess-web`. Every day at 08:30, in the time zone of each gym, it sends the expiration report to the gym owners by WhatsApp. Only **one** `acxess-web` may run: two servers with the app up would send every message twice.
+**Background job.** `DailyExpirationReportWorker` (Membership) runs inside `acxess-web`. Every day at 08:30, in the time zone of each gym, it sends the expiration report to the gym owners by WhatsApp. `WeeklySummaryWorker` (same module) does the same every Saturday at 12:00 with the week's summary ([spec 004](specs/004-weekly-summary/spec.md)); a week missed because the app was down is not sent later. Only **one** `acxess-web` may run: two servers with the app up would send every message twice.
 
 **Configuration.** `appsettings.json`, then environment variables on top. In production the variables come from `/opt/acxess/.env`, written by Ansible from the Vault ([ADR 0006](adrs/0006-ansible-vault-is-the-only-source-of-secrets.md)), and `docker-compose.prod.yml` maps them to .NET names (for example `ConnectionStrings__Default`). Known gap: the BetterStack token is still in `appsettings.json`.
 
