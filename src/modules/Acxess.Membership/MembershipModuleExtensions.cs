@@ -26,6 +26,7 @@ public static class MembershipModuleExtensions
         services.AddScoped<IDataSeeder, MembershipSeeder>();
 
         services.AddHostedService<DailyExpirationReportWorker>();
+        services.AddHostedService<WeeklySummaryWorker>();
 
         return services;
     }

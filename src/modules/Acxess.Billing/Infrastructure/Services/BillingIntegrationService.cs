@@ -82,6 +82,17 @@ public class BillingIntegrationService(
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<decimal> GetPaymentsTotalAsync(int tenantId, DateTime fromUtc, DateTime toUtc, IReadOnlyCollection<int> cancelledSubscriptionIds, CancellationToken cancellationToken = default)
+    {
+        return await context.MemberTransactions
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(t => t.IdTenant == tenantId
+                && t.TransactionDate >= fromUtc && t.TransactionDate < toUtc
+                && !t.Details.Any(d => d.IdSubscription != null && cancelledSubscriptionIds.Contains(d.IdSubscription.Value)))
+            .SumAsync(t => t.Total, cancellationToken);
+    }
+
     public async Task MoveMemberPaymentsAsync(int memberId, int targetTenantId, CancellationToken cancellationToken = default)
     {
         // The IDs first: once a payment changes branch, the tenant filter no longer finds it.

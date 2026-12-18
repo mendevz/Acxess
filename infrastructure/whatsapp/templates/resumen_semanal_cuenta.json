@@ -1,0 +1,18 @@
+{
+  "name": "resumen_semanal_cuenta",
+  "language": "es_MX",
+  "category": "UTILITY",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Hola {{1}}, resumen semanal de tu cuenta de Acxess para {{2}}: esta semana registraste {{3}} renovaciones y {{4}} socios nuevos, por {{5}}. Vencieron y no tienen renovación registrada: {{6}}. Si alguno ya renovó, regístralo en tu cuenta.",
+      "example": {
+        "body_text": [["Mauro", "Box Demo", "5", "2", "$4,500", "Juan Pérez, Ana López, Luis Gómez"]]
+      }
+    },
+    {
+      "type": "FOOTER",
+      "text": "Aviso automático de tu cuenta Acxess"
+    }
+  ]
+}

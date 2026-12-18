@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
@@ -8,8 +9,8 @@ using Microsoft.Extensions.Logging;
 namespace Acxess.Infrastructure.Services;
 
 /// <summary>
-/// Envía el aviso diario por la WhatsApp Cloud API de Meta, con la plantilla aprobada
-/// en infrastructure/whatsapp/templates/alerta_vencimientos_cuenta.json.
+/// Envía el aviso diario y el resumen semanal por la WhatsApp Cloud API de Meta, con las plantillas
+/// de infrastructure/whatsapp/templates/ (alerta_vencimientos_cuenta y resumen_semanal_cuenta).
 /// </summary>
 public class WhatsAppService(
     HttpClient httpClient,
@@ -19,8 +20,16 @@ public class WhatsAppService(
     public const string TemplateName = "alerta_vencimientos_cuenta";
     public const string TemplateLanguage = "es_MX";
     public const int MaxNamesListed = 10;
+    public const string WeeklyTemplateName = "resumen_semanal_cuenta";
+    public const int MaxWeeklyNamesListed = 15;
 
-    public async Task<bool> SendExpirationReportAsync(ExpirationReport report, CancellationToken cancellationToken = default)
+    public Task<bool> SendExpirationReportAsync(ExpirationReport report, CancellationToken cancellationToken = default)
+        => SendAsync(BuildPayload(report), cancellationToken);
+
+    public Task<bool> SendWeeklySummaryAsync(WeeklySummary summary, CancellationToken cancellationToken = default)
+        => SendAsync(BuildWeeklyPayload(summary), cancellationToken);
+
+    private async Task<bool> SendAsync(object payload, CancellationToken cancellationToken)
     {
         var accessToken = configuration["WhatsApp:AccessToken"];
         var phoneNumberId = configuration["WhatsApp:PhoneNumberId"];
@@ -34,7 +43,7 @@ public class WhatsAppService(
 
         using var request = new HttpRequestMessage(HttpMethod.Post, $"https://graph.facebook.com/{apiVersion}/{phoneNumberId}/messages")
         {
-            Content = JsonContent.Create(BuildPayload(report))
+            Content = JsonContent.Create(payload)
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 
@@ -61,39 +70,51 @@ public class WhatsAppService(
         }
     }
 
-    public static object BuildPayload(ExpirationReport report) => new
+    public static object BuildPayload(ExpirationReport report) => BuildTemplate(
+        report.AdminPhone,
+        TemplateName,
+        report.AdminName,
+        report.TenantName,
+        report.MemberNames.Count.ToString(),
+        FormatMemberNames(report.MemberNames));
+
+    public static object BuildWeeklyPayload(WeeklySummary summary) => BuildTemplate(
+        summary.AdminPhone,
+        WeeklyTemplateName,
+        summary.AdminName,
+        summary.TenantName,
+        summary.Renewals.ToString(),
+        summary.NewMembers.ToString(),
+        FormatMoney(summary.Money),
+        summary.ExpiredNames.Count == 0 ? "ninguno" : FormatMemberNames(summary.ExpiredNames, MaxWeeklyNamesListed));
+
+    private static object BuildTemplate(string phone, string templateName, params string[] values) => new
     {
         messaging_product = "whatsapp",
-        to = DigitsOnly(report.AdminPhone),
+        to = DigitsOnly(phone),
         type = "template",
         template = new
         {
-            name = TemplateName,
+            name = templateName,
             language = new { code = TemplateLanguage },
             components = new[]
             {
-                new
-                {
-                    type = "body",
-                    parameters = new[]
-                    {
-                        TextParameter(report.AdminName),
-                        TextParameter(report.TenantName),
-                        TextParameter(report.MemberNames.Count.ToString()),
-                        TextParameter(FormatMemberNames(report.MemberNames))
-                    }
-                }
+                new { type = "body", parameters = values.Select(TextParameter).ToArray() }
             }
         }
     };
 
+    /// <summary>"$4,500"; con centavos solo si los hay: "$4,500.50".</summary>
+    public static string FormatMoney(decimal amount)
+        => "$" + amount.ToString(amount % 1 == 0 ? "N0" : "N2", CultureInfo.InvariantCulture);
+
     /// <summary>"Ana López, Juan Pérez y 3 más": la plantilla no admite saltos de línea ni listas largas.</summary>
-    public static string FormatMemberNames(IReadOnlyList<string> names)
+    public static string FormatMemberNames(IReadOnlyList<string> names, int max = MaxNamesListed)
     {
         var clean = names.Select(CleanParameter).Where(n => n.Length > 0).ToList();
-        if (clean.Count <= MaxNamesListed) return string.Join(", ", clean);
+        if (clean.Count <= max) return string.Join(", ", clean);
 
-        return $"{string.Join(", ", clean.Take(MaxNamesListed))} y {clean.Count - MaxNamesListed} más";
+        return $"{string.Join(", ", clean.Take(max))} y {clean.Count - max} más";
     }
 
     /// <summary>Meta rechaza parámetros con saltos de línea, tabs o más de 4 espacios seguidos, y vacíos.</summary>
