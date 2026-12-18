@@ -1,6 +1,6 @@
 # Plan 004: Weekly summary for the owner by WhatsApp
 
-Spec: [spec.md](spec.md). Status: **In progress** (2026-12-16): T2 to T5 done, T1 waits for Meta.
+Spec: [spec.md](spec.md). Status: **In progress** (2026-12-18): T1 to T5 done, T6 (release) pending.
 
 No database migration, no infrastructure change, no new dependency, no Ansible run. One new WhatsApp template, created by the user in Meta.
 

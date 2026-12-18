@@ -6,9 +6,9 @@ One task at a time. Each one needs the user's approval **before** it starts and 
 
 Deadline: release by Friday 2026-12-18, so that the first summary goes out on Saturday 2026-12-19 at 12:00.
 
-- [ ] **T1. Template (R2).** `infrastructure/whatsapp/templates/resumen_semanal_cuenta.json`, category UTILITY, `es_MX`, with example values. The user creates it in WhatsApp Manager the same day, so Meta reviews it while the code is written.
+- [x] **T1. Template (R2).** `infrastructure/whatsapp/templates/resumen_semanal_cuenta.json`, category UTILITY, `es_MX`, with example values. The user creates it in WhatsApp Manager the same day, so Meta reviews it while the code is written.
   Check: AC1, Meta shows it approved as Utility; the user sends it once to their own phone and reads it.
-  Status: file committed and sent to Meta on 2026-12-16 with the Graph API (`POST /{WABA_ID}/message_templates`, the file as body); it is in review. **Open until Meta approves it** and the user reads it on their phone.
+  Status: done on 2026-12-18. Created with the Graph API (`POST /{WABA_ID}/message_templates`, the file as body), approved by Meta, and a test send read on the user's phone.
 - [x] **T2. The numbers (Terms, R2).** `GetWeeklySummaryQuery` in Membership and `GetPaymentsTotalAsync` in Billing, both for a given window and branch, without the tenant of a web request.
   Check: AC2 and AC3 as integration tests.
 - [x] **T3. The message (R2).** `WeeklySummary` and `SendWeeklySummaryAsync`; `WhatsAppService` builds the payload, the money as `$4,500`, and up to 15 names. The daily notice keeps 10 names and the same payload.
